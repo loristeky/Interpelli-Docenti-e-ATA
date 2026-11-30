@@ -15,6 +15,7 @@ stessa provincia sono turni diversi: la quota riservata si calcola turno per tur
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import date
@@ -51,6 +52,19 @@ def write_problems(problems, done=None):
         json.dump(data, f, ensure_ascii=False, indent=1)
 
 
+def es_decreto(path):
+    """True se il PDF è il decreto con le premesse («IL DIRIGENTE ... DISPONE ... Art. 1»), non l'elenco dei nominati."""
+    import subprocess
+    if not path.lower().endswith(".pdf"):
+        return False
+    try:
+        t = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        return False
+    t = t[:60000]
+    return bool(re.search(r"\bDISPONE\b", t) and re.search(r"\bVISTO\b|\bVISTA\b", t) and re.search(r"Art\.\s*1\b", t))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pdf", nargs="*", help="uno o più bollettini di nomina (PDF)")
@@ -84,6 +98,10 @@ def main(argv=None):
             print(f"ATTENZIONE {os.path.basename(path)}: file non leggibile: file saltato", file=sys.stderr)
             problems.append({"file": os.path.basename(path), "motivo": "file non leggibile"})
             failed += 1
+            continue
+        if not rows and es_decreto(path):
+            print(f"{os.path.basename(path)}: decreto di accompagnamento (l'elenco dei nominati è un altro allegato): ignorato")
+            processed.append(path)
             continue
         sigla = (args.provincia or sigla or bollettini.sigla_from_name(path) or "").upper()
         if sigla not in bollettini.SIGLE or not rows:
