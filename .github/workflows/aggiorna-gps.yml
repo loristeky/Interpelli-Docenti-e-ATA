@@ -55,6 +55,31 @@ jobs:
             echo "Nessun bollettino da leggere."
           fi
 
+      - name: Tieni da parte i file non letti (per capire il formato)
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/saltati"
+          for f in bollettini/*; do
+            [ -f "$f" ] || continue
+            case "$f" in *.pdf|*.xlsx|*.xlsm) ;; *) continue;; esac
+            grep -qxF "$f" "$RUNNER_TEMP/elaborati.txt" 2>/dev/null && continue
+            # un esempio per provincia e formato: basta per adattare il lettore
+            key=$(basename "$f" | sed -E 's/_bollettino.*//')
+            [ -e "$RUNNER_TEMP/saltati/$key.done" ] && continue
+            cp "$f" "$RUNNER_TEMP/saltati/" && touch "$RUNNER_TEMP/saltati/$key.done"
+          done
+          rm -f "$RUNNER_TEMP"/saltati/*.done
+          ls -la "$RUNNER_TEMP/saltati" || true
+
+      - name: Carica i file non letti
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bollettini-non-letti
+          path: ${{ runner.temp }}/saltati
+          retention-days: 5
+          if-no-files-found: ignore
+
       - name: Cancella i PDF letti e salva i dati
         run: |
           while IFS= read -r f; do [ -n "$f" ] && git rm -q --ignore-unmatch "$f"; done < "$RUNNER_TEMP/elaborati.txt"
