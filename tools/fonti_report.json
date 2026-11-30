@@ -12,7 +12,7 @@
   "nome": "USP Teramo",
   "url": "https://www.csateramo.it/wpusp/interpelli",
   "stato": "ok",
-  "avvisi": 43,
+  "avvisi": 44,
   "dettaglio": ""
  },
  {
@@ -52,7 +52,7 @@
   "nome": "USP Cosenza",
   "url": "https://www.istruzione.calabria.it/cosenza/category/interdoc/feed/",
   "stato": "ok",
-  "avvisi": 9,
+  "avvisi": 8,
   "dettaglio": ""
  },
  {
@@ -132,7 +132,7 @@
   "nome": "USP Piacenza",
   "url": "https://pc.istruzioneer.gov.it/interpelli/",
   "stato": "ok",
-  "avvisi": 105,
+  "avvisi": 108,
   "dettaglio": ""
  },
  {
@@ -180,7 +180,7 @@
   "nome": "USP Viterbo",
   "url": "http://www.provveditoratostudiviterbo.it/DOCENTI/interpelli/INTERPELLIDOC.htm",
   "stato": "ok",
-  "avvisi": 173,
+  "avvisi": 177,
   "dettaglio": ""
  },
  {
@@ -188,7 +188,7 @@
   "nome": "USP Genova",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=GE",
   "stato": "ok",
-  "avvisi": 108,
+  "avvisi": 107,
   "dettaglio": ""
  },
  {
@@ -196,7 +196,7 @@
   "nome": "USP La Spezia",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=SP",
   "stato": "ok",
-  "avvisi": 29,
+  "avvisi": 32,
   "dettaglio": ""
  },
  {
@@ -204,7 +204,7 @@
   "nome": "USP Imperia",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=IM",
   "stato": "ok",
-  "avvisi": 18,
+  "avvisi": 19,
   "dettaglio": ""
  },
  {
@@ -212,7 +212,7 @@
   "nome": "USP Savona",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=SV",
   "stato": "ok",
-  "avvisi": 32,
+  "avvisi": 36,
   "dettaglio": ""
  },
  {
@@ -236,7 +236,7 @@
   "nome": "USP Bergamo",
   "url": "https://www.mim.gov.it/web/bergamo/interpelli-ricerca-supplenti/",
   "stato": "ok",
-  "avvisi": 3,
+  "avvisi": 1,
   "dettaglio": ""
  },
  {
@@ -260,7 +260,7 @@
   "nome": "USP Lecco",
   "url": "https://www.mim.gov.it/web/lecco/interpelli-ricerca-supplenti",
   "stato": "ok",
-  "avvisi": 197,
+  "avvisi": 198,
   "dettaglio": ""
  },
  {
@@ -300,7 +300,7 @@
   "nome": "USP Sondrio",
   "url": "https://www.mim.gov.it/web/sondrio/interpelli-ricerca-supplenti",
   "stato": "ok",
-  "avvisi": 177,
+  "avvisi": 172,
   "dettaglio": ""
  },
  {
@@ -316,7 +316,7 @@
   "nome": "USP Ancona",
   "url": "https://www.istruzione-ancona.it/category/docenti/feed/",
   "stato": "ok",
-  "avvisi": 10,
+  "avvisi": 9,
   "dettaglio": ""
  },
  {
@@ -340,7 +340,7 @@
   "nome": "USP Torino",
   "url": "https://www.istruzionepiemonte.it/torino/interpelli-supplenze/",
   "stato": "ok",
-  "avvisi": 9,
+  "avvisi": 10,
   "dettaglio": ""
  },
  {
@@ -348,7 +348,7 @@
   "nome": "USP Cuneo",
   "url": "https://www.istruzionepiemonte.it/cuneo/interpelli-supplenze-personale-docente/",
   "stato": "ok",
-  "avvisi": 9,
+  "avvisi": 8,
   "dettaglio": ""
  },
  {
@@ -364,7 +364,7 @@
   "nome": "USP Bari",
   "url": "https://www.uspbari.it/usp/category/interpelli-della-provincia-di-bari",
   "stato": "ok",
-  "avvisi": 51,
+  "avvisi": 52,
   "dettaglio": ""
  },
  {
@@ -387,9 +387,35 @@
   "regione": "Puglia",
   "nome": "USP Taranto",
   "url": "https://www.usptaranto.it/category/in-evidenza/",
-  "stato": "ok",
-  "avvisi": 14,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": [
+   [
+    "https://www.usptaranto.it/paswdestinatari/docenti/",
+    "Docenti"
+   ],
+   [
+    "https://www.usptaranto.it/reclutamento/",
+    "Reclutamento"
+   ],
+   [
+    "https://www.usptaranto.it/graduatorie-per-supplenze-gps/",
+    "Graduatorie Supplenze GPS"
+   ],
+   [
+    "https://www.usptaranto.it/2026/07/30/riscontro-massivo-ai-reclami-e-alle-diffide-graduatorie-provinciali-per-le-supplenze/",
+    "RISCONTRO MASSIVO AI RECLAMI E ALLE DIFFIDE – GRADUATORIE PROVINCIALI PER LE SUPPLENZE"
+   ],
+   [
+    "https://www.usptaranto.it/2026/11/26/interpello-regionale-per-classe-di-concorso-a042/",
+    "Interpello regionale per classe di concorso A042"
+   ],
+   [
+    "https://www.usptaranto.it/2026/11/25/interpello-posto-di-sostegno-adaa/",
+    "Interpello posto di sostegno ADAA"
+   ]
+  ]
  },
  {
   "regione": "Sardegna",
@@ -452,7 +478,7 @@
   "nome": "USP Messina",
   "url": "https://me.usr.sicilia.it/personale-scuola/interpelli/",
   "stato": "ok",
-  "avvisi": 15,
+  "avvisi": 18,
   "dettaglio": ""
  },
  {
@@ -468,7 +494,7 @@
   "nome": "USP Lucca",
   "url": "https://www.ustlucca.it/feed/",
   "stato": "ok",
-  "avvisi": 8,
+  "avvisi": 7,
   "dettaglio": ""
  },
  {
@@ -476,7 +502,7 @@
   "nome": "USP Pisa",
   "url": "https://www.usp-pi.it/category/interpelli/",
   "stato": "ok",
-  "avvisi": 9,
+  "avvisi": 10,
   "dettaglio": ""
  },
  {
@@ -484,7 +510,7 @@
   "nome": "USP Trento",
   "url": "https://www.vivoscuola.it/Lavora-con-noi/Quadri-di-disponibilita",
   "stato": "ok",
-  "avvisi": 19,
+  "avvisi": 18,
   "dettaglio": ""
  },
  {
@@ -492,7 +518,7 @@
   "nome": "USP Perugia",
   "url": "https://istruzione.umbria.it/interpelli/interpelli-aperti/",
   "stato": "ok",
-  "avvisi": 15,
+  "avvisi": 13,
   "dettaglio": ""
  },
  {
@@ -533,7 +559,7 @@
   "nome": "USP Verona",
   "url": "https://verona.istruzioneveneto.gov.it/index.php/interpelli-2026-2027/",
   "stato": "ok",
-  "avvisi": 3,
+  "avvisi": 4,
   "dettaglio": ""
  },
  {
@@ -541,7 +567,7 @@
   "nome": "USP Rovigo",
   "url": "https://rovigo.istruzioneveneto.gov.it/category/5-interpelli/docenti-rovigo/",
   "stato": "ok",
-  "avvisi": 10,
+  "avvisi": 9,
   "dettaglio": ""
  }
 ]
