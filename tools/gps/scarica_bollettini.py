@@ -205,11 +205,36 @@ def sembra_bollettino_gps(path):
     return bool(gps) and not (bad and not re.search(r"\bgps\b", txt))
 
 
+def safe_url(url):
+    """Indirizzo con spazi, accenti e simboli (°, \u00e8...) trasformati come vuole il protocollo."""
+    from urllib.parse import urlsplit, urlunsplit, quote
+    u = urlsplit(url.strip())
+    return urlunsplit((u.scheme, u.netloc, quote(u.path, safe="/%:@!$&'()*+,;=~"),
+                       quote(u.query, safe="=&%+:/,;@!$'()*~"), u.fragment))
+
+
+def fetch_retry(url, tries=4):
+    """Pagina con nuovi tentativi se il sito dice «troppe richieste» (HTTP 509, 429, 503): pausa sempre più lunga."""
+    import time
+    last = None
+    for i in range(tries):
+        try:
+            return app.fetch_url(safe_url(url))
+        except Exception as ex:
+            last = ex
+            code = getattr(ex, "code", None) or (int(m.group(1)) if (m := re.search(r"HTTP Error (\d+)", str(ex))) else 0)
+            if code not in (509, 429, 503, 502, 504) or i == tries - 1:
+                break
+            time.sleep(20 * (i + 1))
+    raise last
+
+
 def download(url, dest):
     """Scarica a blocchi direttamente su disco (niente file enormi in memoria). Restituisce None o il motivo dell'errore."""
     import time
     if APP is not None and not APP.robots_allowed(url):
         return "il sito non ammette letture automatiche (robots.txt)"
+    url = safe_url(url)
     req = Request(url, headers={"User-Agent": APP.USER_AGENT if APP is not None else
                                 "Mozilla/5.0 (compatible; InterpelliScuola/1.0)"})
     for ctx in (ssl.create_default_context(), None):
@@ -356,7 +381,7 @@ def main(argv=None):
         docs = [link] if DOC_RE.search(link) else []
         if not docs:
             try:
-                docs = [d for d in doc_links(app.fetch_url(link), link) if same_site(d, link)][:4]
+                docs = [d for d in doc_links(fetch_retry(link), link) if same_site(d, link)][:4]
             except Exception as ex:
                 print(f"[!] {name}: {title[:60]}: pagina non letta ({str(ex)[:50]})")
                 continue
