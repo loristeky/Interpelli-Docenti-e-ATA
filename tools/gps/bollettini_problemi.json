@@ -1,4 +1,41 @@
 {
  "versione": 2,
- "file": []
+ "file": [
+  {
+   "file": "Roma_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Teramo_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Viterbo_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Viterbo_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Viterbo_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Viterbo_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Viterbo_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Viterbo_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Viterbo_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  }
+ ]
 }
