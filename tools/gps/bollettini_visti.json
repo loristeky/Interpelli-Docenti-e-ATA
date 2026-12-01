@@ -1,1 +1,77 @@
-{"urls": [], "turni": {}}
+{
+"urls": [
+"https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Bollettino-XXII-turno-GPS-27.11.2026-1.pdf",
+"https://www.atpromaistruzione.it/atp/wp-content/uploads/2026/09/Specchietto-riassuntivo-del-secondo-turno-di-nomina.pdf",
+"https://www.csateramo.it/wpusp/wp-content/uploads/2026/10/Dispositivo-pubblicazione-esiti-turno-INS-n.-8-del-29.10.2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_11_privacy.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_12_privacy.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_13_privacy.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0003809.28-08-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004164.10-09-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004580.25-09-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004722.02-10-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004977.09-10-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0005202.16-10-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0005844.16-11-2026.pdf"
+],
+"turni": {
+"Teramo": 8,
+"Viterbo": 11,
+"Roma": 2,
+"Padova": 1
+},
+"origine": {
+"Teramo_bollettino-8.pdf": [
+"https://www.csateramo.it/wpusp/wp-content/uploads/2026/10/Dispositivo-pubblicazione-esiti-turno-INS-n.-8-del-29.10.2026.pdf",
+"https://www.csateramo.it/wpusp/wp-content/uploads/2026/10/Dispositivo-pubblicazione-esiti-turno-INS-n.-8-del-29.10.2026.pdf"
+],
+"Viterbo_bollettino-1.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0003809.28-08-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0003809.28-08-2026.pdf"
+],
+"Viterbo_bollettino-2.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004164.10-09-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004164.10-09-2026.pdf"
+],
+"Viterbo_bollettino-4.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004580.25-09-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004580.25-09-2026.pdf"
+],
+"Viterbo_bollettino-5.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004722.02-10-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004722.02-10-2026.pdf"
+],
+"Viterbo_bollettino-6.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004977.09-10-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0004977.09-10-2026.pdf"
+],
+"Viterbo_bollettino-7.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0005202.16-10-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0005202.16-10-2026.pdf"
+],
+"Viterbo_bollettino-8.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_11_privacy.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_11_privacy.pdf"
+],
+"Viterbo_bollettino-9.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_12_privacy.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_12_privacy.pdf"
+],
+"Viterbo_bollettino-10.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_13_privacy.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_13_privacy.pdf"
+],
+"Viterbo_bollettino-11.pdf": [
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0005844.16-11-2026.pdf",
+"https://www.provveditoratostudiviterbo.it/DOCENTI/2026/m_pi.AOOUSPVT.REGISTRO%20UFFICIALE(U).0005844.16-11-2026.pdf"
+],
+"Roma_bollettino-2.pdf": [
+"https://www.atpromaistruzione.it/atp/wp-content/uploads/2026/09/Specchietto-riassuntivo-del-secondo-turno-di-nomina.pdf",
+"https://www.atpromaistruzione.it/atp/wp-content/uploads/2026/09/Specchietto-riassuntivo-del-secondo-turno-di-nomina.pdf"
+],
+"Padova_bollettino-1.pdf": [
+"https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Bollettino-XXII-turno-GPS-27.11.2026-1.pdf",
+"https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Bollettino-XXII-turno-GPS-27.11.2026-1.pdf"
+]
+}
+}

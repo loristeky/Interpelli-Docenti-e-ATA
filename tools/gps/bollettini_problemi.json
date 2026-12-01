@@ -1,4 +1,9 @@
 {
  "versione": 2,
- "file": []
+ "file": [
+  {
+   "file": "Roma_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  }
+ ]
 }
