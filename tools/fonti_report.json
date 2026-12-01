@@ -116,7 +116,7 @@
   "nome": "USP Reggio Emilia",
   "url": "https://re.istruzioneer.gov.it/category/docenti/feed/",
   "stato": "ok",
-  "avvisi": 2,
+  "avvisi": 1,
   "dettaglio": ""
  },
  {
@@ -132,7 +132,7 @@
   "nome": "USP Piacenza",
   "url": "https://pc.istruzioneer.gov.it/interpelli/",
   "stato": "ok",
-  "avvisi": 108,
+  "avvisi": 109,
   "dettaglio": ""
  },
  {
@@ -180,7 +180,7 @@
   "nome": "USP Viterbo",
   "url": "http://www.provveditoratostudiviterbo.it/DOCENTI/interpelli/INTERPELLIDOC.htm",
   "stato": "ok",
-  "avvisi": 177,
+  "avvisi": 178,
   "dettaglio": ""
  },
  {
@@ -188,7 +188,7 @@
   "nome": "USP Genova",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=GE",
   "stato": "ok",
-  "avvisi": 107,
+  "avvisi": 108,
   "dettaglio": ""
  },
  {
@@ -204,7 +204,7 @@
   "nome": "USP Imperia",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=IM",
   "stato": "ok",
-  "avvisi": 19,
+  "avvisi": 16,
   "dettaglio": ""
  },
  {
@@ -212,7 +212,7 @@
   "nome": "USP Savona",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=SV",
   "stato": "ok",
-  "avvisi": 36,
+  "avvisi": 34,
   "dettaglio": ""
  },
  {
@@ -236,7 +236,7 @@
   "nome": "USP Bergamo",
   "url": "https://www.mim.gov.it/web/bergamo/interpelli-ricerca-supplenti/",
   "stato": "ok",
-  "avvisi": 1,
+  "avvisi": 6,
   "dettaglio": ""
  },
  {
@@ -260,7 +260,7 @@
   "nome": "USP Lecco",
   "url": "https://www.mim.gov.it/web/lecco/interpelli-ricerca-supplenti",
   "stato": "ok",
-  "avvisi": 198,
+  "avvisi": 199,
   "dettaglio": ""
  },
  {
@@ -308,7 +308,7 @@
   "nome": "USP Varese",
   "url": "https://www.mim.gov.it/web/varese/interpelli-ricerca-supplenti",
   "stato": "ok",
-  "avvisi": 200,
+  "avvisi": 199,
   "dettaglio": ""
  },
  {
@@ -348,7 +348,7 @@
   "nome": "USP Cuneo",
   "url": "https://www.istruzionepiemonte.it/cuneo/interpelli-supplenze-personale-docente/",
   "stato": "ok",
-  "avvisi": 8,
+  "avvisi": 9,
   "dettaglio": ""
  },
  {
@@ -364,7 +364,7 @@
   "nome": "USP Bari",
   "url": "https://www.uspbari.it/usp/category/interpelli-della-provincia-di-bari",
   "stato": "ok",
-  "avvisi": 52,
+  "avvisi": 51,
   "dettaglio": ""
  },
  {
@@ -372,7 +372,7 @@
   "nome": "USP Foggia",
   "url": "https://www.ustfoggia.it/feed/",
   "stato": "ok",
-  "avvisi": 7,
+  "avvisi": 6,
   "dettaglio": ""
  },
  {
@@ -510,7 +510,7 @@
   "nome": "USP Trento",
   "url": "https://www.vivoscuola.it/Lavora-con-noi/Quadri-di-disponibilita",
   "stato": "ok",
-  "avvisi": 18,
+  "avvisi": 16,
   "dettaglio": ""
  },
  {
