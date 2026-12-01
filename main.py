@@ -1930,8 +1930,8 @@ def deadline_info(deadline):
     if days <= 3:
         return (f"Scade tra {days} giorni{at}", ft.Colors.ERROR_CONTAINER, ft.Colors.ON_ERROR_CONTAINER,
                 ft.Icons.TIMER_ROUNDED)
-    return (f"Scade il {fmt_short(d)}{', ore ' + t if t else ''}", ft.Colors.TERTIARY_CONTAINER,
-            ft.Colors.ON_TERTIARY_CONTAINER, ft.Icons.EVENT_AVAILABLE_ROUNDED)
+    return (f"Scade il {fmt_short(d)}{', ore ' + t if t else ''}", ft.Colors.with_opacity(0.16, GREEN),
+            GREEN, ft.Icons.EVENT_AVAILABLE_ROUNDED)
 
 
 def is_new(published):
@@ -2666,7 +2666,8 @@ def build(page: ft.Page, raw_prefs=None):
             label="Ordina per", value="new", dense=True, border_radius=14, filled=True,
             border_color=ft.Colors.TRANSPARENT,
             options=[ft.DropdownOption(key="new", text="Più recenti"),
-                     ft.DropdownOption(key="deadline", text="Scadenza più vicina")])
+                     ft.DropdownOption(key="deadline", text="Scadenza più vicina"),
+                     ft.DropdownOption(key="mine", text="Le mie classi prima")])
 
         def on_sort(e):
             state["sort"] = sort_dropdown.value or "new"
@@ -2756,7 +2757,9 @@ def build(page: ft.Page, raw_prefs=None):
                 bgcolor=ft.Colors.SURFACE_CONTAINER_LOW, border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
                 content=ft.Column(spacing=4, alignment=ft.MainAxisAlignment.CENTER,
                                   horizontal_alignment=ft.CrossAxisAlignment.CENTER, controls=[
-                    ft.Icon(icon, size=26, color=BRAND_LIGHT),
+                    ft.Container(bgcolor=ft.Colors.with_opacity(0.13, BRAND_LIGHT), border_radius=12,
+                                 padding=ft.Padding.symmetric(horizontal=10, vertical=4),
+                                 content=ft.Icon(icon, size=24, color=BRAND_LIGHT)),
                     ft.Text(label, size=11.5, weight=ft.FontWeight.W_700, text_align=ft.TextAlign.CENTER)]))
 
         shortcuts_row = ft.Row(spacing=10, controls=[
@@ -2769,13 +2772,19 @@ def build(page: ft.Page, raw_prefs=None):
         stat_texts = {k: ft.Text("–", size=24, weight=ft.FontWeight.W_800, color=c)
                       for k, c in (("open", BRAND_LIGHT), ("soon", "#E8590C"), ("mine", GREEN))}
 
+        stat_icons = {"soon": ft.Icons.TIMER_ROUNDED, "mine": ft.Icons.STAR_ROUNDED, "open": ft.Icons.EVENT_AVAILABLE_ROUNDED}
+        stat_colors = {"open": BRAND_LIGHT, "soon": "#E8590C", "mine": GREEN}
+
         def stat_tile(key, label, handler):
+            col = stat_colors[key]
             return ft.Container(
-                expand=True, ink=True, border_radius=18, padding=ft.Padding.symmetric(horizontal=12, vertical=10),
-                on_click=handler, bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
-                border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
-                content=ft.Column(spacing=0, controls=[
-                    stat_texts[key], ft.Text(label, size=11.5, color=ft.Colors.ON_SURFACE_VARIANT)]))
+                expand=True, ink=True, border_radius=18, padding=ft.Padding.symmetric(horizontal=14, vertical=12),
+                on_click=handler, bgcolor=ft.Colors.with_opacity(0.10, col),
+                border=ft.Border.all(1, ft.Colors.with_opacity(0.30, col)),
+                content=ft.Row(spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[
+                    ft.Icon(stat_icons[key], size=26, color=col),
+                    ft.Column(spacing=0, tight=True, controls=[
+                        stat_texts[key], ft.Text(label, size=11.5, color=ft.Colors.ON_SURFACE_VARIANT)])]))
 
         def stat_filter(status):
             state["profile"] = ""
@@ -2947,6 +2956,7 @@ def build(page: ft.Page, raw_prefs=None):
             mine = matches_classes(title, cdc, prefs["classes"])
 
             chips = [
+                ft.Container(width=10, height=10, border_radius=5, bgcolor=STATUS_COLORS.get(status, "#6B7280")),
                 badge("ATA" if is_ata else "Docenti",
                       ft.Colors.SECONDARY_CONTAINER if is_ata else ft.Colors.PRIMARY_CONTAINER,
                       ft.Colors.ON_SECONDARY_CONTAINER if is_ata else ft.Colors.ON_PRIMARY_CONTAINER,
@@ -2965,7 +2975,7 @@ def build(page: ft.Page, raw_prefs=None):
 
             body = [
                 ft.Row(chips, spacing=6, wrap=True, run_spacing=6),
-                ft.Text(title, size=14, weight=ft.FontWeight.W_600, max_lines=4,
+                ft.Text(title, size=14.5, weight=ft.FontWeight.W_700, max_lines=4,
                         overflow=ft.TextOverflow.ELLIPSIS),
                 meta_row(ft.Icons.PLACE_ROUNDED, f"{source} · {region}"),
                 meta_row(ft.Icons.CALENDAR_TODAY_ROUNDED,
@@ -3039,12 +3049,12 @@ def build(page: ft.Page, raw_prefs=None):
             return ft.Container(
                 content=ft.Column(body, spacing=8),
                 padding=ft.Padding.only(left=16, right=14, top=14, bottom=12),
-                border_radius=20,
+                border_radius=22,
                 bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
                 border=ft.Border.all(1.5, STATUS_COLORS[status]) if status in ("active", "soon")
                 else ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
-                shadow=ft.BoxShadow(blur_radius=10, offset=ft.Offset(0, 2),
-                                    color=ft.Colors.with_opacity(0.08, ft.Colors.BLACK)),
+                shadow=ft.BoxShadow(blur_radius=14, offset=ft.Offset(0, 3),
+                                    color=ft.Colors.with_opacity(0.10, ft.Colors.BLACK)),
                 opacity=0.7 if status == "expired" else 1,
                 ink=True,
                 data=url,
@@ -3260,6 +3270,14 @@ def build(page: ft.Page, raw_prefs=None):
                 today_s = date.today().strftime("%Y-%m-%d")      # prima i aperti per scadenza più vicina, poi senza data, poi scaduti
                 return (f"CASE WHEN deadline >= '{today_s}' THEN 0 WHEN deadline IS NULL OR deadline = '' THEN 1 "
                         "ELSE 2 END, deadline ASC, published DESC, id DESC")
+            if state["sort"] == "mine":
+                # prima gli avvisi ancora aperti per le mie classi (scadenza più vicina), poi tutti gli altri per data
+                today_s = date.today().strftime("%Y-%m-%d")
+                cls = [c for c in prefs["classes"] if re.fullmatch(r"[A-Za-z0-9]{2,6}", str(c))]
+                if cls:
+                    cond = " OR ".join(f"cdc LIKE '%{c}%' OR title LIKE '%{c}%'" for c in cls)
+                    return (f"CASE WHEN ({cond}) AND deadline >= '{today_s}' THEN 0 ELSE 1 END, "
+                            f"CASE WHEN ({cond}) AND deadline >= '{today_s}' THEN deadline END ASC, published DESC, id DESC")
             return "published DESC, id DESC"
 
         def state_search_tokens():
