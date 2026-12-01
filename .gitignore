@@ -1,0 +1,14 @@
+# file generati o con dati di persone: non vanno nel repository
+__pycache__/
+*.pyc
+*.log
+.env
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+bollettini/*.pdf
+bollettini/*.xlsx
+bollettini/*.xlsm
+tools/gps/output_testo.txt
