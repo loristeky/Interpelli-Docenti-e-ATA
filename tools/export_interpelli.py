@@ -167,6 +167,10 @@ def main(argv=None):
     pool.shutdown(wait=False, cancel_futures=True)
     print(f"Riletti {done}/{len(todo)} avvisi senza scadenza in {int(time.time() - t0)} s", flush=True)
 
+    if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
+        for r in by_url.values():
+            r[4], r[7] = app.reclassify(r[0], r[4], r[7] or "")
+
     if hasattr(app, "trento_assumed_deadline"):         # Trento senza scadenza: giorno di inizio incarico, con ⚠
         for r in by_url.values():
             if r[3] == "USP Trento":

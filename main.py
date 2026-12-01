@@ -556,26 +556,30 @@ def analyze_post_content(full_text):
 # (così "procedimento amministrativo" in un avviso per docenti non lo rende ATA).
 ATA_TITLE_RE = re.compile(
     r"(?:\bATA\b|\bA\.\s?T\.\s?A\.?|personale\s+ata|collaborator[ei]\s+scolastic[oi]|"
-    r"assistent[ei]\s+(?:amministrativ|tecnic)\w*|amministrativ[oiae]|\bDSGA\b|"
+    r"assistent[ei]\s+(?:amministrativ|tecnic)\w*|amministrativ[oiae]|\bD\.?\s?S\.?\s?G\.?\s?A\b\.?|elevat\w+\s+qualificazion\w*|"
     r"direttore\s+dei\s+servizi\s+generali|\bcuoc[oh]i?\b|\binfermier[ei]\b|\bguardarobier[ei]\b|"
     r"operator[ei]\s+scolastic\w*|operator[ei]\s+dei\s+servizi\s+agrari|"
     r"addett[oi]\s+(?:alle?\s+)?aziend\w*\s+agrar\w*|\bpersonale\s+amministrativo\b)", re.I)
 ATA_BODY_RE = re.compile(
     r"(?:\bATA\b|\bA\.\s?T\.\s?A\.?|personale\s+ata|collaborator[ei]\s+scolastic[oi]|"
-    r"assistent[ei]\s+(?:amministrativ|tecnic)\w*|\bDSGA\b|direttore\s+dei\s+servizi\s+generali|"
+    r"assistent[ei]\s+(?:amministrativ|tecnic)\w*|\bD\.?\s?S\.?\s?G\.?\s?A\b\.?|elevat\w+\s+qualificazion\w*|direttore\s+dei\s+servizi\s+generali|"
     r"\bcuoc[oh]i?\b|\binfermier[ei]\b|\bguardarobier[ei]\b|operator[ei]\s+scolastic\w*|"
     r"operator[ei]\s+dei\s+servizi\s+agrari|addett[oi]\s+(?:alle?\s+)?aziend\w*\s+agrar\w*)", re.I)
 # Il termine "ATA" in maiuscolo è valido anche da solo; le altre voci senza distinzione di maiuscole.
 ATA_PATTERN = ATA_BODY_RE   # compatibilità
 
 # Classi di concorso: A028, B012, AB24, BA02... più i codici speciali di infanzia/primaria/sostegno.
-CDC_SPECIAL = ["ADMM", "ADSS", "ADEE", "ADAA", "AAAA", "EEEE", "EEEM", "PPPP"]
+CDC_SPECIAL = ["ADMM", "ADSS", "ADEE", "ADAA", "AAAA", "AAHN", "EEEE", "EEHN", "EEEM", "PPPP"]
+# Solo il DSGA (e simili) nel titolo: è sempre un avviso ATA, anche se compare una parola da docente.
+DSGA_TITLE_RE = re.compile(r"\bD\.?\s?S\.?\s?G\.?\s?A\b\.?|direttore\s+dei\s+servizi\s+generali|elevat\w+\s+qualificazion\w*", re.I)
 CDC_NAMES = {
     "PPPP": "Personale educativo",
     "EEEM": "Educazione motoria",
     "EEEE": "Primaria (posto comune)",
     "ADEE": "Sostegno primaria",
     "AAAA": "Infanzia (posto comune)",
+    "AAHN": "Infanzia (metodo Montessori)",
+    "EEHN": "Primaria (metodo Montessori)",
     "ADAA": "Sostegno infanzia",
     "ADMM": "Sostegno sec. I grado",
     "ADSS": "Sostegno sec. II grado",
@@ -584,6 +588,19 @@ CDC_NAMES = {
 CDC_PHRASES = [
     (re.compile(r"personale\s+educativ\w*", re.I), "PPPP"),
     (re.compile(r"educazione\s+motoria|\bed\.?\s*motoria|insegnante\s+di\s+motoria", re.I), "EEEM"),
+]
+_GAP = r"[^,;.:()\n]{0,45}"
+CDC_LEVEL_PHRASES = [      # (sostegno?, regex di ordine libero) -> classe: usate solo se nel testo non c'è nessun codice
+    (re.compile(r"montessori" + _GAP + r"infanzia|infanzia" + _GAP + r"montessori", re.I), "AAHN"),
+    (re.compile(r"montessori" + _GAP + r"primari\w*|primari\w*" + _GAP + r"montessori", re.I), "EEHN"),
+    (re.compile(r"sostegno" + _GAP + r"(?:infanzia|dell.infanzia)|(?:infanzia|dell.infanzia)" + _GAP + r"sostegno", re.I), "ADAA"),
+    (re.compile(r"sostegno" + _GAP + r"primari\w*|primari\w*" + _GAP + r"sostegno", re.I), "ADEE"),
+    (re.compile(r"sostegno" + _GAP + r"(?:secondari\w*|sec\.?)" + _GAP + r"(?:II|2|secondo)\s*(?:°|\^)?\s*grado|"
+                r"sostegno" + _GAP + r"(?:II|2|secondo)\s*(?:°|\^)?\s*grado", re.I), "ADSS"),
+    (re.compile(r"sostegno" + _GAP + r"(?:secondari\w*|sec\.?)" + _GAP + r"(?:I|1|primo)\s*(?:°|\^)?\s*grado|"
+                r"sostegno" + _GAP + r"(?:I|1|primo)\s*(?:°|\^)?\s*grado", re.I), "ADMM"),
+    (re.compile(r"(?:posto\s+comune|comune)" + _GAP + r"(?:scuola\s+)?(?:dell.)?infanzia|infanzia" + _GAP + r"(?:posto\s+)?comune", re.I), "AAAA"),
+    (re.compile(r"(?:posto\s+comune|comune)" + _GAP + r"(?:scuola\s+)?primari\w*|primari\w*" + _GAP + r"(?:posto\s+)?comune", re.I), "EEEE"),
 ]
 # Parole di ricerca che rimandano a una classe (es. cercando "motoria" trova EEEM)
 CDC_SEARCH_ALIASES = {
@@ -609,6 +626,11 @@ def _codes_in(text, limit=3):
         m = rx.search(text)
         if m:
             spans.append((m.start(), code))
+    if not any(c for _, c in spans if c not in ("PPPP", "EEEM")):       # nessun codice scritto: si deduce dalle parole
+        for rx, code in CDC_LEVEL_PHRASES:
+            m = rx.search(text)
+            if m and not any(code == c for _, c in spans):
+                spans.append((m.start(), code))
     explicit = {m.group(1).upper() for m in _CDC_SPECIAL_RE.finditer(text)}
     ordered = []
     for _, code in sorted(spans):
@@ -677,6 +699,8 @@ def detect_target(title, body=""):
     """'ATA' solo con una dicitura ATA esplicita (ata, collaboratore scolastico, amministrativo,
     dsga, cuoco...). Se compare "personale docente" o una classe di concorso, è DOCENTI."""
     title = title or ""
+    if DSGA_TITLE_RE.search(title):
+        return "ATA"
     if DOC_WORDS_RE.search(title) or _codes_in(title):
         return "DOCENTI"
     if ATA_TITLE_RE.search(title):
@@ -1075,7 +1099,37 @@ def load_shared(conn, known, recent=False):
             pass
     conn.commit()
     SHARED_INFO["ocr"] |= set(fix_trento_deadlines(conn))
+    fix_classification(conn)
     return new
+
+
+def reclassify(title, target, cdc):
+    """(target, cdc) ricalcolati dal solo titolo: DSGA = ATA; classi dedotte dalle parole (primaria -> EEEE...)."""
+    if DSGA_TITLE_RE.search(title or ""):
+        return "ATA", ""
+    codes = _codes_in(title or "")
+    if codes and target == "ATA" and not ATA_TITLE_RE.search(title or ""):
+        target = "DOCENTI"
+    if codes:
+        cdc = ", ".join(codes)
+    return target, cdc
+
+
+def fix_classification(conn):
+    """Ricalcola classe e destinatario degli avvisi già salvati (regole nuove). Restituisce quanti ne ha cambiati."""
+    n = 0
+    try:
+        rows = conn.execute("SELECT url, title, target, cdc FROM interpelli").fetchall()
+        for url, title, target, cdc in rows:
+            t2, c2 = reclassify(title, target, cdc or "")
+            if t2 != target or c2 != (cdc or ""):
+                conn.execute("UPDATE interpelli SET target = ?, cdc = ? WHERE url = ?", (t2, c2, url))
+                n += 1
+        if n:
+            conn.commit()
+    except sqlite3.Error:
+        pass
+    return n
 
 
 def trento_start_date(title):
