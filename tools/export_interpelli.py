@@ -169,7 +169,7 @@ def main(argv=None):
 
     if hasattr(app, "sane_published"):                   # date di pubblicazione nel futuro (lette per errore) -> corrette
         for r in by_url.values():
-            r[5] = app.sane_published(r[5], r[1])
+            r[5] = app.sane_published(r[5], r[1], r[6])
 
     if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
         for r in by_url.values():
