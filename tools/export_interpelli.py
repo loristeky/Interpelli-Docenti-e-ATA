@@ -167,6 +167,10 @@ def main(argv=None):
     pool.shutdown(wait=False, cancel_futures=True)
     print(f"Riletti {done}/{len(todo)} avvisi senza scadenza in {int(time.time() - t0)} s", flush=True)
 
+    if hasattr(app, "sane_published"):                   # date di pubblicazione nel futuro (lette per errore) -> corrette
+        for r in by_url.values():
+            r[5] = app.sane_published(r[5], r[1])
+
     if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
         for r in by_url.values():
             r[4], r[7] = app.reclassify(r[0], r[4], r[7] or "")
