@@ -492,13 +492,20 @@ def _not_future(iso):
         return False
 
 
-def sane_published(published, url=""):
-    """Data di pubblicazione corretta: se è nel futuro si usa quella nell'indirizzo (/AAAA/MM/GG/) o, in mancanza, oggi."""
+def sane_published(published, url="", deadline=""):
+    """Data di pubblicazione corretta quando è nel futuro: prima quella nell'indirizzo (/AAAA/MM/GG/), poi il giorno
+    prima della scadenza (un avviso esce prima di scadere), solo alla fine oggi."""
     if not published or _not_future(published):
         return published or ""
     m = re.search(r'/(\d{4})/(\d{2})/(\d{2})/', url or "")
     if m and _not_future(f"{m.group(1)}-{m.group(2)}-{m.group(3)}"):
         return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    try:
+        before = (date.fromisoformat((deadline or "")[:10]) - timedelta(days=1)).isoformat()
+        if _not_future(before):
+            return before
+    except ValueError:
+        pass
     return date.today().isoformat()
 
 
@@ -1139,8 +1146,9 @@ def fix_future_published(conn):
     n = 0
     try:
         limit = (date.today() + timedelta(days=1)).isoformat()
-        for url, pub in conn.execute("SELECT url, published FROM interpelli WHERE published > ?", (limit,)).fetchall():
-            new = sane_published(pub, url)
+        for url, pub, dl in conn.execute("SELECT url, published, deadline FROM interpelli WHERE published > ?",
+                                         (limit,)).fetchall():
+            new = sane_published(pub, url, dl)
             if new != pub:
                 conn.execute("UPDATE interpelli SET published = ? WHERE url = ?", (new, url))
                 n += 1
