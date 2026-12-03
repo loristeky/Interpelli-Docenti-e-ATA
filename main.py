@@ -484,25 +484,43 @@ PUB_TEXT_RE = re.compile(
     rf"pubblicazione|inserit[oa]\s+il|data\s+inserimento)\s*:?\s*(?:[A-Za-zàèéìòù]+\s+)?({DATE_ANY})", re.I)
 
 
+def _not_future(iso):
+    """Una data di pubblicazione non può stare nel futuro (es. «30/06/2027» = fine incarico, letta per sbaglio)."""
+    try:
+        return bool(iso) and date.fromisoformat(iso[:10]) <= date.today() + timedelta(days=1)
+    except ValueError:
+        return False
+
+
+def sane_published(published, url=""):
+    """Data di pubblicazione corretta: se è nel futuro si usa quella nell'indirizzo (/AAAA/MM/GG/) o, in mancanza, oggi."""
+    if not published or _not_future(published):
+        return published or ""
+    m = re.search(r'/(\d{4})/(\d{2})/(\d{2})/', url or "")
+    if m and _not_future(f"{m.group(1)}-{m.group(2)}-{m.group(3)}"):
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    return date.today().isoformat()
+
+
 def find_published(page_html, main_html, text):
     """Data di pubblicazione: metadati della pagina, poi tag <time>, poi testo. -> (ISO, origine)"""
     for pat in _META_PUB:
         m = re.search(pat, page_html, re.I | re.S)
         if m:
             iso = parse_date(m.group(1))
-            if iso:
+            if iso and _not_future(iso):
                 return iso, "metadati della pagina"
     for m in re.finditer(r'<time\b([^>]*)>', main_html, re.I):
         attrs = m.group(1)
         dt = re.search(r'datetime=["\']([^"\']+)["\']', attrs, re.I)
         if dt and not re.search(r'updated|modified', attrs, re.I):
             iso = parse_date(dt.group(1))
-            if iso:
+            if iso and _not_future(iso):
                 return iso, "data indicata nella pagina"
     m = PUB_TEXT_RE.search(text)
     if m:
         iso = parse_date(m.group(1))
-        if iso:
+        if iso and _not_future(iso):
             return iso, "testo dell'avviso"
     return None, ""
 
@@ -843,7 +861,7 @@ def analyze_page(page_html, link, rss_published=None):
         main_html = strip_chrome(page_html)
         text = clean_text(main_html)
     pub, pub_src = find_published(page_html, main_html, text)
-    if not pub and rss_published:
+    if not pub and rss_published and _not_future(rss_published):
         pub, pub_src = rss_published, "elenco dell'ufficio"
     if not pub:
         m = re.search(r'/(\d{4})/(\d{2})/(\d{2})/', link)
@@ -1100,6 +1118,7 @@ def load_shared(conn, known, recent=False):
     conn.commit()
     SHARED_INFO["ocr"] |= set(fix_trento_deadlines(conn))
     fix_classification(conn)
+    fix_future_published(conn)
     return new
 
 
@@ -1113,6 +1132,23 @@ def reclassify(title, target, cdc):
     if codes:
         cdc = ", ".join(codes)
     return target, cdc
+
+
+def fix_future_published(conn):
+    """Corregge le date di pubblicazione nel futuro degli avvisi già salvati. Restituisce quante ne ha cambiate."""
+    n = 0
+    try:
+        limit = (date.today() + timedelta(days=1)).isoformat()
+        for url, pub in conn.execute("SELECT url, published FROM interpelli WHERE published > ?", (limit,)).fetchall():
+            new = sane_published(pub, url)
+            if new != pub:
+                conn.execute("UPDATE interpelli SET published = ? WHERE url = ?", (new, url))
+                n += 1
+        if n:
+            conn.commit()
+    except sqlite3.Error:
+        pass
+    return n
 
 
 def fix_classification(conn):
@@ -3266,10 +3302,12 @@ def build(page: ft.Page, raw_prefs=None):
             return " AND ".join(where), params
 
         def order_clause():
+            # una data di pubblicazione nel futuro (errore di lettura) non deve portare l'avviso in cima
+            pub_desc = f"MIN(published, '{date.today().isoformat()}') DESC"
             if state["sort"] == "deadline":
                 today_s = date.today().strftime("%Y-%m-%d")      # prima i aperti per scadenza più vicina, poi senza data, poi scaduti
                 return (f"CASE WHEN deadline >= '{today_s}' THEN 0 WHEN deadline IS NULL OR deadline = '' THEN 1 "
-                        "ELSE 2 END, deadline ASC, published DESC, id DESC")
+                        "ELSE 2 END, deadline ASC, " + pub_desc + ", id DESC")
             if state["sort"] == "mine":
                 # prima gli avvisi ancora aperti per le mie classi (scadenza più vicina), poi tutti gli altri per data
                 today_s = date.today().strftime("%Y-%m-%d")
@@ -3277,8 +3315,8 @@ def build(page: ft.Page, raw_prefs=None):
                 if cls:
                     cond = " OR ".join(f"cdc LIKE '%{c}%' OR title LIKE '%{c}%'" for c in cls)
                     return (f"CASE WHEN ({cond}) AND deadline >= '{today_s}' THEN 0 ELSE 1 END, "
-                            f"CASE WHEN ({cond}) AND deadline >= '{today_s}' THEN deadline END ASC, published DESC, id DESC")
-            return "published DESC, id DESC"
+                            f"CASE WHEN ({cond}) AND deadline >= '{today_s}' THEN deadline END ASC, {pub_desc}, id DESC")
+            return pub_desc + ", id DESC"
 
         def state_search_tokens():
             return [t for t in (search_input.value or "").strip().split() if t]
