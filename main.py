@@ -984,7 +984,7 @@ def doc_text(url, max_chars=12000):
     return doc_text_ex(url, max_chars)[0]
 
 
-def doc_text_ex(url, max_chars=12000):
+def doc_text_ex(url, max_chars=12000, force_ocr=False):
     """Testo dell'allegato (PDF, Word .docx o OpenDocument .odt) per cercare scadenza ed email che non stanno nella
     pagina. '' se non si legge. I PDF si leggono con pypdf se è disponibile; gli altri con la sola libreria standard.
     Il tipo si riconosce dal contenuto, non solo dal nome (molti siti scrivono indirizzi senza estensione)."""
@@ -1007,7 +1007,7 @@ def doc_text_ex(url, max_chars=12000):
                 text = re.sub(r"\s+", " ", " ".join(out))[:max_chars]
             except Exception:
                 pass
-            if len(text.strip()) < 40:                    # PDF scansionato: senza testo da leggere
+            if force_ocr or len(text.strip()) < 40:       # PDF scansionato (o con solo un timbro di testo): si legge con l'OCR
                 scanned = ocr_bytes(data, "pdf")
                 if scanned:
                     return scanned[:max_chars], True
@@ -1047,6 +1047,14 @@ def enrich_from_doc(info):
         imgs = [u for u in (info.get("img_urls") or []) if u not in urls] if (ocr_available() and not info.get("deadline")) else []
         for url in urls[:4] + imgs[:3]:
             txt, via_ocr = doc_text_ex(url)
+            if (not info.get("deadline") and not via_ocr and ocr_available()
+                    and not url.lower().split("?")[0].endswith((".docx", ".odt", ".doc"))):
+                # PDF «timbrati» o protocollati: hanno un po' di testo (il timbro) ma l'avviso vero è una scansione.
+                # Se nel testo non si trova nessuna scadenza, si prova a leggere le pagine come immagine.
+                if not (txt and find_deadline(txt, info.get("published") or None)[0]):
+                    txt2, via2 = doc_text_ex(url, force_ocr=True)
+                    if txt2:
+                        txt, via_ocr = (txt + " " + txt2).strip(), via2
             if not txt:
                 continue
             if not info.get("deadline"):
