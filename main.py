@@ -633,7 +633,7 @@ CDC_SEARCH_ALIASES = {
     "educativo": "PPPP", "educativi": "PPPP", "educativa": "PPPP",
 }
 _CDC_SPECIAL_RE = re.compile(r"\b(" + "|".join(CDC_SPECIAL) + r")\b", re.I)
-_CDC_CODE_RE = re.compile(r"\b(?<![A-Za-z0-9])([A-Z]\d{2,3}|[A-Z]{2}\d{2})(?![A-Za-z0-9])")
+_CDC_CODE_RE = re.compile(r"\b(?<![A-Za-z0-9])([A-Z]\d{2,3}|[A-Z]{2}\d{2}|[A-Z]{2}\d[A-Z])(?![A-Za-z0-9])")
 _CDC_BAD_PREFIX = ("L", "D", "N")      # L.107, D25, n123: leggi/decreti/numeri, non classi
 
 
