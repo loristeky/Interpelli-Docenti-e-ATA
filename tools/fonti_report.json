@@ -52,7 +52,7 @@
   "nome": "USP Cosenza",
   "url": "https://www.istruzione.calabria.it/cosenza/category/interdoc/feed/",
   "stato": "ok",
-  "avvisi": 8,
+  "avvisi": 9,
   "dettaglio": ""
  },
  {
@@ -115,9 +115,35 @@
   "regione": "Emilia-Romagna",
   "nome": "USP Reggio Emilia",
   "url": "https://re.istruzioneer.gov.it/category/docenti/feed/",
-  "stato": "ok",
-  "avvisi": 1,
-  "dettaglio": ""
+  "stato": "vuota",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": [
+   [
+    "https://re.istruzioneer.gov.it/2026/12/02/nomine-a-tempo-determinato-personale-docente-ed-educativo-a-s-2026-2027-ventiduesima-fase/",
+    "Leggi Tutto"
+   ],
+   [
+    "https://re.istruzioneer.gov.it/2026/12/01/nomine-a-tempo-determinato-personale-docente-ed-educativo-a-s-2026-2027-ventunesima-fase/",
+    "Leggi Tutto"
+   ],
+   [
+    "https://re.istruzioneer.gov.it/come-si-diventa-docenti/",
+    "Diventare docenti"
+   ],
+   [
+    "https://re.istruzioneer.gov.it/category/docenti/interpello/",
+    "INTERPELLI per il reclutamento del Personale Docente ed Educativo"
+   ],
+   [
+    "https://re.istruzioneer.gov.it/2026/11/27/nomine-a-tempo-determinato-personale-docente-ed-educativo-a-s-2026-2027-ventesima-fase/",
+    "Nomine a tempo determinato personale docente ed educativo a.s. 2026/2027 – VENTESIMA FASE"
+   ],
+   [
+    "https://re.istruzioneer.gov.it/2026/11/18/nomine-a-tempo-determinato-personale-docente-ed-educativo-a-s-2026-2027-diciannovesima-fase/",
+    "18 Novembre 2026"
+   ]
+  ]
  },
  {
   "regione": "Emilia-Romagna",
@@ -132,7 +158,7 @@
   "nome": "USP Piacenza",
   "url": "https://pc.istruzioneer.gov.it/interpelli/",
   "stato": "ok",
-  "avvisi": 109,
+  "avvisi": 111,
   "dettaglio": ""
  },
  {
@@ -180,7 +206,7 @@
   "nome": "USP Viterbo",
   "url": "http://www.provveditoratostudiviterbo.it/DOCENTI/interpelli/INTERPELLIDOC.htm",
   "stato": "ok",
-  "avvisi": 178,
+  "avvisi": 179,
   "dettaglio": ""
  },
  {
@@ -188,7 +214,7 @@
   "nome": "USP Genova",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=GE",
   "stato": "ok",
-  "avvisi": 108,
+  "avvisi": 103,
   "dettaglio": ""
  },
  {
@@ -196,7 +222,7 @@
   "nome": "USP La Spezia",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=SP",
   "stato": "ok",
-  "avvisi": 32,
+  "avvisi": 34,
   "dettaglio": ""
  },
  {
@@ -204,7 +230,7 @@
   "nome": "USP Imperia",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=IM",
   "stato": "ok",
-  "avvisi": 16,
+  "avvisi": 17,
   "dettaglio": ""
  },
  {
@@ -212,7 +238,7 @@
   "nome": "USP Savona",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=SV",
   "stato": "ok",
-  "avvisi": 34,
+  "avvisi": 33,
   "dettaglio": ""
  },
  {
@@ -236,7 +262,7 @@
   "nome": "USP Bergamo",
   "url": "https://www.mim.gov.it/web/bergamo/interpelli-ricerca-supplenti/",
   "stato": "ok",
-  "avvisi": 6,
+  "avvisi": 2,
   "dettaglio": ""
  },
  {
@@ -260,7 +286,7 @@
   "nome": "USP Lecco",
   "url": "https://www.mim.gov.it/web/lecco/interpelli-ricerca-supplenti",
   "stato": "ok",
-  "avvisi": 199,
+  "avvisi": 200,
   "dettaglio": ""
  },
  {
@@ -284,7 +310,7 @@
   "nome": "USP Monza brianza",
   "url": "https://www.mim.gov.it/web/monza-brianza/interpelli-ricerca-supplenti",
   "stato": "ok",
-  "avvisi": 201,
+  "avvisi": 200,
   "dettaglio": ""
  },
  {
@@ -300,7 +326,7 @@
   "nome": "USP Sondrio",
   "url": "https://www.mim.gov.it/web/sondrio/interpelli-ricerca-supplenti",
   "stato": "ok",
-  "avvisi": 172,
+  "avvisi": 167,
   "dettaglio": ""
  },
  {
@@ -364,7 +390,7 @@
   "nome": "USP Bari",
   "url": "https://www.uspbari.it/usp/category/interpelli-della-provincia-di-bari",
   "stato": "ok",
-  "avvisi": 51,
+  "avvisi": 50,
   "dettaglio": ""
  },
  {
@@ -372,7 +398,7 @@
   "nome": "USP Foggia",
   "url": "https://www.ustfoggia.it/feed/",
   "stato": "ok",
-  "avvisi": 6,
+  "avvisi": 3,
   "dettaglio": ""
  },
  {
@@ -387,35 +413,9 @@
   "regione": "Puglia",
   "nome": "USP Taranto",
   "url": "https://www.usptaranto.it/category/in-evidenza/",
-  "stato": "irraggiungibile",
-  "avvisi": 0,
-  "dettaglio": "",
-  "proposte": [
-   [
-    "https://www.usptaranto.it/paswdestinatari/docenti/",
-    "Docenti"
-   ],
-   [
-    "https://www.usptaranto.it/reclutamento/",
-    "Reclutamento"
-   ],
-   [
-    "https://www.usptaranto.it/graduatorie-per-supplenze-gps/",
-    "Graduatorie Supplenze GPS"
-   ],
-   [
-    "https://www.usptaranto.it/2026/07/30/riscontro-massivo-ai-reclami-e-alle-diffide-graduatorie-provinciali-per-le-supplenze/",
-    "RISCONTRO MASSIVO AI RECLAMI E ALLE DIFFIDE – GRADUATORIE PROVINCIALI PER LE SUPPLENZE"
-   ],
-   [
-    "https://www.usptaranto.it/2026/11/26/interpello-regionale-per-classe-di-concorso-a042/",
-    "Interpello regionale per classe di concorso A042"
-   ],
-   [
-    "https://www.usptaranto.it/2026/11/25/interpello-posto-di-sostegno-adaa/",
-    "Interpello posto di sostegno ADAA"
-   ]
-  ]
+  "stato": "ok",
+  "avvisi": 10,
+  "dettaglio": ""
  },
  {
   "regione": "Sardegna",
@@ -438,7 +438,7 @@
   "nome": "USP Caltanissetta-Enna",
   "url": "https://cl-en.usr.sicilia.it/category/personale-scuola/personale-docente/",
   "stato": "ok",
-  "avvisi": 2,
+  "avvisi": 1,
   "dettaglio": ""
  },
  {
@@ -486,7 +486,7 @@
   "nome": "USP Firenze",
   "url": "https://www.ust.fi.it/?s=interpell&submit=",
   "stato": "ok",
-  "avvisi": 15,
+  "avvisi": 13,
   "dettaglio": ""
  },
  {
@@ -494,7 +494,7 @@
   "nome": "USP Lucca",
   "url": "https://www.ustlucca.it/feed/",
   "stato": "ok",
-  "avvisi": 7,
+  "avvisi": 6,
   "dettaglio": ""
  },
  {
@@ -510,7 +510,7 @@
   "nome": "USP Trento",
   "url": "https://www.vivoscuola.it/Lavora-con-noi/Quadri-di-disponibilita",
   "stato": "ok",
-  "avvisi": 16,
+  "avvisi": 20,
   "dettaglio": ""
  },
  {
@@ -518,7 +518,7 @@
   "nome": "USP Perugia",
   "url": "https://istruzione.umbria.it/interpelli/interpelli-aperti/",
   "stato": "ok",
-  "avvisi": 13,
+  "avvisi": 11,
   "dettaglio": ""
  },
  {
@@ -567,7 +567,7 @@
   "nome": "USP Rovigo",
   "url": "https://rovigo.istruzioneveneto.gov.it/category/5-interpelli/docenti-rovigo/",
   "stato": "ok",
-  "avvisi": 9,
+  "avvisi": 10,
   "dettaglio": ""
  }
 ]
