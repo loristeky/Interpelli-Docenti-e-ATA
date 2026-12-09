@@ -1,6 +1,7 @@
 {
 "urls": [
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Bollettino-XXII-turno-GPS-27.11.2026-1.pdf",
+"https://ustlucca.it/wp-content/uploads/2026/12/Bollettino-definitivo-T8-GPS-del-09.12.26.pdf",
 "https://www.atpromaistruzione.it/atp/wp-content/uploads/2026/09/Specchietto-riassuntivo-del-secondo-turno-di-nomina.pdf",
 "https://www.csateramo.it/wpusp/wp-content/uploads/2026/10/Dispositivo-pubblicazione-esiti-turno-INS-n.-8-del-29.10.2026.pdf",
 "https://www.provveditoratostudiviterbo.it/DOCENTI/2026/Bollettino_TotaleNomine_11_privacy.pdf",
@@ -18,7 +19,8 @@
 "Teramo": 8,
 "Viterbo": 11,
 "Roma": 2,
-"Padova": 1
+"Padova": 1,
+"Lucca": 1
 },
 "origine": {
 "Teramo_bollettino-8.pdf": [
@@ -72,6 +74,10 @@
 "Padova_bollettino-1.pdf": [
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Bollettino-XXII-turno-GPS-27.11.2026-1.pdf",
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Bollettino-XXII-turno-GPS-27.11.2026-1.pdf"
+],
+"Lucca_bollettino-1.pdf": [
+"https://ustlucca.it/wp-content/uploads/2026/12/Bollettino-definitivo-T8-GPS-del-09.12.26.pdf",
+"https://ustlucca.it/wp-content/uploads/2026/12/Bollettino-definitivo-T8-GPS-del-09.12.26.pdf"
 ]
 }
 }
