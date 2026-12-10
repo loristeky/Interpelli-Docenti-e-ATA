@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KEEP_DAYS = 60            # quanto indietro tenere gli avvisi
 MAX_ROWS = 8000
 RECHECK = 250             # avvisi senza scadenza da rileggere per giro
-STIMA_GIORNI = 5          # scadenza stimata se non si trova: pubblicazione + 5 giorni (⚠)
+STIMA_GIORNI = 1          # scadenza stimata se non si trova: pubblicazione + 1 giorno (⚠)
 RECHECK_SECONDS = 600     # tempo massimo per quel lavoro (poi si prosegue e il resto va al giro dopo)
 
 
