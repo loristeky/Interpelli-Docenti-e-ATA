@@ -55,6 +55,13 @@ def read_prev(path, tried_path=None):
     return rows, tried
 
 
+def read_prev_flag(path, name):
+    try:
+        return bool(json.loads(Path(path).read_text(encoding="utf-8")).get(name))
+    except (OSError, ValueError, AttributeError, TypeError):
+        return False
+
+
 def read_prev_ocr(path):
     try:
         return {u for u in json.loads(Path(path).read_text(encoding="utf-8")).get("ocr", []) if isinstance(u, str)}
@@ -73,6 +80,7 @@ def main(argv=None):
     app = load_app()
     rows, tried = read_prev(args.prec, args.prec_provati)
     prev_ocr = read_prev_ocr(args.prec)
+    date_fix_done = read_prev_flag(args.prec, "date_fix")
     by_url = {r[1]: r for r in rows}
     known = set(by_url)
 
@@ -206,6 +214,8 @@ def main(argv=None):
                 r[5] = url_date
             elif dl and dl < oggi:
                 r[5] = giorno_prima(dl) or r[5]
+            elif not date_fix_done:
+                r[5] = ""                                # riparazione una tantum: data sconosciuta, non «oggi»
             continue
         if not r[5]:
             if url_date and url_date <= oggi:
@@ -235,7 +245,7 @@ def main(argv=None):
     proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o')}))[-4000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
-    out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls}
+    out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1}
     if args.out_provati:                      # file a parte: l'app scarica solo l'elenco, non questo
         Path(args.out_provati).write_text(json.dumps(proved, separators=(",", ":")), encoding="utf-8")
     else:
