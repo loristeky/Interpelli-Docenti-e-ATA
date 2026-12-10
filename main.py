@@ -2936,9 +2936,23 @@ def build(page: ft.Page, raw_prefs=None):
         status_text = ft.Text("", size=12, color=ft.Colors.ON_SURFACE_VARIANT, weight=ft.FontWeight.W_500,
                               expand=True)
         progress_bar = ft.ProgressBar(value=0, visible=False, bar_height=3, border_radius=3)
+        # Tasto piccolo per nascondere/mostrare scorciatoie, contatori e filtri: più spazio agli avvisi.
+        hide_filters_btn = ft.TextButton(
+            content="Nascondi filtri", icon=ft.Icons.KEYBOARD_ARROW_UP_ROUNDED,
+            style=ft.ButtonStyle(padding=ft.Padding.symmetric(horizontal=8, vertical=0)))
+
+        def toggle_filters_block(e=None):
+            filters.visible = not filters.visible
+            hide_filters_btn.content = "Nascondi filtri" if filters.visible else "Mostra filtri"
+            hide_filters_btn.icon = (ft.Icons.KEYBOARD_ARROW_UP_ROUNDED if filters.visible
+                                     else ft.Icons.KEYBOARD_ARROW_DOWN_ROUNDED)
+            page.update()
+
+        hide_filters_btn.on_click = toggle_filters_block
+
         status_row = ft.Container(
             padding=ft.Padding.symmetric(horizontal=18, vertical=6),
-            content=ft.Column(spacing=6, controls=[progress_bar, ft.Row([status_text])]),
+            content=ft.Column(spacing=6, controls=[progress_bar, ft.Row([status_text, hide_filters_btn])]),
         )
 
         # ---- Lista risultati -----------------------------------------------
