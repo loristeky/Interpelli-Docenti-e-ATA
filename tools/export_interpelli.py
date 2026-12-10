@@ -188,6 +188,30 @@ def main(argv=None):
     pool.shutdown(wait=False, cancel_futures=True)
     print(f"Riletti {done}/{len(todo)} avvisi senza scadenza in {int(time.time() - t0)} s", flush=True)
 
+    # Titoli generici («Vai all'interpello ›»): si riapre la pagina e si prende il testo dell'avviso (a gruppi per giro)
+    if hasattr(app, "GENERIC_TITLE_RE"):
+        gen = [r for r in by_url.values() if app.GENERIC_TITLE_RE.match(r[0] or "")][:150]
+        if gen:
+            def titolo(r):
+                info = app.fetch_page_details(r[1], r[5] or None, follow=False)
+                return r, (app.title_from_text(info.get("text", "")) if info else "")
+            fixed = 0
+            pool2 = ThreadPoolExecutor(max_workers=8)
+            futs2 = [pool2.submit(titolo, r) for r in gen]
+            try:
+                for fut in as_completed(futs2, timeout=240):
+                    try:
+                        r, t = fut.result()
+                    except Exception:
+                        continue
+                    if t:
+                        r[0] = t
+                        fixed += 1
+            except TimeoutError:
+                pass
+            pool2.shutdown(wait=False, cancel_futures=True)
+            print(f"Titoli generici corretti: {fixed}/{len(gen)}", flush=True)
+
     if hasattr(app, "sane_published"):                   # date di pubblicazione nel futuro (lette per errore) -> corrette
         for r in by_url.values():
             r[5] = app.sane_published(r[5], r[1], r[6])
