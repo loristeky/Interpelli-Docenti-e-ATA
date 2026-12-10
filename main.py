@@ -441,6 +441,12 @@ def find_deadline(text, published=None):
             iso = _mk(d.year + 1, d.month, d.day) or iso
             d = to_date(iso)
 
+        # una scadenza molto precedente alla pubblicazione (o, senza data di pubblicazione, di mesi fa) è un testo
+        # estraneo alla pagina (avviso vecchio in una barra laterale, ecc.): non è la scadenza di questo avviso
+        if pub and (d - pub).days < -1:
+            continue
+        if not pub and (date.today() - d).days > 120:
+            continue
         before = text[max(0, m.start() - 90):m.start()]
         context = before + key + between
         score = 0
