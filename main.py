@@ -3332,6 +3332,12 @@ def build(page: ft.Page, raw_prefs=None):
                     cond = " OR ".join(f"cdc LIKE '%{c}%' OR title LIKE '%{c}%'" for c in cls)
                     return (f"CASE WHEN ({cond}) AND deadline >= '{today_s}' THEN 0 ELSE 1 END, "
                             f"CASE WHEN ({cond}) AND deadline >= '{today_s}' THEN deadline END ASC, {pub_desc}, id DESC")
+            if state["profile"] == "ME":
+                # «Per me»: prima gli avvisi ancora aperti, con la scadenza più vicina (anche se senza data di
+                # pubblicazione), poi gli altri per data
+                today_s = date.today().strftime("%Y-%m-%d")
+                return (f"CASE WHEN deadline >= '{today_s}' THEN 0 ELSE 1 END, "
+                        f"CASE WHEN deadline >= '{today_s}' THEN deadline END ASC, {pub_desc}, id DESC")
             return pub_desc + ", id DESC"
 
         def state_search_tokens():
