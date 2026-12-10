@@ -2936,16 +2936,28 @@ def build(page: ft.Page, raw_prefs=None):
         status_text = ft.Text("", size=12, color=ft.Colors.ON_SURFACE_VARIANT, weight=ft.FontWeight.W_500,
                               expand=True)
         progress_bar = ft.ProgressBar(value=0, visible=False, bar_height=3, border_radius=3)
+        # Tasto piccolo per nascondere/mostrare scorciatoie, contatori e filtri: più spazio agli avvisi.
+        hide_filters_btn = ft.TextButton(
+            content="Nascondi filtri", icon=ft.Icons.KEYBOARD_ARROW_UP_ROUNDED,
+            style=ft.ButtonStyle(padding=ft.Padding.symmetric(horizontal=8, vertical=0)))
+
+        def toggle_filters_block(e=None):
+            filters.visible = not filters.visible
+            hide_filters_btn.content = "Nascondi filtri" if filters.visible else "Mostra filtri"
+            hide_filters_btn.icon = (ft.Icons.KEYBOARD_ARROW_UP_ROUNDED if filters.visible
+                                     else ft.Icons.KEYBOARD_ARROW_DOWN_ROUNDED)
+            page.update()
+
+        hide_filters_btn.on_click = toggle_filters_block
+
         status_row = ft.Container(
             padding=ft.Padding.symmetric(horizontal=18, vertical=6),
-            content=ft.Column(spacing=6, controls=[progress_bar, ft.Row([status_text])]),
+            content=ft.Column(spacing=6, controls=[progress_bar, ft.Row([status_text, hide_filters_btn])]),
         )
 
         # ---- Lista risultati -----------------------------------------------
-        # Gli avvisi non hanno una lista che scorre a parte: scorre tutta la pagina (intestazione e filtri compresi),
-        # così sullo schermo restano solo gli avvisi.
-        results = ft.Column(spacing=10, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-        results_box = ft.Container(padding=ft.Padding.only(left=16, right=16, top=4, bottom=28), content=results)
+        results = ft.ListView(expand=True, spacing=10,
+                              padding=ft.Padding.only(left=16, right=16, top=4, bottom=28))
 
         more_button = ft.Container(
             alignment=ft.Alignment.CENTER,
@@ -3429,7 +3441,7 @@ def build(page: ft.Page, raw_prefs=None):
                             status_text.value = ""
                     if reset and not live:
                         try:
-                            page.run_task(home_view.scroll_to, offset=0, duration=0)
+                            page.run_task(results.scroll_to, offset=0, duration=0)
                         except Exception:
                             pass
                     update_reset_visibility()
@@ -4469,9 +4481,7 @@ def build(page: ft.Page, raw_prefs=None):
         refresh_button.on_click = refresh
 
         # ---- Composizione pagina -------------------------------------------
-        home_view = ft.Column(expand=True, spacing=0, scroll=ft.ScrollMode.AUTO,
-                              horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-                              controls=[header, filters, status_row, results_box])
+        home_view = ft.Column(expand=True, spacing=0, controls=[header, filters, status_row, results])
         paint_pills()
         refresh_classes_text()
         # ---- Radar opportunità: interpelli aperti per le tue classi + esito GPS per provincia ----
