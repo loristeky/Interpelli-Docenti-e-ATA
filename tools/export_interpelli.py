@@ -114,6 +114,18 @@ def main(argv=None):
         app.ocr_available = lambda: False
     suffix = "|v2o" if app.ocr_available() else "|v2"      # v2: ora si seguono anche i link verso altre pagine
     print(f"OCR: {'attivo (' + app.OCR_STATE['lang'] + ')' if app.ocr_available() else 'non disponibile (manca tesseract)'}")
+    # scadenze impossibili (molto prima della pubblicazione, es. «20 maggio 2024» letto da un testo estraneo):
+    # si cancellano e l'avviso si rilegge
+    for r in by_url.values():
+        try:
+            if r[6] and r[5] and (date.fromisoformat(r[5][:10]) - date.fromisoformat(r[6][:10])).days > 1:
+                r[6] = None
+                if r[9] and r[9].lower().split("?")[0].endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")):
+                    r[9] = ""
+                tried.discard(r[1] + suffix)
+                tried.discard(r[1])
+        except (ValueError, TypeError):
+            pass
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried][:RECHECK]
     diag = 0
 
