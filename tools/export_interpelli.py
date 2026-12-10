@@ -190,7 +190,7 @@ def main(argv=None):
 
     # Titoli generici («Vai all'interpello ›»): si riapre la pagina e si prende il testo dell'avviso (a gruppi per giro)
     if hasattr(app, "GENERIC_TITLE_RE"):
-        gen = [r for r in by_url.values() if app.GENERIC_TITLE_RE.match(r[0] or "")][:150]
+        gen = [r for r in by_url.values() if app.GENERIC_TITLE_RE.match(r[0] or "")][:300]
         if gen:
             def titolo(r):
                 info = app.fetch_page_details(r[1], r[5] or None, follow=False)
@@ -211,6 +211,15 @@ def main(argv=None):
                 pass
             pool2.shutdown(wait=False, cancel_futures=True)
             print(f"Titoli generici corretti: {fixed}/{len(gen)}", flush=True)
+
+    # Ultimo controllo: una scadenza molto prima della pubblicazione (es. 23/08/2024 su un avviso di novembre 2026)
+    # non è di questo avviso, qualunque strada l'abbia portata qui.
+    for r in by_url.values():
+        try:
+            if r[6] and r[5] and (date.fromisoformat(r[5][:10]) - date.fromisoformat(r[6][:10])).days > 1:
+                r[6] = None
+        except (ValueError, TypeError):
+            pass
 
     if hasattr(app, "sane_published"):                   # date di pubblicazione nel futuro (lette per errore) -> corrette
         for r in by_url.values():

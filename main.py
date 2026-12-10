@@ -475,6 +475,42 @@ def find_deadline(text, published=None):
             best = (score, f"{iso} {hhmm}" if hhmm else iso, snippet)
     if best:
         return best[1], best[2]
+    return relative_deadline(text, pub)
+
+
+_WEEKDAYS = {"lunedì": 0, "lunedi": 0, "martedì": 1, "martedi": 1, "mercoledì": 2, "mercoledi": 2,
+             "giovedì": 3, "giovedi": 3, "venerdì": 4, "venerdi": 4, "sabato": 5}
+_REL_PREFIX = r"entro\s+(?:e\s+non\s+oltre\s+)?"
+_REL_HOUR = r"(?:le\s+ore\s+(\d{1,2})(?:[.:](\d{2}))?\s+)?"
+
+
+def relative_deadline(text, pub):
+    """Scadenze scritte in modo relativo («entro il giorno successivo alla pubblicazione», «entro 3 giorni dalla
+    pubblicazione», «entro le ore 12 di lunedì»): si calcolano dalla data di pubblicazione. Senza data, niente."""
+    if not pub or not text:
+        return None, ""
+    low = re.sub(r"\s+", " ", text.lower())
+
+    def out(d, hh=None, mm=None, m=None):
+        iso = d.isoformat()
+        if hh:
+            iso += f" {int(hh):02d}:{int(mm or 0):02d}"
+        return iso, (low[max(0, m.start() - 10):m.end() + 20].strip() if m else "")
+
+    m = re.search(_REL_PREFIX + _REL_HOUR + r"(?:del\s+|di\s+)?(?:il\s+)?giorno\s+(?:successivo|dopo)\s+"
+                  r"(?:a|alla|dalla|al)\s+(?:data\s+di\s+)?pubblicazione", low)
+    if m:
+        return out(pub + timedelta(days=1), m.group(1), m.group(2), m)
+    m = re.search(_REL_PREFIX + _REL_HOUR + r"(\d{1,2})\s+giorni\s+(?:dalla|dal|successivi\s+alla)\s+"
+                  r"(?:data\s+di\s+)?(?:pubblicazione|presente)", low)
+    if m and 1 <= int(m.group(3)) <= 15:
+        return out(pub + timedelta(days=int(m.group(3))), m.group(1), m.group(2), m)
+    m = re.search(_REL_PREFIX + _REL_HOUR + r"(?:di\s+|del\s+giorno\s+|il\s+giorno\s+|il\s+)?"
+                  r"(lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato)\b", low)
+    if m:
+        wd = _WEEKDAYS[m.group(3)]
+        days = (wd - pub.weekday()) % 7 or 7
+        return out(pub + timedelta(days=days), m.group(1), m.group(2), m)
     return None, ""
 
 
