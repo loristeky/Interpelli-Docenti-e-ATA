@@ -2942,8 +2942,10 @@ def build(page: ft.Page, raw_prefs=None):
         )
 
         # ---- Lista risultati -----------------------------------------------
-        results = ft.ListView(expand=True, spacing=10,
-                              padding=ft.Padding.only(left=16, right=16, top=4, bottom=28))
+        # Gli avvisi non hanno una lista che scorre a parte: scorre tutta la pagina (intestazione e filtri compresi),
+        # così sullo schermo restano solo gli avvisi.
+        results = ft.Column(spacing=10, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+        results_box = ft.Container(padding=ft.Padding.only(left=16, right=16, top=4, bottom=28), content=results)
 
         more_button = ft.Container(
             alignment=ft.Alignment.CENTER,
@@ -3427,7 +3429,7 @@ def build(page: ft.Page, raw_prefs=None):
                             status_text.value = ""
                     if reset and not live:
                         try:
-                            page.run_task(results.scroll_to, offset=0, duration=0)
+                            page.run_task(home_view.scroll_to, offset=0, duration=0)
                         except Exception:
                             pass
                     update_reset_visibility()
@@ -4467,7 +4469,9 @@ def build(page: ft.Page, raw_prefs=None):
         refresh_button.on_click = refresh
 
         # ---- Composizione pagina -------------------------------------------
-        home_view = ft.Column(expand=True, spacing=0, controls=[header, filters, status_row, results])
+        home_view = ft.Column(expand=True, spacing=0, scroll=ft.ScrollMode.AUTO,
+                              horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                              controls=[header, filters, status_row, results_box])
         paint_pills()
         refresh_classes_text()
         # ---- Radar opportunità: interpelli aperti per le tue classi + esito GPS per provincia ----
