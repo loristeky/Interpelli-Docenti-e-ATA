@@ -171,6 +171,20 @@ def main(argv=None):
         for r in by_url.values():
             r[5] = app.sane_published(r[5], r[1], r[6])
 
+    # Avvisi senza data di pubblicazione: se sono ancora aperti, li abbiamo trovati oggi (e la data resta quella
+    # nei giri successivi, perché le righe già salvate si riusano); se sono scaduti, il giorno prima della scadenza.
+    oggi = date.today().isoformat()
+    for r in by_url.values():
+        if not r[5]:
+            dl = (r[6] or "")[:10]
+            if dl and dl < oggi:
+                try:
+                    r[5] = (date.fromisoformat(dl) - timedelta(days=1)).isoformat()
+                except ValueError:
+                    r[5] = oggi
+            else:
+                r[5] = oggi
+
     if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
         for r in by_url.values():
             r[4], r[7] = app.reclassify(r[0], r[4], r[7] or "")
