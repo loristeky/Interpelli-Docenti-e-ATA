@@ -11,6 +11,7 @@ Uso:  python tools/export_interpelli.py --prec prec.json --out interpelli.json
 """
 import argparse
 import json
+import re
 import os
 import sys
 import tempfile
@@ -183,18 +184,35 @@ def main(argv=None):
         for r in by_url.values():
             r[5] = app.sane_published(r[5], r[1], r[6])
 
-    # Avvisi senza data di pubblicazione: se sono ancora aperti, li abbiamo trovati oggi (e la data resta quella
-    # nei giri successivi, perché le righe già salvate si riusano); se sono scaduti, il giorno prima della scadenza.
+    # Data di pubblicazione mancante.
+    #  - avviso NUOVO (non era nell'elenco precedente) e ancora aperto: l'abbiamo trovato oggi;
+    #  - avviso scaduto: il giorno prima della scadenza;
+    #  - avviso VECCHIO già nell'elenco: mai «oggi» (la data di oggi data per errore si ripara con la data
+    #    scritta nell'indirizzo /AAAA/MM/GG/, o con il giorno prima della scadenza).
     oggi = date.today().isoformat()
+
+    def giorno_prima(dl):
+        try:
+            return (date.fromisoformat(dl[:10]) - timedelta(days=1)).isoformat()
+        except ValueError:
+            return ""
+
     for r in by_url.values():
+        dl = (r[6] or "")[:10]
+        m = re.search(r"/(\d{4})/(\d{2})/(\d{2})/", r[1] or "")
+        url_date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else ""
+        if r[5] == oggi and r[1] in known:             # data di oggi messa per errore a un avviso già noto
+            if url_date and url_date < oggi:
+                r[5] = url_date
+            elif dl and dl < oggi:
+                r[5] = giorno_prima(dl) or r[5]
+            continue
         if not r[5]:
-            dl = (r[6] or "")[:10]
-            if dl and dl < oggi:
-                try:
-                    r[5] = (date.fromisoformat(dl) - timedelta(days=1)).isoformat()
-                except ValueError:
-                    r[5] = oggi
-            else:
+            if url_date and url_date <= oggi:
+                r[5] = url_date
+            elif dl and dl < oggi:
+                r[5] = giorno_prima(dl) or oggi
+            elif r[1] not in known:
                 r[5] = oggi
 
     if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
