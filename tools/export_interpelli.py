@@ -25,7 +25,7 @@ from unittest.mock import MagicMock
 ROOT = Path(__file__).resolve().parents[1]
 KEEP_DAYS = 60            # quanto indietro tenere gli avvisi
 MAX_ROWS = 8000
-RECHECK = 60              # avvisi senza scadenza da rileggere per giro
+RECHECK = 150             # avvisi senza scadenza da rileggere per giro
 RECHECK_SECONDS = 600     # tempo massimo per quel lavoro (poi si prosegue e il resto va al giro dopo)
 
 
@@ -121,7 +121,7 @@ def main(argv=None):
         print("ATTENZIONE: main.py è una versione vecchia (senza OCR): caricalo su GitHub insieme agli altri file.")
         app.OCR_FOUND = set()
         app.ocr_available = lambda: False
-    suffix = "|v2o" if app.ocr_available() else "|v2"      # v2: ora si seguono anche i link verso altre pagine
+    suffix = "|v3o" if app.ocr_available() else "|v3"      # v3: allegati Liferay (.pdf/codice), scadenze relative
     print(f"OCR: {'attivo (' + app.OCR_STATE['lang'] + ')' if app.ocr_available() else 'non disponibile (manca tesseract)'}")
     # scadenze impossibili (molto prima della pubblicazione, es. «20 maggio 2024» letto da un testo estraneo):
     # si cancellano e l'avviso si rilegge
@@ -275,7 +275,7 @@ def main(argv=None):
     keep.sort(key=lambda r: r[5] or "", reverse=True)
     keep = keep[:MAX_ROWS]
     alive = {r[1] for r in keep}
-    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o')}))[-4000:]
+    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o')}))[-4000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
     out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1}
