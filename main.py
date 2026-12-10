@@ -2480,7 +2480,7 @@ def build(page: ft.Page, raw_prefs=None):
         prefs = {"classes": [], "name": "", "phone": "", "gps_class": "", "gps_score": "",
                  "fav": [], "applied": [], "profiles": [], "theme": "", "calc": {},
                  "sources": [], "src_status": {}, "deep": True, "dl_tried": [], "shared": True,
-                 "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "gps_checked": ""}
+                 "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "gps_checked": "", "date_fix": ""}
 
         store = ft.SharedPreferences()
 
@@ -2530,7 +2530,7 @@ def build(page: ft.Page, raw_prefs=None):
                         prefs["shared"] = data["shared"]
                     if data.get("theme") in ("light", "dark"):
                         prefs["theme"] = data["theme"]
-                    for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "gps_checked"):
+                    for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "gps_checked", "date_fix"):
                         if isinstance(data.get(key), str):
                             prefs[key] = data[key]
             except Exception:
@@ -4324,11 +4324,14 @@ def build(page: ft.Page, raw_prefs=None):
                             recent = (date.today() - last_full).days <= 5
                         except ValueError:
                             recent = False
+                        if prefs.get("date_fix") != "2026-12":
+                            recent = False        # una tantum: riscarica l'elenco completo (date di pubblicazione corrette)
                         got = load_shared(conn, known, recent)
                         if got is None and recent:
                             got, recent = load_shared(conn, known, False), False
                         if got is not None and not recent:
                             prefs["shared_full"] = date.today().isoformat()
+                            prefs["date_fix"] = "2026-12"
                             save_prefs()
                         if got is not None:
                             prefs["ocr_urls"] = list(dict.fromkeys(prefs["ocr_urls"] + sorted(SHARED_INFO["ocr"])))[-800:]
