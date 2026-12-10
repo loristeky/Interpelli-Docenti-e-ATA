@@ -645,6 +645,9 @@ _CDC_BAD_PREFIX = ("L", "D", "N")      # L.107, D25, n123: leggi/decreti/numeri,
 
 def _codes_in(text, limit=3):
     """Codici di classe in ordine di apparizione, senza doppioni."""
+    # scritture alternative: «AK 55», «AB-56», «A 041», «A.041» -> AK55, AB56, A041
+    text = re.sub(r"\b(A[A-KM-Z]|B[A-Z])[ \-](\d{2})\b(?![/.\-]\d)", r"\1\2", text or "")   # non «AL 08/06»: è «al»
+    text = re.sub(r"\bA[ .\-](0\d{2})\b", r"A\1", text)
     spans = [(m.start(), m.group(1).upper()) for m in _CDC_SPECIAL_RE.finditer(text)]
     for m in _CDC_CODE_RE.finditer(text):
         code = m.group(1)
@@ -652,6 +655,8 @@ def _codes_in(text, limit=3):
             continue
         if re.fullmatch(r"AR\d{2}", code):      # aree degli assistenti tecnici (ATA), non classi docenti
             continue
+        if re.fullmatch(r"A\d{2}", code):       # vecchia scrittura: A22 = A022
+            code = "A0" + code[1:]
         spans.append((m.start(), code))
     for rx, code in CDC_PHRASES:
         m = rx.search(text)
@@ -672,6 +677,16 @@ def _codes_in(text, limit=3):
     if "PPPP" in ordered and "EEEM" in ordered and "EEEM" not in explicit:
         ordered.remove("EEEM")
     return ordered[:limit]
+
+
+GENERIC_TITLE_RE = re.compile(r"^\s*(vai\s+all\W{0,2}\s*interpello|leggi\s+(tutto|di\s+più|ancora)|scarica|clicca\s+qui|"
+                              r"maggiori\s+informazioni|dettagli|visualizza|apri)\b\W*$", re.I)
+
+
+def title_from_text(text):
+    """Titolo ricavato dal testo dell'avviso, quando il link ha solo un testo generico («Vai all'interpello ›»)."""
+    t = re.sub(r"\s+", " ", text or "").strip()
+    return ("Interpello " + t[:140]).strip() if len(t) >= 15 else ""
 
 
 def detect_cdc(title, body=""):
@@ -1881,6 +1896,8 @@ def parse_source_page(region, source_name, url, known, deep=False):
         if info is None:
             info = {"text": "", "post_type": "Non specificato", "published": rss_pub or "",
                     "deadline": None, "doc_url": "", "email": ""}
+        if GENERIC_TITLE_RE.match(title) and info.get("text"):
+            title = title_from_text(info["text"]) or title
         target = detect_target(title, info["text"])
         cdc = detect_cdc(title, info["text"])
         post_type = info["post_type"]
