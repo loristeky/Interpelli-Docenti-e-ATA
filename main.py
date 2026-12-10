@@ -682,6 +682,7 @@ _CDC_BAD_PREFIX = ("L", "D", "N")      # L.107, D25, n123: leggi/decreti/numeri,
 def _codes_in(text, limit=3):
     """Codici di classe in ordine di apparizione, senza doppioni."""
     # scritture alternative: «AK 55», «AB-56», «A 041», «A.041» -> AK55, AB56, A041
+    text = (text or "").replace("_", " ")           # «primaria_EEEE_e_ADEE»: il trattino basso non separa le parole
     text = re.sub(r"\b(A[A-KM-Z]|B[A-Z])[ \-](\d{2})\b(?![/.\-]\d)", r"\1\2", text or "")   # non «AL 08/06»: è «al»
     text = re.sub(r"\bA[ .\-](0\d{2})\b", r"A\1", text)
     spans = [(m.start(), m.group(1).upper()) for m in _CDC_SPECIAL_RE.finditer(text)]
@@ -803,18 +804,22 @@ def detect_target(title, body=""):
     return "ATA"
 
 
-DOC_RE = re.compile(r'href=["\']([^"\']+\.(?:pdf|docx?|odt)(?:\?[^"\']*)?)["\']', re.I)
+# Allegati: «.pdf» anche seguito da codice (Liferay: .../file.pdf/uuid?version=1.0&t=...) o link nella cartella /documents/
+DOC_RE = re.compile(r'href=["\']([^"\']*(?:\.(?:pdf|docx?|odt)(?:[/?#&][^"\']*)?|/documents/[^"\']+))["\']', re.I)
+DOC_READABLE_RE = re.compile(r"\.(?:pdf|docx|odt)(?:[/?#&]|$)", re.I)
+DOC_IMAGE_RE = re.compile(r"\.(?:jpe?g|png|gif|svg|webp|zip|xlsx?)(?:[/?#&]|$)", re.I)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
 
 def extract_doc_urls(page_html, base_url):
     """Tutti gli allegati (pdf/doc/docx/odt) della pagina, senza doppioni: prima quelli che si sanno leggere
     (pdf, docx, odt), e tra questi quelli che parlano di interpello."""
-    found = list(dict.fromkeys(urljoin(base_url, html.unescape(h)) for h in DOC_RE.findall(page_html)))
+    found = [u for u in dict.fromkeys(urljoin(base_url, html.unescape(h)) for h in DOC_RE.findall(page_html))
+             if not DOC_IMAGE_RE.search(u)]
 
     def rank(u):
         low = u.lower().split("?")[0]
-        readable = 0 if low.endswith((".pdf", ".docx", ".odt")) else 1
+        readable = 0 if DOC_READABLE_RE.search(low) else 1
         named = 0 if any(k in low for k in ("interpell", "supplenz", "avviso")) else 1
         return (readable, named)
     return sorted(found, key=rank)
@@ -1105,7 +1110,7 @@ def enrich_from_doc(info):
         for url in urls[:4] + imgs[:3]:
             txt, via_ocr = doc_text_ex(url)
             if (not info.get("deadline") and not via_ocr and ocr_available()
-                    and not url.lower().split("?")[0].endswith((".docx", ".odt", ".doc"))):
+                    and not re.search(r"\.(?:docx|odt|doc)(?:[/?#&]|$)", url, re.I)):
                 # PDF «timbrati» o protocollati: hanno un po' di testo (il timbro) ma l'avviso vero è una scansione.
                 # Se nel testo non si trova nessuna scadenza, si prova a leggere le pagine come immagine.
                 if not (txt and find_deadline(txt, info.get("published") or None)[0]):
