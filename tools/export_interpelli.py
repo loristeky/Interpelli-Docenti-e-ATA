@@ -25,7 +25,8 @@ from unittest.mock import MagicMock
 ROOT = Path(__file__).resolve().parents[1]
 KEEP_DAYS = 60            # quanto indietro tenere gli avvisi
 MAX_ROWS = 8000
-RECHECK = 60              # avvisi senza scadenza da rileggere per giro
+RECHECK = 250             # avvisi senza scadenza da rileggere per giro
+STIMA_GIORNI = 5          # scadenza stimata se non si trova: pubblicazione + 5 giorni (⚠)
 RECHECK_SECONDS = 600     # tempo massimo per quel lavoro (poi si prosegue e il resto va al giro dopo)
 
 
@@ -62,6 +63,13 @@ def read_prev_flag(path, name):
         return False
 
 
+def read_prev_list(path, name):
+    try:
+        return {u for u in json.loads(Path(path).read_text(encoding="utf-8")).get(name, []) if isinstance(u, str)}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return set()
+
+
 def read_prev_ocr(path):
     try:
         return {u for u in json.loads(Path(path).read_text(encoding="utf-8")).get("ocr", []) if isinstance(u, str)}
@@ -81,6 +89,10 @@ def main(argv=None):
     rows, tried = read_prev(args.prec, args.prec_provati)
     prev_ocr = read_prev_ocr(args.prec)
     date_fix_done = read_prev_flag(args.prec, "date_fix")
+    prev_stimate = read_prev_list(args.prec, "stimate")
+    for r in rows:                                   # le scadenze stimate si rifanno ogni volta: se la vera salta fuori, vince
+        if r[1] in prev_stimate:
+            r[6] = None
     by_url = {r[1]: r for r in rows}
     known = set(by_url)
 
@@ -260,6 +272,18 @@ def main(argv=None):
                 if r[6]:
                     app.OCR_FOUND.add(r[1])
 
+    # Ancora senza scadenza: si stima (data di pubblicazione + STIMA_GIORNI) e si segna con ⚠ («da verificare»).
+    # Non vale per le fonti riassuntive. La stima non blocca la lettura della vera scadenza ai giri dopo.
+    stimate = set()
+    for r in by_url.values():
+        if not r[6] and r[5] and r[3] not in app.NO_RECHECK_SOURCES:
+            try:
+                r[6] = (date.fromisoformat(r[5][:10]) + timedelta(days=STIMA_GIORNI)).isoformat()
+            except ValueError:
+                continue
+            stimate.add(r[1])
+            app.OCR_FOUND.add(r[1])
+
     limit = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
     grace = (date.today() - timedelta(days=14)).isoformat()
     keep = [r for r in by_url.values() if (r[5] or "9") >= limit or (r[6] or "") >= grace]
@@ -269,7 +293,7 @@ def main(argv=None):
     proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o')}))[-4000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
-    out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1}
+    out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1, "stimate": sorted(stimate & alive)}
     if args.out_provati:                      # file a parte: l'app scarica solo l'elenco, non questo
         Path(args.out_provati).write_text(json.dumps(proved, separators=(",", ":")), encoding="utf-8")
     else:

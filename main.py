@@ -5060,7 +5060,7 @@ def build(page: ft.Page, raw_prefs=None):
                               icon=ft.Icons.LIST_ALT_ROUNDED, on_click=lambda e: (close_dialog(info_dlg), open_sources())),
                 ft.Text("Gli avvisi sono pubblici e vengono letti dai siti ufficiali. "
                         "Ogni avviso rimanda all'originale, che fa sempre fede. Le date segnate con ⚠ sono lette da "
-                        "un'immagine: controllale nell'avviso. Per correzioni o rimozioni usa il contatto indicato nella scheda dello store e nell'informativa privacy.",
+                        "un'immagine o stimate (quando l'avviso non le indica): controllale nell'avviso. Per correzioni o rimozioni usa il contatto indicato nella scheda dello store e nell'informativa privacy.",
                         size=13)]),
             actions=[ft.TextButton("Informativa sulla privacy", icon=ft.Icons.PRIVACY_TIP_OUTLINED,
                                    on_click=lambda e: open_url(PRIVACY_URL)),
