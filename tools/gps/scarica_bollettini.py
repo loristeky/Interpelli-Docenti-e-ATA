@@ -219,7 +219,7 @@ def fetch_retry(url, tries=4):
     last = None
     for i in range(tries):
         try:
-            return app.fetch_url(safe_url(url))
+            return APP.fetch_url(safe_url(url))
         except Exception as ex:
             last = ex
             code = getattr(ex, "code", None) or (int(m.group(1)) if (m := re.search(r"HTTP Error (\d+)", str(ex))) else 0)
