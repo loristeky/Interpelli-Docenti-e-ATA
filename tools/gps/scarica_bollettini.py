@@ -35,7 +35,7 @@ MAX_BYTES = 250_000_000         # i bollettini di Milano, Napoli, Catania... pes
 MAX_SECONDS = 600
 PROBLEMI = Path(__file__).with_name("bollettini_problemi.json")
 APP = None                      # modulo dell'app (serve per rispettare robots.txt anche nei download)
-DOC_RE = re.compile(r"\.(pdf|xlsx|xlsm)(?:$|[?#])", re.I)
+DOC_RE = re.compile(r"\.(pdf|xlsx|xlsm)(?:$|[/?#])", re.I)     # anche «.pdf/codice?versione=» dei siti MIM (Liferay)
 # Un avviso è un bollettino GPS solo se dice «bollettino» o «nomine (a tempo determinato / da GPS)».
 TITLE_RE = re.compile(r"bollettin\w*|\bnomin[ae]\s+(?:a\s+tempo\s+determinato|da\s+gps|gps|supplenz\w*)|\bnomine\s+gps\b", re.I)
 GPS_RE = re.compile(r"\bgps\b|graduatori\w*\s+provincial|supplenz|docent|sostegno|tempo\s+determinato", re.I)
@@ -351,8 +351,18 @@ def main(argv=None):
         except Exception as ex:
             print(f"[!] elenco {url[:70]}: non raggiungibile ({str(ex)[:60]})")
     forced_turn = {}
+    try:
+        have_low = {h.lower().replace("-", " ") for h in read_json(
+            Path(__file__).resolve().parents[2] / "assets" / "gps_data.json", {}).get("province", {})}
+    except Exception:
+        have_low = set()
+
+    def manca(nome):          # provincia che nei dati dell'app ancora non c'è: le sue pagine si riprovano anche se già «viste»
+        n = (nome or "").lower().replace("-", " ").replace("’", "'")
+        return bool(have_low) and not any(h in n or n in h for h in have_low)
+
     for x in read_json(NOTI, []):                       # bollettini già noti: ognuno con la sua provincia e il suo turno
-        if isinstance(x, dict) and x.get("url") and x.get("provincia") and x["url"] not in seen:
+        if isinstance(x, dict) and x.get("url") and x.get("provincia") and (x["url"] not in seen or manca(x["provincia"])):
             todo.append((NOMI_UFFICIO.get(x["provincia"], x["provincia"]), x["url"], x.get("titolo", ""), x["url"]))
             if isinstance(x.get("turno"), int):
                 forced_turn[x["url"]] = x["turno"]
@@ -386,7 +396,10 @@ def main(argv=None):
                 print(f"[!] {name}: {title[:60]}: pagina non letta ({str(ex)[:50]})")
                 continue
             if not docs:
-                seen.add(link)            # avviso senza allegati (es. solo testo): non riprovare
+                if manca(name):           # provincia senza dati: si dice perché (serve per adattare il lettore) e si riprova
+                    print(f"[?] {name}: {title[:50]}: nessun allegato PDF/Excel trovato in {link}")
+                else:
+                    seen.add(link)        # avviso senza allegati (es. solo testo): non riprovare
                 continue
         key = re.sub(r"^(USP|AT|UST|ATP)\s+", "", name, flags=re.I)
         failed_here = False
