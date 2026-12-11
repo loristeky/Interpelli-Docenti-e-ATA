@@ -2,6 +2,110 @@
  "versione": 2,
  "file": [
   {
+   "file": "Alessandria_bollettino-15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Alessandria_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-1.xlsx",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-10_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-10_5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-10_7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-10_9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-11_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-9_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ascoli_Piceno_bollettino-9_5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-13.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-14.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Asti_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "Avellino_bollettino-1.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
@@ -11,6 +115,70 @@
   },
   {
    "file": "Avellino_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Bari_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Bari_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Bari_bollettino-2_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Bari_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Bari_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-3_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-5_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Biella_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Campobasso_bollettino-9.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -71,6 +239,62 @@
   },
   {
    "file": "Cosenza_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-12.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-13.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-14.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-9.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -362,11 +586,71 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
+   "file": "Novara_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3_11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3_13.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3_15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3_17.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3_5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3_7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-3_9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Novara_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "Parma_bollettino-11.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
    "file": "Parma_bollettino-12.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Parma_bollettino-21_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Parma_bollettino-24_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Parma_bollettino-25_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Parma_bollettino-26_2.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -454,6 +738,74 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
+   "file": "Piacenza_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-12.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-13.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-14.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-16.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-17.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "Pistoia_bollettino-1.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
@@ -498,7 +850,279 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
-   "file": "Roma_bollettino-2.pdf",
+   "file": "Ravenna_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-12.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-13.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-14.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-16.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-17.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-18.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-7_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Ravenna_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-10_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-11_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-12.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-12_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-13.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-13_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-14.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-14_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-15_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-16.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-16_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-17.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-17_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-18.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-18_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-19.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-19_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-1_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-2_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-3_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-4_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-5_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-6_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-7_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-8_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Reggio_Emilia_bollettino-9_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Rimini_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-10_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-11_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-1_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-1_4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-3_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-3_4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-4_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-5_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-6_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-7_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-8_3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Roma_bollettino-9_3.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -567,6 +1191,106 @@
   },
   {
    "file": "Teramo_bollettino-9_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-1.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-12.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Torino_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verbano_Cusio_Ossola_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verbano_Cusio_Ossola_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verbano_Cusio_Ossola_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-12.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-13.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-14.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-16.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-17.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Vercelli_bollettino-9.pdf",
    "motivo": "nessuna riga GPS trovata"
   }
  ]
