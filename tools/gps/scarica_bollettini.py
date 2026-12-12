@@ -410,6 +410,9 @@ def main(argv=None):
                         utili = [h for h in dict.fromkeys(hrefs)
                                  if re.search(r"(?i)document|download|allegat|upload|file|\.p7m|\.pdf|\.xls|\.zip|drive\.google|onedrive", h)]
                         print(f"[?]   collegamenti utili ({len(utili)} su {len(set(hrefs))}): " + " | ".join(h[:110] for h in utili[:8]))
+                        if not utili:                # nessun collegamento: si mostrano i punti della pagina che parlano di file
+                            for m in list(re.finditer(r"(?i).{0,70}(?:\.pdf|/documents/|download|allegat).{0,90}", page_html))[:4]:
+                                print("[?]   pezzo di pagina: " + re.sub(r"\s+", " ", m.group(0))[:170])
                         testo = clean(page_html)
                         print(f"[?]   testo: {testo[:220]}")
                 else:
