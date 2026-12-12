@@ -36,6 +36,8 @@ MAX_SECONDS = 600
 PROBLEMI = Path(__file__).with_name("bollettini_problemi.json")
 APP = None                      # modulo dell'app (serve per rispettare robots.txt anche nei download)
 DOC_RE = re.compile(r"\.(pdf|xlsx|xlsm)(?:$|[/?#])", re.I)     # anche «.pdf/codice?versione=» dei siti MIM (Liferay)
+# Siti dell'Ufficio scolastico della Liguria: l'allegato è «/pvw2/app/default/tools.php?act=downloadFile&id=123» (senza .pdf)
+DOWNLOAD_RE = re.compile(r"tools\.php\?act=downloadFile&(?:amp;)?id=\d+", re.I)
 # Un avviso è un bollettino GPS solo se dice «bollettino» o «nomine (a tempo determinato / da GPS)».
 TITLE_RE = re.compile(r"bollettin\w*|\bnomin[ae]\s+(?:a\s+tempo\s+determinato|da\s+gps|gps|supplenz\w*)|\bnomine\s+gps\b", re.I)
 GPS_RE = re.compile(r"\bgps\b|graduatori\w*\s+provincial|supplenz|docent|sostegno|tempo\s+determinato", re.I)
@@ -159,7 +161,7 @@ def doc_links(page_html, base):
     """Allegati PDF/Excel di una pagina, tranne quelli che dal nome non sono bollettini (decreti, rettifiche...)."""
     found = []
     for href, txt in re.findall(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', page_html, re.I | re.S):
-        if DOC_RE.search(href):
+        if DOC_RE.search(href) or DOWNLOAD_RE.search(href):
             u = urljoin(base, unescape(href))
             label = clean(txt) + " " + unquote(u.rsplit("/", 1)[-1])
             if u not in found and not SKIP_RE.search(label):
@@ -169,6 +171,8 @@ def doc_links(page_html, base):
 
 def same_site(a, b):
     ha, hb = urlparse(a).netloc.lower(), urlparse(b).netloc.lower()
+    if ha == "cspace.spaggiari.eu" or hb == "cspace.spaggiari.eu":     # archivio file usato da alcuni uffici (es. Genova)
+        return True
     return ha == hb or (ha.endswith(".gov.it") and hb.endswith(".gov.it")) or \
         ha.removeprefix("www.") == hb.removeprefix("www.")
 
@@ -447,6 +451,14 @@ def main(argv=None):
                 print(f"[prova] {name}: {title[:70]} -> {dest.name}  ({doc})")
                 continue
             err = download(doc, dest)
+            if not err and dest.suffix == ".pdf":                # indirizzo senza estensione: se è un Excel lo si dice dal contenuto
+                with open(dest, "rb") as fh:
+                    if fh.read(2) == b"PK":
+                        nuovo = dest.with_suffix(".xlsx")
+                        while nuovo.exists():
+                            nuovo = nuovo.with_name(nuovo.stem + "_x.xlsx")
+                        dest.rename(nuovo)
+                        dest = nuovo
             if not err and not sembra_bollettino_gps(dest):
                 dest.unlink(missing_ok=True)
                 err = "non è un bollettino GPS (immissioni in ruolo, GAE o altro)"
