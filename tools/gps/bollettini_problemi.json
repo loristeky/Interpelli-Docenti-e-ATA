@@ -2,6 +2,18 @@
  "versione": 2,
  "file": [
   {
+   "file": "Agrigento_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Agrigento_bollettino-13.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Agrigento_bollettino-14.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "Agrigento_bollettino-2.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
@@ -430,6 +442,18 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
+   "file": "Caserta_bollettino-12.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Caserta_bollettino-15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Caserta_bollettino-16.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "Caserta_bollettino-2.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
@@ -443,6 +467,18 @@
   },
   {
    "file": "Caserta_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Caserta_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Caserta_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Catanzaro_bollettino-13_2.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -511,6 +547,14 @@
   },
   {
    "file": "Cuneo_bollettino-15.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-16.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Cuneo_bollettino-18.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -1078,6 +1122,10 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
+   "file": "Napoli_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "Novara_bollettino-1.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
@@ -1391,6 +1439,10 @@
   },
   {
    "file": "Piacenza_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Piacenza_bollettino-21.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -2099,6 +2151,46 @@
   },
   {
    "file": "Vercelli_bollettino-9.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-10.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-3.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-6.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-7.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-8.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Verona_bollettino-9.pdf",
    "motivo": "nessuna riga GPS trovata"
   }
  ]
