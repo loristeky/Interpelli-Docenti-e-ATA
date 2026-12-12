@@ -352,13 +352,13 @@ def main(argv=None):
             print(f"[!] elenco {url[:70]}: non raggiungibile ({str(ex)[:60]})")
     forced_turn = {}
     try:
-        have_low = {h.lower().replace("-", " ") for h in read_json(
+        have_low = {h.lower().replace("-", " ").replace(" e ", " ") for h in read_json(
             Path(__file__).resolve().parents[2] / "assets" / "gps_data.json", {}).get("province", {})}
     except Exception:
         have_low = set()
 
     def manca(nome):          # provincia che nei dati dell'app ancora non c'è: le sue pagine si riprovano anche se già «viste»
-        n = (nome or "").lower().replace("-", " ").replace("’", "'")
+        n = (nome or "").lower().replace("-", " ").replace("’", "'").replace(" e ", " ")
         return bool(have_low) and not any(h in n or n in h for h in have_low)
 
     for x in read_json(NOTI, []):                       # bollettini già noti: ognuno con la sua provincia e il suo turno
@@ -384,6 +384,7 @@ def main(argv=None):
 
     out = Path(args.cartella)
     out.mkdir(parents=True, exist_ok=True)
+    shown_debug = set()
     got = 0
     for name, page_url, title, link in todo:
         if got >= args.max:
@@ -391,13 +392,22 @@ def main(argv=None):
         docs = [link] if DOC_RE.search(link) else []
         if not docs:
             try:
-                docs = [d for d in doc_links(fetch_retry(link), link) if same_site(d, link)][:4]
+                page_html = fetch_retry(link)
+                docs = [d for d in doc_links(page_html, link) if same_site(d, link)][:4]
             except Exception as ex:
                 print(f"[!] {name}: {title[:60]}: pagina non letta ({str(ex)[:50]})")
                 continue
             if not docs:
                 if manca(name):           # provincia senza dati: si dice perché (serve per adattare il lettore) e si riprova
                     print(f"[?] {name}: {title[:50]}: nessun allegato PDF/Excel trovato in {link}")
+                    if name not in shown_debug:     # una volta per ufficio: i collegamenti della pagina, per capire dove sono gli allegati
+                        shown_debug.add(name)
+                        hrefs = [unescape(h) for h in re.findall(r'href=["\']([^"\']+)["\']', page_html)]
+                        utili = [h for h in dict.fromkeys(hrefs)
+                                 if re.search(r"(?i)document|download|allegat|upload|file|\.p7m|\.pdf|\.xls|\.zip|drive\.google|onedrive", h)]
+                        print(f"[?]   collegamenti utili ({len(utili)} su {len(set(hrefs))}): " + " | ".join(h[:110] for h in utili[:8]))
+                        testo = clean(page_html)
+                        print(f"[?]   testo: {testo[:220]}")
                 else:
                     seen.add(link)        # avviso senza allegati (es. solo testo): non riprovare
                 continue
