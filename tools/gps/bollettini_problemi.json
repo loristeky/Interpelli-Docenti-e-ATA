@@ -898,10 +898,6 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
-   "file": "Genova_bollettino-10_2.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
    "file": "Genova_bollettino-11.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
@@ -910,11 +906,7 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
-   "file": "Genova_bollettino-15.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "Genova_bollettino-18.pdf",
+   "file": "Genova_bollettino-16.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -934,7 +926,15 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
-   "file": "Genova_bollettino-21.pdf",
+   "file": "Genova_bollettino-20.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Genova_bollettino-22.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Genova_bollettino-23.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -1054,15 +1054,19 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
+   "file": "Imperia_bollettino-10_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Imperia_bollettino-11.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Imperia_bollettino-11_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "Imperia_bollettino-12.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "Imperia_bollettino-1_2.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "Imperia_bollettino-2.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -1070,23 +1074,23 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
+   "file": "Imperia_bollettino-3_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Imperia_bollettino-4.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
+   "file": "Imperia_bollettino-4_2.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "Imperia_bollettino-5.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
-   "file": "Imperia_bollettino-7.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "Imperia_bollettino-7_2.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "Imperia_bollettino-7_3.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "Imperia_bollettino-7_4.pdf",
+   "file": "Imperia_bollettino-6.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -1142,23 +1146,15 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
-   "file": "La_Spezia_bollettino-2.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
    "file": "La_Spezia_bollettino-4.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
+   "file": "La_Spezia_bollettino-5.pdf",
+   "motivo": "nessuna riga GPS trovata"
+  },
+  {
    "file": "La_Spezia_bollettino-6.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "La_Spezia_bollettino-8.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "La_Spezia_bollettino-9.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
@@ -2194,11 +2190,7 @@
    "motivo": "nessuna riga GPS trovata"
   },
   {
-   "file": "Savona_bollettino-4.pdf",
-   "motivo": "nessuna riga GPS trovata"
-  },
-  {
-   "file": "Savona_bollettino-5.pdf",
+   "file": "Savona_bollettino-1.pdf",
    "motivo": "nessuna riga GPS trovata"
   },
   {
