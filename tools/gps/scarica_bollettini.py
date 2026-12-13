@@ -388,7 +388,7 @@ def main(argv=None):
 
     out = Path(args.cartella)
     out.mkdir(parents=True, exist_ok=True)
-    shown_debug = set()
+    debug_n = {}
     got = 0
     for name, page_url, title, link in todo:
         if got >= args.max:
@@ -404,8 +404,9 @@ def main(argv=None):
             if not docs:
                 if manca(name):           # provincia senza dati: si dice perché (serve per adattare il lettore) e si riprova
                     print(f"[?] {name}: {title[:50]}: nessun allegato PDF/Excel trovato in {link}")
-                    if name not in shown_debug:     # una volta per ufficio: i collegamenti della pagina, per capire dove sono gli allegati
-                        shown_debug.add(name)
+                    if debug_n.get(name, 0) < 2 and ("turno" in title.lower() or "bollett" in link.lower()):
+                        debug_n[name] = debug_n.get(name, 0) + 1    # due pagine di turno per ufficio: com'è fatta la pagina
+                        print(f"[?]   pagina: {link}")
                         hrefs = [unescape(h) for h in re.findall(r'href=["\']([^"\']+)["\']', page_html)]
                         utili = [h for h in dict.fromkeys(hrefs)
                                  if re.search(r"(?i)document|download|allegat|upload|file|\.p7m|\.pdf|\.xls|\.zip|drive\.google|onedrive", h)]
