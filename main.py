@@ -467,7 +467,7 @@ def find_deadline(text, published=None):
             if delta < -1:
                 # data passata rispetto alla pubblicazione: sospetta, ma se è scritta come scadenza esplicita e la
                 # pubblicazione è quella in cui il sito ha riproposto l'avviso, resta valida
-                score -= 1 if re.search(r"(?i)entro|non\s+oltre|scadenz", before[-25:] + key) else 3
+                score -= 0 if re.search(r"(?i)entro|non\s+oltre|scadenz", before[-25:] + key) else 3
             elif delta > 150:
                 score -= 2
         if score >= 1 and (best is None or score > best[0]):
