@@ -1174,7 +1174,12 @@ SHARED_RECENT_URL = "https://raw.githubusercontent.com/loristeky/Interpelli-Doce
 INSERT_SQL = """INSERT INTO interpelli (title, url, region, source, target, published, deadline, cdc, post_type, doc_url, email)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(url) DO UPDATE SET title=excluded.title, target=excluded.target,
-                published=excluded.published, deadline=COALESCE(excluded.deadline, interpelli.deadline),
+                published=excluded.published,
+                deadline=CASE WHEN excluded.deadline IS NOT NULL THEN excluded.deadline
+                              WHEN excluded.published = '' OR interpelli.deadline IS NULL THEN interpelli.deadline
+                              WHEN substr(interpelli.deadline, 1, 10) >= date(excluded.published, '-1 day')
+                                   THEN interpelli.deadline
+                              ELSE NULL END,
                 post_type=excluded.post_type, doc_url=excluded.doc_url,
                 email=CASE WHEN excluded.email != '' THEN excluded.email ELSE interpelli.email END"""
 
@@ -1208,6 +1213,7 @@ def load_shared(conn, known, recent=False):
     SHARED_INFO["ocr"] |= set(fix_trento_deadlines(conn))
     fix_classification(conn)
     fix_future_published(conn)
+    fix_impossible_dates(conn)
     return new
 
 
@@ -1221,6 +1227,34 @@ def reclassify(title, target, cdc):
     if codes:
         cdc = ", ".join(codes)
     return target, cdc
+
+
+def fix_impossible_dates(conn):
+    """Ripara gli avvisi già salvati con pubblicazione dopo la scadenza: se la distanza è fino a un anno l'avviso è stato
+    riproposto dal sito e la pubblicazione è il giorno prima della scadenza; oltre un anno la scadenza è un testo
+    estraneo e si toglie. Restituisce quante righe ha cambiato."""
+    n = 0
+    try:
+        rows = conn.execute("SELECT url, published, deadline FROM interpelli WHERE deadline IS NOT NULL AND deadline != '' "
+                            "AND published != '' AND substr(published, 1, 10) > substr(deadline, 1, 10)").fetchall()
+        for url, pub, dl in rows:
+            try:
+                gap = (date.fromisoformat(pub[:10]) - date.fromisoformat(dl[:10])).days
+            except ValueError:
+                continue
+            if gap <= 1:
+                continue
+            if gap <= 365:
+                conn.execute("UPDATE interpelli SET published = ? WHERE url = ?",
+                             ((date.fromisoformat(dl[:10]) - timedelta(days=1)).isoformat(), url))
+            else:
+                conn.execute("UPDATE interpelli SET deadline = NULL WHERE url = ?", (url,))
+            n += 1
+        if n:
+            conn.commit()
+    except sqlite3.Error:
+        pass
+    return n
 
 
 def fix_future_published(conn):
