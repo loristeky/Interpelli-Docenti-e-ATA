@@ -443,9 +443,9 @@ def find_deadline(text, published=None):
 
         # una scadenza molto precedente alla pubblicazione (o, senza data di pubblicazione, di mesi fa) è un testo
         # estraneo alla pagina (avviso vecchio in una barra laterale, ecc.): non è la scadenza di questo avviso
-        if pub and (d - pub).days < -1:
+        if pub and (d - pub).days < -365:
             continue
-        if not pub and (date.today() - d).days > 120:
+        if not pub and (date.today() - d).days > 365:
             continue
         before = text[max(0, m.start() - 90):m.start()]
         context = before + key + between
@@ -465,7 +465,9 @@ def find_deadline(text, published=None):
         if pub:
             delta = (d - pub).days
             if delta < -1:
-                score -= 3
+                # data passata rispetto alla pubblicazione: sospetta, ma se è scritta come scadenza esplicita e la
+                # pubblicazione è quella in cui il sito ha riproposto l'avviso, resta valida
+                score -= 0 if re.search(r"(?i)entro|non\s+oltre|scadenz", before[-25:] + key) else 3
             elif delta > 150:
                 score -= 2
         if score >= 1 and (best is None or score > best[0]):
@@ -537,6 +539,16 @@ def _not_future(iso):
 def sane_published(published, url="", deadline=""):
     """Data di pubblicazione corretta quando è nel futuro: prima quella nell'indirizzo (/AAAA/MM/GG/), poi il giorno
     prima della scadenza (un avviso esce prima di scadere), solo alla fine oggi."""
+    if published and _not_future(published) and deadline:
+        # Un avviso non può essere pubblicato dopo la sua scadenza: se il sito lo ripropone (o la data è quella in cui
+        # l'abbiamo trovato) la pubblicazione è il giorno prima della scadenza. Oltre un anno di distanza la scadenza
+        # è un testo estraneo e non si tocca nulla (la scarta chi la legge).
+        try:
+            gap = (date.fromisoformat(published[:10]) - date.fromisoformat(deadline[:10])).days
+            if 1 < gap <= 365:
+                return (date.fromisoformat(deadline[:10]) - timedelta(days=1)).isoformat()
+        except ValueError:
+            pass
     if not published or _not_future(published):
         return published or ""
     m = re.search(r'/(\d{4})/(\d{2})/(\d{2})/', url or "")
@@ -1943,6 +1955,8 @@ def parse_source_page(region, source_name, url, known, deep=False):
         cdc = detect_cdc(title, info["text"])
         post_type = info["post_type"]
         published = info["published"] or ""   # niente più "oggi" quando la data non si trova
+        if published and info.get("deadline"):
+            published = sane_published(published, link, info["deadline"])   # mai dopo la scadenza (avviso riproposto dal sito)
 
         title_lower = title.lower()
         if post_type == "Non specificato" or post_type == "Posto Ordinario / Altro":
