@@ -234,7 +234,7 @@ def main(argv=None):
                     continue
                 tried.add(r[1] + "|p1")
                 if info.get("published") and info.get("published_src") in (
-                        "metadati della pagina", "data indicata nella pagina", "testo dell'avviso"):
+                        "metadati della pagina", "data indicata nella pagina", "testo dell'avviso", "albo online"):
                     if info["published"] != r[5]:
                         r[5] = info["published"]
                         pfix += 1
