@@ -6,7 +6,7 @@
    altrimenti è il turno 1. Se carichi il turno 2 di una provincia, si aggiunge al turno 1.
 3. Dopo un minuto circa parte da sola l'automazione «Aggiorna dati GPS»: legge i PDF, aggiorna
    `assets/gps_data.json` e **cancella i PDF dalla cartella** (contengono nomi dei candidati).
-4. Per avere i dati nell'app, ricostruisci l'app (Actions → Build APK / Build AAB).
+4. Per avere i dati nell'app, ricostruisci l'app (Actions → Build AAB per Google Play / Build programma Windows).
 
 Controlla il risultato in Actions → «Aggiorna dati GPS»: il registro elenca ogni file con provincia,
 turno e numero di nomine, e segnala i file che non riesce a leggere (restano qui).
