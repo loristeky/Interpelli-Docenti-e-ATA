@@ -127,7 +127,7 @@ def main(argv=None):
     # si cancellano e l'avviso si rilegge
     for r in by_url.values():
         try:
-            if r[6] and r[5] and (date.fromisoformat(r[5][:10]) - date.fromisoformat(r[6][:10])).days > 1:
+            if r[6] and r[5] and (date.fromisoformat(r[5][:10]) - date.fromisoformat(r[6][:10])).days > 365:
                 r[6] = None
                 if r[9] and r[9].lower().split("?")[0].endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")):
                     r[9] = ""
@@ -212,15 +212,6 @@ def main(argv=None):
             pool2.shutdown(wait=False, cancel_futures=True)
             print(f"Titoli generici corretti: {fixed}/{len(gen)}", flush=True)
 
-    # Ultimo controllo: una scadenza molto prima della pubblicazione (es. 23/08/2024 su un avviso di novembre 2026)
-    # non è di questo avviso, qualunque strada l'abbia portata qui.
-    for r in by_url.values():
-        try:
-            if r[6] and r[5] and (date.fromisoformat(r[5][:10]) - date.fromisoformat(r[6][:10])).days > 1:
-                r[6] = None
-        except (ValueError, TypeError):
-            pass
-
     if hasattr(app, "sane_published"):                   # date di pubblicazione nel futuro (lette per errore) -> corrette
         for r in by_url.values():
             r[5] = app.sane_published(r[5], r[1], r[6])
@@ -268,6 +259,15 @@ def main(argv=None):
                 r[6] = app.trento_assumed_deadline(r[5], r[0]) or r[6]
                 if r[6]:
                     app.OCR_FOUND.add(r[1])
+
+    # Ultimo controllo, DOPO aver completato le date di pubblicazione (anche per gli avvisi nuovi): una scadenza molto
+    # prima della pubblicazione (es. 30/09 su un avviso del 14/12) è di un testo estraneo alla pagina, non di questo avviso.
+    for r in by_url.values():
+        try:
+            if r[6] and r[5] and (date.fromisoformat(r[5][:10]) - date.fromisoformat(r[6][:10])).days > 365:
+                r[6] = None
+        except (ValueError, TypeError):
+            pass
 
     limit = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
     grace = (date.today() - timedelta(days=14)).isoformat()
