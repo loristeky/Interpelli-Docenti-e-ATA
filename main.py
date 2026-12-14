@@ -892,7 +892,9 @@ def extract_followup_links(page_html, base_url, limit=2, title=""):
     here = urlparse(base_url)
     found = []
     for href, label in A_TAG_RE.findall(page_html or ""):
-        u = urljoin(base_url, html.unescape(href)).split("#")[0]
+        u = urljoin(base_url, html.unescape(href))
+        if not ARGO_ATTO_RE.search(u):                   # web-app Argo: l'avviso sta nel frammento «#/SG../atti/123»
+            u = u.split("#")[0]
         pu = urlparse(u)
         if pu.scheme not in ("http", "https") or u.rstrip("/") == base_url.split("#")[0].rstrip("/"):
             continue
@@ -1070,15 +1072,16 @@ def doc_text(url, max_chars=12000):
     return doc_text_ex(url, max_chars)[0]
 
 
-def doc_text_ex(url, max_chars=12000, force_ocr=False):
+def doc_text_ex(url, max_chars=12000, force_ocr=False, data=None):
     """Testo dell'allegato (PDF, Word .docx o OpenDocument .odt) per cercare scadenza ed email che non stanno nella
     pagina. '' se non si legge. I PDF si leggono con pypdf se è disponibile; gli altri con la sola libreria standard.
     Il tipo si riconosce dal contenuto, non solo dal nome (molti siti scrivono indirizzi senza estensione)."""
     import io
-    try:
-        data = fetch_bytes(url, 8_000_000)
-    except Exception:
-        return "", False
+    if data is None:
+        try:
+            data = fetch_bytes(url, 8_000_000)
+        except Exception:
+            return "", False
     try:
         if data[:4] == b"%PDF":
             text = ""
@@ -1377,6 +1380,81 @@ def recheck_deadlines(conn, tried, limit=40):
     return found
 
 
+ARGO_ATTO_RE = re.compile(r"portaleargo\.it/albopretorio/online/?#/(\w+)/atti/(\d+)", re.I)
+ARGO_API = "https://generale.portaleargo.it/albopretorio/api/public/atti"
+
+
+def argo_atto(link):
+    """Albo Argo (web-app in JavaScript: la pagina in sé è vuota). I dati dell'avviso e l'elenco degli allegati stanno
+    nell'interfaccia pubblica: {ARGO_API}/online/<id>. -> dict (data, titolo, allegati) oppure None."""
+    m = ARGO_ATTO_RE.search(link or "")
+    if not m:
+        return None
+    try:
+        d = json.loads(fetch_url(f"{ARGO_API}/online/{m.group(2)}"))
+    except Exception:
+        return None
+    if not isinstance(d, dict):
+        return None
+    pub = parse_date(str(d.get("dataPubblicazione") or d.get("dataInserimento") or ""))
+    atts = [(str(a.get("nome") or ""), a.get("uuid")) for a in (d.get("allegati") or []) if isinstance(a, dict) and a.get("uuid")]
+    return {"published": pub or "", "title": clean_text(str(d.get("descrizione") or "")), "atts": atts}
+
+
+def argo_file(uuid):
+    """Contenuto di un allegato Argo: l'interfaccia risponde con un indirizzo temporaneo firmato (o con il file)."""
+    try:
+        raw = fetch_bytes(f"{ARGO_API}/allegati/{uuid}", 8_000_000)
+    except Exception:
+        return None
+    if raw[:4] == b"%PDF" or raw[:2] == b"PK" or raw[:3] == b"\xff\xd8\xff" or raw[:4] == b"\x89PNG":
+        return raw
+    txt = raw.decode("utf-8", "replace")
+    m = re.search(r'https?:(?:\\?/){2}[^"\s<>]+', txt)
+    if not m:
+        return None
+    u = m.group(0).replace("\\/", "/").replace("\\u0026", "&").replace("&amp;", "&")
+    try:
+        return fetch_bytes(u, 8_000_000)
+    except Exception:
+        return None
+
+
+def argo_details(link):
+    """Come analyze_page, ma per un avviso dell'albo Argo: data di pubblicazione dal JSON, scadenza dagli allegati
+    (prima il PDF «timbro», poi gli altri; il modello di domanda per ultimo). None se non si riesce a leggere."""
+    a = argo_atto(link)
+    if a is None:
+        return None
+    info = {"text": a["title"], "post_type": analyze_post_content(a["title"]), "published": a["published"],
+            "published_src": "albo online" if a["published"] else "", "deadline": None, "deadline_src": "",
+            "doc_url": "", "email": "", "link_urls": [], "html": ""}
+
+    def rank(x):
+        n = x[0].lower()
+        return (2 if "modell" in n or "domanda" in n else 0 if "timbro" in n else 1)
+    for nome, uuid in sorted(a["atts"], key=rank)[:4]:
+        data = argo_file(uuid)
+        if not data:
+            continue
+        txt, via_ocr = doc_text_ex("", data=data)
+        if not txt:
+            continue
+        if not info["deadline"]:
+            dl, src = find_deadline(txt, info["published"] or None)
+            if dl:
+                info["deadline"], info["deadline_src"] = dl, "allegato"
+                if via_ocr:
+                    info["deadline_src"], info["ocr"] = "immagine (letta con OCR)", True
+        if not info["email"]:
+            info["email"] = extract_email(txt)
+        if len(info["text"]) < 200:
+            info["text"] = (info["text"] + " " + txt[:3000]).strip()
+        if info["deadline"] and info["email"]:
+            break
+    return info
+
+
 def fetch_page_details(link, rss_published=None, follow=True):
     """Come analyze_page ma scaricando la pagina; None se non raggiungibile.
     follow=False: non segue i link verso altre pagine (usato per il salto successivo)."""
@@ -1384,6 +1462,10 @@ def fetch_page_details(link, rss_published=None, follow=True):
         return enrich_from_doc({"text": "", "post_type": "Non specificato", "published": rss_published or "",
                                 "published_src": "elenco dell'ufficio" if rss_published else "", "deadline": None,
                                 "deadline_src": "", "doc_url": link, "email": ""})
+    if ARGO_ATTO_RE.search(link):
+        info = argo_details(link)
+        if info is not None:
+            return info
     try:
         info = analyze_page(fetch_url(link), link, rss_published)
         if not follow:
