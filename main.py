@@ -528,6 +528,11 @@ PUB_TEXT_RE = re.compile(
     rf"pubblicazione|inserit[oa]\s+il|data\s+inserimento)\s*:?\s*(?:[A-Za-zàèéìòù]+\s+)?({DATE_ANY})", re.I)
 
 
+WEEKDAY_DATE_RE = re.compile(
+    r"\b(?:luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)\s*,?\s+"
+    rf"(\d{{1,2}}\s+(?:{_MESI_RE})\s+\d{{4}})", re.I)
+
+
 def _not_future(iso):
     """Una data di pubblicazione non può stare nel futuro (es. «30/06/2027» = fine incarico, letta per sbaglio)."""
     try:
@@ -583,6 +588,13 @@ def find_published(page_html, main_html, text):
         iso = parse_date(m.group(1))
         if iso and _not_future(iso):
             return iso, "testo dell'avviso"
+    # pagine MIM/Liferay: la data è scritta sola, con il giorno della settimana («Lunedì, 05 ottobre 2026»)
+    for src in (text, clean_text(strip_chrome(page_html))):
+        m = WEEKDAY_DATE_RE.search(src or "")
+        if m:
+            iso = parse_date(m.group(1))
+            if iso and _not_future(iso):
+                return iso, "data indicata nella pagina"
     return None, ""
 
 
