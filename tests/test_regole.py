@@ -1,0 +1,80 @@
+"""Prove delle regole dell'app (date, scadenze, classi di concorso). Si lanciano con:  python tests/test_regole.py
+
+Ogni caso viene da un errore segnalato davvero: se una modifica lo rompe di nuovo, la prova fallisce.
+Non serve Flet: viene sostituito da un finto modulo.
+"""
+import importlib.util
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+from unittest.mock import MagicMock
+
+sys.modules.setdefault("flet", MagicMock())
+spec = importlib.util.spec_from_file_location("app", Path(__file__).resolve().parents[1] / "main.py")
+app = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(app)
+
+T = date.today()
+falliti, totale = [], 0
+
+
+def verifica(nome, ottenuto, atteso):
+    global totale
+    totale += 1
+    if ottenuto != atteso:
+        falliti.append(f"{nome}: ottenuto {ottenuto!r}, atteso {atteso!r}")
+
+
+def dl(testo, pub):
+    return app.find_deadline(testo, pub)[0]
+
+
+# --- classi di concorso -------------------------------------------------------------------------------------------
+verifica("AS2D (lingue straniere)", app.detect_cdc("Interpello classe di concorso AS2D"), "AS2D")
+verifica("AK 55 con spazio", app.detect_cdc("classe AK 55 (Sassofono)"), "AK55")
+verifica("A22 -> A022", app.detect_cdc("classi A22 – A26"), "A022, A026")
+verifica("trattino basso", app.detect_cdc("avviso_interpello_primaria_EEEE e ADEE 10 dicembre 2026_cuveglio"), "EEEE, ADEE")
+verifica("AL non è una classe", app.detect_cdc("supplenza FINO AL 08/06/2027 classe AS48"), "AS48")
+verifica("posto comune primaria", app.detect_cdc("posto comune scuola primaria"), "EEEE")
+verifica("sostegno primaria", app.detect_cdc("sostegno scuola primaria"), "ADEE")
+verifica("Montessori", app.detect_cdc("AAHN montessori"), "AAHN")
+verifica("area tecnica ATA", app.detect_cdc("AR26 odontotecnica"), "")
+verifica("DSGA solo ATA", app.detect_target("Interpello D.S.G.A.", ""), "ATA")
+verifica("DSGA anche se il testo dice docenti", app.detect_target("DSGA docenti", "DOCENTI"), "ATA")
+verifica("titolo generico", bool(app.GENERIC_TITLE_RE.match("Vai all’interpello ›")), True)
+verifica("titolo vero non generico", bool(app.GENERIC_TITLE_RE.match("Interpello IC Rossi A041")), False)
+
+# --- scadenze nel testo --------------------------------------------------------------------------------------------
+verifica("scadenza con ora", dl("entro le ore 08.00 del giorno 10/12/2026", "2026-12-09"), "2026-12-10 08:00")
+verifica("scadenza semplice", dl("domande entro il 15/11/2026", "2026-11-10"), "2026-11-15")
+verifica("senza anno", dl("entro il 5 dicembre", "2026-12-01"), "2026-12-05")
+verifica("fine contratto non è scadenza", dl("scadenza contratto 30/06/2027", "2026-12-01"), None)
+verifica("fino al non è scadenza", dl("incarico fino al 08/06/2027", "2026-12-14"), None)
+verifica("avviso del 2024 estraneo", dl("entro il 20 maggio 2024 ore 12:00", "2026-12-02"), None)
+verifica("scadenza esplicita su avviso riproposto", dl("scadenza 27/03/2026 ore 12:00", "2026-12-14"), "2026-03-27 12:00")
+# relative (pubblicazione giovedì 10/12/2026)
+verifica("giorno successivo", dl("entro il giorno successivo alla pubblicazione del presente avviso", "2026-12-10"), "2026-12-11")
+verifica("entro N giorni", dl("inviare la disponibilità entro 3 giorni dalla pubblicazione", "2026-12-10"), "2026-12-13")
+verifica("entro lunedì", dl("entro le ore 10:30 di lunedì", "2026-12-10"), "2026-12-14 10:30")
+verifica("senza pubblicazione niente relative", dl("entro il giorno successivo alla pubblicazione", None), None)
+
+# --- date di pubblicazione ------------------------------------------------------------------------------------------
+fut = (T + timedelta(days=200)).isoformat()
+verifica("data futura -> data nell'indirizzo", app.sane_published(fut, "https://x.it/2026/11/25/a/", ""), "2026-11-25")
+verifica("data futura -> giorno prima della scadenza",
+         app.sane_published(fut, "https://x.it/a", (T - timedelta(days=3)).isoformat()), (T - timedelta(days=4)).isoformat())
+verifica("pubblicazione dopo la scadenza (avviso riproposto)", app.sane_published("2026-12-14", "u", "2026-03-27 12:00"), "2026-03-26")
+verifica("scadenza di anni fa non tocca la pubblicazione", app.sane_published("2026-12-14", "u", "2024-05-20"), "2026-12-14")
+verifica("scadenza futura non tocca la pubblicazione", app.sane_published("2026-12-14", "u", "2026-12-15"), "2026-12-14")
+
+# --- Trento ---------------------------------------------------------------------------------------------------------
+verifica("Trento: scadenza = inizio incarico", app.trento_assumed_deadline("2026-12-01", "Scuola · 2026-12-07 - 2026-12-09"), "2026-12-07")
+
+# --- GPS: riserva del 15% (cumulativa) --------------------------------------------------------------------------------
+q1 = app.gps_quotas({"1": 10, "2": 10, "3": 10}, 15)
+verifica("riserva 15%: non supera il totale", sum(q1.values()) <= round(30 * 0.15) + 1, True)
+
+print(f"{totale - len(falliti)}/{totale} prove superate")
+for f in falliti:
+    print("FALLITA:", f)
+sys.exit(1 if falliti else 0)

@@ -1,0 +1,44 @@
+name: Controlli automatici
+
+# 1) Prove delle regole (date, scadenze, classi di concorso): a ogni modifica del codice.
+# 2) Rapporto di qualità sull'elenco pubblicato e sui dati GPS: ogni mattina e a richiesta.
+# Non modifica nulla nel repository: legge soltanto.
+
+on:
+  push:
+    branches: [main]
+    paths: ["main.py", "tools/**", "tests/**"]
+  pull_request:
+    paths: ["main.py", "tools/**", "tests/**"]
+  schedule:
+    - cron: "20 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Prove delle regole
+        run: python tests/test_regole.py
+      - name: Controllo che il codice si compili
+        run: python -m compileall -q main.py tools tests
+
+  qualita:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Rapporto di qualità dell'elenco pubblicato
+        run: python tools/controllo_qualita.py
