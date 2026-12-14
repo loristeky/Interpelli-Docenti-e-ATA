@@ -1,7 +1,7 @@
 # Notifiche anche ad app chiusa
 
 Un'app Flet chiusa non può controllare i siti da sola. Per questo il controllo lo fa **GitHub Actions**
-(lo stesso servizio che costruisce l'app) ogni circa 30 minuti, e la notifica arriva sul telefono
+(lo stesso servizio che costruisce l'APK) ogni circa 30 minuti, e la notifica arriva sul telefono
 tramite l'app gratuita **ntfy**. Ricevi un avviso **solo per i nuovi interpelli delle tue classi**
 (quelle del filtro «Per me»).
 
