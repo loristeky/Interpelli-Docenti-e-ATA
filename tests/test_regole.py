@@ -74,6 +74,32 @@ verifica("Trento: scadenza = inizio incarico", app.trento_assumed_deadline("2026
 q1 = app.gps_quotas({"1": 10, "2": 10, "3": 10}, 15)
 verifica("riserva 15%: non supera il totale", sum(q1.values()) <= round(30 * 0.15) + 1, True)
 
+# --- database locale dell'app ---------------------------------------------------------------------------------------
+import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE interpelli (id INTEGER PRIMARY KEY, title TEXT, url TEXT UNIQUE, region TEXT, source TEXT, "
+             "target TEXT, published TEXT, deadline TEXT, cdc TEXT, post_type TEXT, doc_url TEXT, email TEXT)")
+# riga salvata dall'app con scadenza sbagliata (24/09) e pubblicazione di oggi
+conn.execute(app.INSERT_SQL, ("A028", "u1", "Lombardia", "USP Cremona", "DOCENTI", "2026-12-14", "2026-09-24", "A028", "", "", ""))
+# il server manda pubblicazione 10/12 e nessuna scadenza: la scadenza locale impossibile deve sparire
+conn.execute(app.INSERT_SQL, ("A028", "u1", "Lombardia", "USP Cremona", "DOCENTI", "2026-12-10", None, "A028", "", "", ""))
+verifica("scadenza locale impossibile tolta", conn.execute("SELECT deadline FROM interpelli WHERE url='u1'").fetchone()[0], None)
+# scadenza locale valida (dopo la pubblicazione) conservata se il server non ne manda
+conn.execute(app.INSERT_SQL, ("B", "u2", "Lombardia", "USP X", "DOCENTI", "2026-12-10", "2026-12-12 10:00", "A041", "", "", ""))
+conn.execute(app.INSERT_SQL, ("B", "u2", "Lombardia", "USP X", "DOCENTI", "2026-12-10", None, "A041", "", "", ""))
+verifica("scadenza locale valida conservata", conn.execute("SELECT deadline FROM interpelli WHERE url='u2'").fetchone()[0], "2026-12-12 10:00")
+# senza data di pubblicazione dal server non si toglie nulla
+conn.execute(app.INSERT_SQL, ("C", "u3", "Lombardia", "USP Y", "DOCENTI", "", "2026-12-12", "A041", "", "", ""))
+conn.execute(app.INSERT_SQL, ("C", "u3", "Lombardia", "USP Y", "DOCENTI", "", None, "A041", "", "", ""))
+verifica("senza pubblicazione la scadenza resta", conn.execute("SELECT deadline FROM interpelli WHERE url='u3'").fetchone()[0], "2026-12-12")
+# riparazione delle righe già salvate
+conn.execute("INSERT INTO interpelli (title,url,published,deadline) VALUES ('D','u4','2026-12-14','2026-03-27 12:00')")
+conn.execute("INSERT INTO interpelli (title,url,published,deadline) VALUES ('E','u5','2026-12-14','2024-05-20 12:00')")
+verifica("righe riparate", app.fix_impossible_dates(conn), 2)
+verifica("pubblicazione riportata prima della scadenza", conn.execute("SELECT published FROM interpelli WHERE url='u4'").fetchone()[0], "2026-03-26")
+verifica("scadenza del 2024 tolta", conn.execute("SELECT deadline FROM interpelli WHERE url='u5'").fetchone()[0], None)
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
