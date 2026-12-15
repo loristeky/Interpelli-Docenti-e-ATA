@@ -12,7 +12,7 @@
   "nome": "USP Teramo",
   "url": "https://www.csateramo.it/wpusp/interpelli",
   "stato": "ok",
-  "avvisi": 44,
+  "avvisi": 46,
   "dettaglio": ""
  },
  {
@@ -67,9 +67,10 @@
   "regione": "Campania",
   "nome": "USP Salerno",
   "url": "https://www.mim.gov.it/web/miur-usr-campania/uat-salerno",
-  "stato": "ok",
-  "avvisi": 13,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Campania",
@@ -115,35 +116,9 @@
   "regione": "Emilia-Romagna",
   "nome": "USP Reggio Emilia",
   "url": "https://re.istruzioneer.gov.it/category/docenti/feed/",
-  "stato": "vuota",
-  "avvisi": 0,
-  "dettaglio": "",
-  "proposte": [
-   [
-    "https://re.istruzioneer.gov.it/2026/12/02/nomine-a-tempo-determinato-personale-docente-ed-educativo-a-s-2026-2027-ventiduesima-fase/",
-    "Leggi Tutto"
-   ],
-   [
-    "https://re.istruzioneer.gov.it/2026/12/01/nomine-a-tempo-determinato-personale-docente-ed-educativo-a-s-2026-2027-ventunesima-fase/",
-    "Leggi Tutto"
-   ],
-   [
-    "https://re.istruzioneer.gov.it/come-si-diventa-docenti/",
-    "Diventare docenti"
-   ],
-   [
-    "https://re.istruzioneer.gov.it/category/docenti/interpello/",
-    "INTERPELLI per il reclutamento del Personale Docente ed Educativo"
-   ],
-   [
-    "https://re.istruzioneer.gov.it/2026/11/27/nomine-a-tempo-determinato-personale-docente-ed-educativo-a-s-2026-2027-ventesima-fase/",
-    "Nomine a tempo determinato personale docente ed educativo a.s. 2026/2027 – VENTESIMA FASE"
-   ],
-   [
-    "https://re.istruzioneer.gov.it/2026/11/18/nomine-a-tempo-determinato-personale-docente-ed-educativo-a-s-2026-2027-diciannovesima-fase/",
-    "18 Novembre 2026"
-   ]
-  ]
+  "stato": "ok",
+  "avvisi": 1,
+  "dettaglio": ""
  },
  {
   "regione": "Emilia-Romagna",
@@ -206,136 +181,152 @@
   "nome": "USP Viterbo",
   "url": "http://www.provveditoratostudiviterbo.it/DOCENTI/interpelli/INTERPELLIDOC.htm",
   "stato": "ok",
-  "avvisi": 179,
+  "avvisi": 181,
   "dettaglio": ""
  },
  {
   "regione": "Liguria",
   "nome": "USP Genova",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=GE",
-  "stato": "ok",
-  "avvisi": 103,
-  "dettaglio": ""
+  "stato": "vuota",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Liguria",
   "nome": "USP La Spezia",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=SP",
-  "stato": "ok",
-  "avvisi": 34,
-  "dettaglio": ""
+  "stato": "vuota",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Liguria",
   "nome": "USP Imperia",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=IM",
-  "stato": "ok",
-  "avvisi": 17,
-  "dettaglio": ""
+  "stato": "vuota",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Liguria",
   "nome": "USP Savona",
   "url": "https://servizi.istruzioneliguria.gov.it/provincia.php?p=SV",
-  "stato": "ok",
-  "avvisi": 33,
-  "dettaglio": ""
+  "stato": "vuota",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Milano",
   "url": "https://www.mim.gov.it/web/milano/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 1,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Brescia",
   "url": "https://www.mim.gov.it/web/brescia/interpelli-ricerca-supplenti/",
-  "stato": "ok",
-  "avvisi": 200,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Bergamo",
   "url": "https://www.mim.gov.it/web/bergamo/interpelli-ricerca-supplenti/",
-  "stato": "ok",
-  "avvisi": 2,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Como",
   "url": "https://www.mim.gov.it/web/como/interpelli-ricerca-supplenti/",
-  "stato": "ok",
-  "avvisi": 198,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Cremona",
   "url": "https://www.mim.gov.it/web/cremona/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 201,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Lecco",
   "url": "https://www.mim.gov.it/web/lecco/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 200,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Lodi",
   "url": "https://www.mim.gov.it/web/lodi/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 1,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Mantova",
   "url": "https://www.mim.gov.it/web/mantova/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 3,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Monza brianza",
   "url": "https://www.mim.gov.it/web/monza-brianza/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 200,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Pavia",
   "url": "https://www.mim.gov.it/web/pavia/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 59,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Sondrio",
   "url": "https://www.mim.gov.it/web/sondrio/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 167,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Lombardia",
   "nome": "USP Varese",
   "url": "https://www.mim.gov.it/web/varese/interpelli-ricerca-supplenti",
-  "stato": "ok",
-  "avvisi": 199,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Marche",
@@ -357,40 +348,44 @@
   "regione": "Molise",
   "nome": "USP Campobasso",
   "url": "https://www.mim.gov.it/web/campobasso/interpelli",
-  "stato": "ok",
-  "avvisi": 4,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Piemonte",
   "nome": "USP Torino",
   "url": "https://www.istruzionepiemonte.it/torino/interpelli-supplenze/",
-  "stato": "ok",
-  "avvisi": 10,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Piemonte",
   "nome": "USP Cuneo",
   "url": "https://www.istruzionepiemonte.it/cuneo/interpelli-supplenze-personale-docente/",
-  "stato": "ok",
-  "avvisi": 9,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Piemonte",
   "nome": "USP Novara",
   "url": "https://www.istruzionepiemonte.it/novara/interpelli-supplenze/",
-  "stato": "ok",
-  "avvisi": 10,
-  "dettaglio": ""
+  "stato": "irraggiungibile",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Puglia",
   "nome": "USP Bari",
   "url": "https://www.uspbari.it/usp/category/interpelli-della-provincia-di-bari",
   "stato": "ok",
-  "avvisi": 50,
+  "avvisi": 44,
   "dettaglio": ""
  },
  {
@@ -398,7 +393,7 @@
   "nome": "USP Foggia",
   "url": "https://www.ustfoggia.it/feed/",
   "stato": "ok",
-  "avvisi": 3,
+  "avvisi": 8,
   "dettaglio": ""
  },
  {
@@ -478,7 +473,7 @@
   "nome": "USP Messina",
   "url": "https://me.usr.sicilia.it/personale-scuola/interpelli/",
   "stato": "ok",
-  "avvisi": 18,
+  "avvisi": 19,
   "dettaglio": ""
  },
  {
@@ -486,23 +481,24 @@
   "nome": "USP Firenze",
   "url": "https://www.ust.fi.it/?s=interpell&submit=",
   "stato": "ok",
-  "avvisi": 13,
+  "avvisi": 14,
   "dettaglio": ""
  },
  {
   "regione": "Toscana",
   "nome": "USP Lucca",
   "url": "https://www.ustlucca.it/feed/",
-  "stato": "ok",
-  "avvisi": 6,
-  "dettaglio": ""
+  "stato": "vuota",
+  "avvisi": 0,
+  "dettaglio": "",
+  "proposte": []
  },
  {
   "regione": "Toscana",
   "nome": "USP Pisa",
   "url": "https://www.usp-pi.it/category/interpelli/",
   "stato": "ok",
-  "avvisi": 10,
+  "avvisi": 9,
   "dettaglio": ""
  },
  {
@@ -510,7 +506,7 @@
   "nome": "USP Trento",
   "url": "https://www.vivoscuola.it/Lavora-con-noi/Quadri-di-disponibilita",
   "stato": "ok",
-  "avvisi": 20,
+  "avvisi": 19,
   "dettaglio": ""
  },
  {
@@ -518,7 +514,7 @@
   "nome": "USP Perugia",
   "url": "https://istruzione.umbria.it/interpelli/interpelli-aperti/",
   "stato": "ok",
-  "avvisi": 11,
+  "avvisi": 7,
   "dettaglio": ""
  },
  {
