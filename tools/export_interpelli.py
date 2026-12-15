@@ -135,8 +135,16 @@ def main(argv=None):
                 tried.discard(r[1])
         except (ValueError, TypeError):
             pass
-    todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried][:RECHECK]
+    # Albo Argo: letto ora dall'interfaccia pubblica (una volta, anche se già provato in passato); vanno per primi
+    for r in by_url.values():
+        if not r[6] and "portaleargo.it/albopretorio" in (r[1] or "") and r[1] + "|a1" not in tried:
+            tried.discard(r[1] + suffix)
+            tried.discard(r[1])
+    todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]
+    todo.sort(key=lambda r: 0 if "portaleargo.it/albopretorio" in (r[1] or "") else 1)
+    todo = todo[:RECHECK]
     diag = 0
+    diag_argo = 0
 
     def ricontrolla(r):
         """Cerca la scadenza (e la mail) di un avviso: allegato salvato, poi riapre la pagina (allegati, immagini, link)."""
@@ -174,6 +182,11 @@ def main(argv=None):
                 print(f"Senza scadenza: {r[1]}", flush=True)
             tried.add(r[1])
             tried.add(r[1] + suffix)
+            if "portaleargo.it/albopretorio" in (r[1] or ""):
+                tried.add(r[1] + "|a1")
+                if diag_argo < 6:
+                    diag_argo += 1
+                    print(f"Argo: {r[1]} -> scadenza {info.get('deadline')}, pubblicazione {again.get('published') if again else '?'}", flush=True)
             if info.get("deadline"):
                 r[6] = info["deadline"]
                 if info.get("ocr"):
@@ -216,7 +229,7 @@ def main(argv=None):
     # scritta nella pagina. Solo date lette davvero (metadati, <time>, testo); a gruppi per giro.
     pdone = set(tried)
     pcheck = sorted((r for r in by_url.values() if r[1] + "|p1" not in pdone and r[3] not in app.NO_RECHECK_SOURCES),
-                    key=lambda r: r[5] or "", reverse=True)[:400]
+                    key=lambda r: (0 if not r[5] else 1, -int((r[5] or "0").replace("-", "")[:8] or 0)))[:400]
     if pcheck:
         def leggi_data(r):
             info = app.fetch_page_details(r[1], None, follow=False)
@@ -306,7 +319,7 @@ def main(argv=None):
     keep.sort(key=lambda r: r[5] or "", reverse=True)
     keep = keep[:MAX_ROWS]
     alive = {r[1] for r in keep}
-    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1')}))[-4000:]
+    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|a1')}))[-4000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
     out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1}
