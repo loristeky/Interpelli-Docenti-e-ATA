@@ -1380,7 +1380,8 @@ def recheck_deadlines(conn, tried, limit=40):
     return found
 
 
-ARGO_ATTO_RE = re.compile(r"portaleargo\.it/albopretorio/online/?#/(\w+)/atti/(\d+)", re.I)
+ARGO_ATTO_RE = re.compile(r"portaleargo\.it/albopretorio/online/?#/(?:\w+/atti/(?P<id1>\d+)|"
+                          r"dettaglio-atto\?(?:[^#\s]*?&)?id=(?P<id2>\d+))", re.I)
 ARGO_API = "https://generale.portaleargo.it/albopretorio/api/public/atti"
 
 
@@ -1391,7 +1392,7 @@ def argo_atto(link):
     if not m:
         return None
     try:
-        d = json.loads(fetch_url(f"{ARGO_API}/online/{m.group(2)}"))
+        d = json.loads(fetch_url(f"{ARGO_API}/online/{m.group('id1') or m.group('id2')}"))
     except Exception:
         return None
     if not isinstance(d, dict):
