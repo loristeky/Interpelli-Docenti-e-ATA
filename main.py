@@ -2716,7 +2716,8 @@ def build(page: ft.Page, raw_prefs=None):
         prefs = {"classes": [], "name": "", "phone": "", "gps_class": "", "gps_score": "",
                  "fav": [], "applied": [], "profiles": [], "theme": "", "calc": {},
                  "sources": [], "src_status": {}, "deep": True, "dl_tried": [], "shared": True,
-                 "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "tutorial_ok": "", "gps_checked": ""}
+                 "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "tutorial_ok": "", "gps_checked": "",
+                 "opens": "0", "first_seen": "", "review": "", "review_asked": ""}
 
         store = ft.SharedPreferences()
 
@@ -2766,7 +2767,8 @@ def build(page: ft.Page, raw_prefs=None):
                         prefs["shared"] = data["shared"]
                     if data.get("theme") in ("light", "dark"):
                         prefs["theme"] = data["theme"]
-                    for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "tutorial_ok", "gps_checked"):
+                    for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "tutorial_ok", "gps_checked",
+                                "opens", "first_seen", "review", "review_asked"):
                         if isinstance(data.get(key), str):
                             prefs[key] = data[key]
             except Exception:
@@ -5407,7 +5409,8 @@ def build(page: ft.Page, raw_prefs=None):
                     ft.Row(spacing=12, controls=[
                         menu_tile(ft.Icons.TRAVEL_EXPLORE_ROUNDED, "Tutorial", "Come usare l'app, passo per passo",
                                   lambda e: (close_menu(), open_tutorial()), BRAND_DARK),
-                        ft.Container(expand=True)]),
+                        menu_tile(ft.Icons.STAR_ROUNDED, "Lascia una recensione", "Su Google Play, ci aiuti molto",
+                                  lambda e: (close_menu(), open_review(manual=True)), GOLD)]),
                 ]))])
         menu_view = ft.Column(expand=True, spacing=0, visible=False, controls=[menu_header, menu_body])
 
@@ -5555,6 +5558,59 @@ def build(page: ft.Page, raw_prefs=None):
             render()
             show_dialog(tut_dlg)
 
+        PLAY_URL = "https://play.google.com/store/apps/details?id=it.interpelliscuola.interpelli_scuola"
+
+        def open_review(manual=False):
+            """Invito a lasciare una recensione su Google Play. Il negozio non dice se l'utente ha già recensito:
+            si ricorda solo la risposta data qui («Recensisci» o «Non chiedere più»)."""
+            def later(e=None):
+                prefs["review_asked"] = date.today().isoformat()
+                save_prefs()
+                close_dialog(rev_dlg)
+
+            def never(e=None):
+                prefs["review"] = "never"
+                save_prefs()
+                close_dialog(rev_dlg)
+
+            def go(e=None):
+                prefs["review"] = "done"
+                save_prefs()
+                close_dialog(rev_dlg)
+                open_url(PLAY_URL)
+
+            rev_dlg = ft.AlertDialog(
+                modal=True,
+                title=ft.Text("Ti piace Interpelli Scuola?"),
+                content=ft.Text("Se l'app ti è utile, lascia una recensione su Google Play: ci aiuta a farla conoscere "
+                                "e a migliorarla. Bastano dieci secondi.", size=13.5),
+                actions=[ft.TextButton(content="Non ora" if not manual else "Chiudi", on_click=later)]
+                        + ([] if manual else [ft.TextButton(content="Non chiedere più", on_click=never)])
+                        + [ft.FilledButton("Recensisci", on_click=go)],
+            )
+            show_dialog(rev_dlg)
+
+        def maybe_ask_review():
+            """Una volta sola dopo qualche giorno d'uso su Android, poi al massimo ogni 14 giorni, mai se ha già
+            risposto «Recensisci» o «Non chiedere più»."""
+            try:
+                prefs["opens"] = str(int(prefs.get("opens") or 0) + 1)
+                if not prefs.get("first_seen"):
+                    prefs["first_seen"] = date.today().isoformat()
+                save_prefs()
+                if str(getattr(page, "platform", "")).lower().split(".")[-1] != "android":
+                    return
+                if prefs.get("review") in ("done", "never") or int(prefs["opens"]) < 5:
+                    return
+                if (date.today() - date.fromisoformat(prefs["first_seen"])).days < 3:
+                    return
+                if prefs.get("review_asked") and (date.today() - date.fromisoformat(prefs["review_asked"])).days < 14:
+                    return
+                open_review()
+            except Exception:
+                pass
+
+        first_time = prefs.get("intro_ok") != "1"
         if prefs.get("intro_ok") != "1":
             def intro_close(e=None, tutorial=True):
                 prefs["intro_ok"] = "1"
@@ -5579,6 +5635,12 @@ def build(page: ft.Page, raw_prefs=None):
                 actions=[ft.TextButton(content="Ho capito", on_click=intro_close)],
             )
             show_dialog(intro_dlg)
+        if first_time:
+            prefs["opens"] = "1"
+            prefs["first_seen"] = date.today().isoformat()
+            save_prefs()
+        else:
+            maybe_ask_review()
         if empty or not recent:
             prefs["last_auto"] = datetime.now().isoformat(timespec="seconds")
             save_prefs()
