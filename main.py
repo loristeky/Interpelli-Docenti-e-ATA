@@ -2716,7 +2716,7 @@ def build(page: ft.Page, raw_prefs=None):
         prefs = {"classes": [], "name": "", "phone": "", "gps_class": "", "gps_score": "",
                  "fav": [], "applied": [], "profiles": [], "theme": "", "calc": {},
                  "sources": [], "src_status": {}, "deep": True, "dl_tried": [], "shared": True,
-                 "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "gps_checked": ""}
+                 "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "tutorial_ok": "", "gps_checked": ""}
 
         store = ft.SharedPreferences()
 
@@ -2766,7 +2766,7 @@ def build(page: ft.Page, raw_prefs=None):
                         prefs["shared"] = data["shared"]
                     if data.get("theme") in ("light", "dark"):
                         prefs["theme"] = data["theme"]
-                    for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "gps_checked"):
+                    for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "tutorial_ok", "gps_checked"):
                         if isinstance(data.get(key), str):
                             prefs[key] = data[key]
             except Exception:
@@ -5404,6 +5404,10 @@ def build(page: ft.Page, raw_prefs=None):
                         menu_tile(ft.Icons.DARK_MODE_ROUNDED, "Aspetto", theme_sub, cycle_theme, "#7048E8"),
                         menu_tile(ft.Icons.INFO_OUTLINE_ROUNDED, "Informazioni", "Avvertenze e privacy",
                                   lambda e: show_dialog(info_dlg), "#6B7280")]),
+                    ft.Row(spacing=12, controls=[
+                        menu_tile(ft.Icons.TRAVEL_EXPLORE_ROUNDED, "Tutorial", "Come usare l'app, passo per passo",
+                                  lambda e: (close_menu(), open_tutorial()), BRAND_DARK),
+                        ft.Container(expand=True)]),
                 ]))])
         menu_view = ft.Column(expand=True, spacing=0, visible=False, controls=[menu_header, menu_body])
 
@@ -5479,11 +5483,85 @@ def build(page: ft.Page, raw_prefs=None):
             recent = (datetime.now() - last).total_seconds() < 3600
         except ValueError:
             recent = False
+        TUTORIAL = [
+            (ft.Icons.TRAVEL_EXPLORE_ROUNDED, "Benvenuto",
+             "Interpelli Scuola raccoglie in un solo elenco gli interpelli per supplenze (docenti e ATA) pubblicati "
+             "dagli uffici scolastici di tutta Italia. L'elenco si aggiorna più volte al giorno."),
+            (ft.Icons.TUNE_ROUNDED, "Scegli le tue classi",
+             "Apri il menù ☰ e tocca «Le mie classi»: scegli le classi di concorso che ti interessano. "
+             "Poi il filtro «Per me» mostrerà solo gli avvisi giusti per te."),
+            (ft.Icons.STAR_ROUNDED, "Cerca e filtra",
+             "In alto trovi Tutti, Docenti, ATA, Per me e Salvati. «Filtri» ti fa scegliere regione, provincia e stato "
+             "(aperti, in scadenza, scaduti). Con «Nascondi filtri» hai più spazio per gli avvisi."),
+            (ft.Icons.EVENT_NOTE_ROUNDED, "Controlla le scadenze",
+             "Ogni avviso mostra la data di pubblicazione e la scadenza, anche con l'ora. Un ⚠ vuol dire che la data è "
+             "stata letta da un'immagine o stimata: controllala sull'avviso. Fa sempre fede la fonte originale."),
+            (ft.Icons.BOOKMARK_ROUNDED, "Salva e candidati",
+             "Con il segnalibro salvi un avviso, con la spunta segni che hai inviato la candidatura. «Documento» apre "
+             "l'avviso, «Candidati» prepara l'email e «Controlla e apri» ti porta al sito ufficiale."),
+            (ft.Icons.RADAR_ROUNDED, "GPS e punteggio",
+             "Nel menù ☰ trovi «Dove fare le GPS» (province e bollettini), «Calcola punteggio» e «Radar opportunità», "
+             "che ti mostra le province con interpelli per le tue classi."),
+        ]
+
+        def open_tutorial(e=None):
+            step = {"i": 0}
+            t_icon = ft.Icon(TUTORIAL[0][0], size=26, color=BRAND_DARK)
+            t_title = ft.Text(TUTORIAL[0][1], size=18, weight=ft.FontWeight.W_700, expand=True)
+            t_body = ft.Text(TUTORIAL[0][2], size=13.5)
+            t_count = ft.Text("", size=11.5, color=ft.Colors.ON_SURFACE_VARIANT)
+            skip_btn = ft.TextButton(content="Salta tutorial")
+            back_btn = ft.TextButton(content="Indietro")
+            next_btn = ft.FilledButton("Avanti")
+
+            def render():
+                i = step["i"]
+                icon, title, body = TUTORIAL[i]
+                t_icon.icon = icon
+                t_title.value = title
+                t_body.value = body
+                t_count.value = f"{i + 1} di {len(TUTORIAL)}"
+                back_btn.visible = i > 0
+                skip_btn.visible = i < len(TUTORIAL) - 1
+                next_btn.content = "Inizia" if i == len(TUTORIAL) - 1 else "Avanti"
+                page.update()
+
+            def finish(ev=None):
+                prefs["tutorial_ok"] = "1"
+                save_prefs()
+                close_dialog(tut_dlg)
+
+            def go_next(ev=None):
+                if step["i"] >= len(TUTORIAL) - 1:
+                    finish()
+                    return
+                step["i"] += 1
+                render()
+
+            def go_back_step(ev=None):
+                if step["i"] > 0:
+                    step["i"] -= 1
+                    render()
+
+            skip_btn.on_click = finish
+            back_btn.on_click = go_back_step
+            next_btn.on_click = go_next
+            tut_dlg = ft.AlertDialog(
+                modal=True,
+                title=ft.Row(spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[t_icon, t_title]),
+                content=ft.Column(tight=True, spacing=10, controls=[t_body, t_count]),
+                actions=[skip_btn, back_btn, next_btn],
+            )
+            render()
+            show_dialog(tut_dlg)
+
         if prefs.get("intro_ok") != "1":
-            def intro_close(e=None):
+            def intro_close(e=None, tutorial=True):
                 prefs["intro_ok"] = "1"
                 save_prefs()
                 close_dialog(intro_dlg)
+                if tutorial and prefs.get("tutorial_ok") != "1":
+                    open_tutorial()
             intro_dlg = ft.AlertDialog(
                 modal=True,
                 title=ft.Text("Prima di iniziare"),
@@ -5496,7 +5574,7 @@ def build(page: ft.Page, raw_prefs=None):
                     ft.TextButton(content="Ministero dell'Istruzione e del Merito", icon=ft.Icons.ACCOUNT_BALANCE_ROUNDED,
                                   url="https://www.mim.gov.it/"),
                     ft.TextButton(content="Elenco delle fonti ufficiali", icon=ft.Icons.LIST_ALT_ROUNDED,
-                                  on_click=lambda e: (intro_close(), open_sources())),
+                                  on_click=lambda e: (intro_close(tutorial=False), open_sources())),
                 ]),
                 actions=[ft.TextButton(content="Ho capito", on_click=intro_close)],
             )
