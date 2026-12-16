@@ -1421,6 +1421,37 @@ def argo_file(uuid):
         return None
 
 
+NUVOLA_RE = re.compile(r"nuvola\.madisoft\.it/interpelli/(\w+)/(docenti|ata)/([0-9a-f\-]{36})", re.I)
+NUVOLA_API = "https://nuvola.madisoft.it/api-public/amministrazione-digitale"
+
+
+def nuvola_details(link):
+    """Interpelli su Nuvola (Madisoft): web-app in JavaScript. I dati (anche la scadenza di presentazione delle
+    candidature, con l'ora) stanno nell'interfaccia pubblica. None se non si riesce a leggere."""
+    m = NUVOLA_RE.search(link or "")
+    if not m:
+        return None
+    school, kind, uid = m.group(1), m.group(2).lower(), m.group(3)
+    try:
+        d = json.loads(fetch_url(f"{NUVOLA_API}/{school}/interpelli-{'docente' if kind == 'docenti' else 'ata'}/{uid}"))
+    except Exception:
+        return None
+    if not isinstance(d, dict):
+        return None
+
+    def when(v):
+        mm = re.match(r"(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?", str(v or ""))
+        return (mm.group(1), mm.group(2) or "") if mm else ("", "")
+    start, _ = when(d.get("dataOraInizioPresentazioneCandidature"))
+    dl_day, dl_time = when(d.get("dataOraScadenzaPresentazioneCandidature"))
+    title = clean_text(str(d.get("nome") or ""))
+    deadline = (f"{dl_day} {dl_time}" if dl_time and dl_time != "00:00" else dl_day) or None
+    return {"text": title, "post_type": analyze_post_content(title + " " + str(d.get("classeDiConcorso") or "")),
+            "published": start, "published_src": "piattaforma Nuvola" if start else "",
+            "deadline": deadline, "deadline_src": "piattaforma Nuvola" if deadline else "",
+            "doc_url": "", "email": "", "link_urls": [], "html": ""}
+
+
 def argo_details(link):
     """Come analyze_page, ma per un avviso dell'albo Argo: data di pubblicazione dal JSON, scadenza dagli allegati
     (prima il PDF «timbro», poi gli altri; il modello di domanda per ultimo). None se non si riesce a leggere."""
@@ -1463,6 +1494,10 @@ def fetch_page_details(link, rss_published=None, follow=True):
         return enrich_from_doc({"text": "", "post_type": "Non specificato", "published": rss_published or "",
                                 "published_src": "elenco dell'ufficio" if rss_published else "", "deadline": None,
                                 "deadline_src": "", "doc_url": link, "email": ""})
+    if NUVOLA_RE.search(link):
+        info = nuvola_details(link)
+        if info is not None:
+            return info
     if ARGO_ATTO_RE.search(link):
         info = argo_details(link)
         if info is not None:
