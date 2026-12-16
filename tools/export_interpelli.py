@@ -140,6 +140,11 @@ def main(argv=None):
         if not r[6] and "portaleargo.it/albopretorio" in (r[1] or "") and r[1] + "|a1" not in tried:
             tried.discard(r[1] + suffix)
             tried.discard(r[1])
+    # Pagine del Ministero senza scadenza: molte rimandano a Nuvola (Madisoft), letto ora dall'interfaccia pubblica
+    for r in by_url.values():
+        if not r[6] and "mim.gov.it" in (r[1] or "") and r[1] + "|n1" not in tried:
+            tried.discard(r[1] + suffix)
+            tried.discard(r[1])
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]
     todo.sort(key=lambda r: 0 if "portaleargo.it/albopretorio" in (r[1] or "") else 1)
     todo = todo[:RECHECK]
@@ -182,6 +187,11 @@ def main(argv=None):
                 print(f"Senza scadenza: {r[1]}", flush=True)
             tried.add(r[1])
             tried.add(r[1] + suffix)
+            if "mim.gov.it" in (r[1] or ""):
+                tried.add(r[1] + "|n1")
+                if info.get("deadline") and "nuvola" in (info.get("deadline_src") or "").lower() and diag_argo < 6:
+                    diag_argo += 1
+                    print(f"Nuvola: {r[1]} -> scadenza {info.get('deadline')}", flush=True)
             if "portaleargo.it/albopretorio" in (r[1] or ""):
                 tried.add(r[1] + "|a1")
                 if diag_argo < 6:
@@ -319,7 +329,7 @@ def main(argv=None):
     keep.sort(key=lambda r: r[5] or "", reverse=True)
     keep = keep[:MAX_ROWS]
     alive = {r[1] for r in keep}
-    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|a1')}))[-4000:]
+    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|a1', '|n1')}))[-4000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
     out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1}
