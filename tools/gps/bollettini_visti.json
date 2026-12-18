@@ -911,6 +911,7 @@
 "https://treviso.istruzioneveneto.gov.it/wp-content/uploads/2026/10/Bollettino_TotaleNomine-turno-9.pdf",
 "https://treviso.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Bollettino_TotaleNomine-turno-10.pdf",
 "https://treviso.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Bollettino_TotaleNomine-turno-11.pdf",
+"https://ustlucca.it/nomine-gps-a-tempo-determinato-turno-9-a-s-2026-27-del-18-12-2026/",
 "https://ustlucca.it/personale-docente-nomine-gps-a-tempo-determinato-turno-1-a-s-2026-27-del-31-08-2026/",
 "https://ustlucca.it/personale-docente-nomine-gps-a-tempo-determinato-turno-2-a-s-2026-27-del-10-09-2026/",
 "https://ustlucca.it/personale-docente-nomine-gps-a-tempo-determinato-turno-3-a-s-2026-27-del-21-09-2026/",
@@ -933,6 +934,7 @@
 "https://ustlucca.it/wp-content/uploads/2026/11/Bollettino_Definitivo-1.pdf",
 "https://ustlucca.it/wp-content/uploads/2026/11/m_pi.AOOUSPLU.REGISTRO-UFFICIALEU.0003406.09-11-2026-1.pdf",
 "https://ustlucca.it/wp-content/uploads/2026/12/Bollettino-definitivo-T8-GPS-del-09.12.26.pdf",
+"https://ustlucca.it/wp-content/uploads/2026/12/Bollettino-definitivo-nomine-GPS-del-18.12.26.pdf",
 "https://ustlucca.it/wp-content/uploads/2026/12/m_pi.AOOUSPLU.REGISTRO-UFFICIALEU.0003857.09-12-2026.pdf",
 "https://verona.istruzioneveneto.gov.it/index.php/2026/09/11/conferimento-delle-supplenze-annuali-e-fino-al-termine-delle-attivita-didattiche-del-personale-docente-ed-educativo-ai-sensi-dellart-2-comma-6-della-o-m-nr-27-2026-2/",
 "https://verona.istruzioneveneto.gov.it/index.php/2026/09/18/conferimento-delle-supplenze-annuali-e-fino-al-termine-delle-attivita-didattiche-del-personale-docente-ed-educativo-ai-sensi-dellart-2-comma-6-della-o-m-nr-27-2026-3/",
@@ -2602,7 +2604,7 @@
 "Viterbo": 11,
 "Roma": 11,
 "Padova": 28,
-"Lucca": 8,
+"Lucca": 9,
 "Napoli": 7,
 "Latina": 8,
 "Pesaro Urbino": 4,
@@ -2679,10 +2681,6 @@
 "Salerno": 4
 },
 "origine": {
-"Bari_bollettino-2_2.pdf": [
-"https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-ii.html",
-"https://www.uspbari.it/usp/wp-content/uploads/2026/09/Bollettino-Nomine-Turno-II_Firmato-1.pdf"
-],
 "Bari_bollettino-2_3.pdf": [
 "https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-ii-revoca-individuazioni.html",
 "https://www.uspbari.it/usp/wp-content/uploads/2026/09/Nota-AOOUSPBA-n.-27836-del-10-09-2026.pdf"
@@ -5078,6 +5076,10 @@
 "Padova_bollettino-28.pdf": [
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/12/Bollettino-XXIV-turno-GPS-18.12.2026.pdf",
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/12/Bollettino-XXIV-turno-GPS-18.12.2026.pdf"
+],
+"Lucca_bollettino-9.pdf": [
+"https://ustlucca.it/nomine-gps-a-tempo-determinato-turno-9-a-s-2026-27-del-18-12-2026/",
+"https://ustlucca.it/wp-content/uploads/2026/12/Bollettino-definitivo-nomine-GPS-del-18.12.26.pdf"
 ]
 }
 }
