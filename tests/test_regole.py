@@ -100,6 +100,14 @@ verifica("righe riparate", app.fix_impossible_dates(conn), 2)
 verifica("pubblicazione riportata prima della scadenza", conn.execute("SELECT published FROM interpelli WHERE url='u4'").fetchone()[0], "2026-03-26")
 verifica("scadenza del 2024 tolta", conn.execute("SELECT deadline FROM interpelli WHERE url='u5'").fetchone()[0], None)
 
+# GPS: con pochi chiamati un riservista (salto enorme di posizione) si riconosce comunque (caso PPPP Foggia II)
+foggia = {"n": 4, "min": 16.0, "s": [], "t": [{"b": "2", "s": [[131.0, 19], [131.0, 20], [16.0, 891]]},
+                                              {"b": "4", "s": [[84.0, 137], [66.0, 254]]}]}
+sg, _, _, _, mn, rilev = app.gps_threshold(foggia, 0.15)
+verifica("riservista con pochi chiamati riconosciuto", (sg, rilev), (66.0, True))
+fitto = {"n": 4, "min": 60.0, "s": [], "t": [{"b": "1", "s": [[90.0, 10], [80.0, 20], [70.0, 30], [60.0, 40]]}]}
+verifica("nessun falso riservista su posizioni regolari", app.gps_threshold(fitto, 0.15)[0], 60.0)
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)

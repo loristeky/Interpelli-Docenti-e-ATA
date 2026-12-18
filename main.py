@@ -2445,12 +2445,21 @@ def gps_reserved_tail(ordered, quota):
     by_pos = sorted(ordered, key=lambda x: x[1])
     if len(by_pos) < 3:
         return None, by_pos
-    gaps = sorted(by_pos[i][1] - by_pos[i - 1][1] for i in range(1, len(by_pos)))
+    allgaps = [by_pos[i][1] - by_pos[i - 1][1] for i in range(1, len(by_pos))]
+    gaps = sorted(allgaps)
     median = gaps[len(gaps) // 2]
     jump = max(20, 5 * max(1, median))
     cap = max(quota, min(3, len(by_pos) // 2))
     for j in range(1, len(by_pos)):
         if by_pos[j][1] - by_pos[j - 1][1] > jump and len(by_pos) - j <= cap:
+            return j, by_pos
+    # Pochi chiamati: un salto enorme alza la mediana e il controllo sopra non lo vede mai. Si riprova con la mediana
+    # calcolata senza quel salto, chiedendo che sia almeno il triplo di ogni altro intervallo (solo aggiunte).
+    for j in range(1, len(by_pos)):
+        others = sorted(allgaps[:j - 1] + allgaps[j:])
+        med = others[len(others) // 2] if others else 1
+        gap = by_pos[j][1] - by_pos[j - 1][1]
+        if gap > max(20, 5 * max(1, med)) and gap >= 3 * max(others or [1]) and len(by_pos) - j <= cap:
             return j, by_pos
     return None, by_pos
 
