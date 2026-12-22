@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://loristeky.github.io/Interpelli-Docenti-e-ATA/sitemap.xml
