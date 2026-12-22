@@ -1,6 +1,6 @@
 # Informativa sulla privacy – Interpelli Scuola
 
-Ultimo aggiornamento: 28 ottobre 2026
+Ultimo aggiornamento: 22 dicembre 2026
 
 Interpelli Scuola non ha account, non mostra pubblicità e non invia i tuoi dati ai nostri server: classi di concorso, punteggio e preferenze restano sul tuo telefono.
 
@@ -34,10 +34,6 @@ Per funzionare l'app scarica pagine e file pubblici: i siti degli Uffici scolast
 ## Candidature e condivisione
 
 Il pulsante «Candidati» apre la tua app di posta con un messaggio già scritto (nome, telefono e classe di concorso, se li hai inseriti). Se hai scelto un documento d'identità e un curriculum nelle impostazioni, l'app li allega tramite la condivisione di Android e copia l'indirizzo della scuola: i file non passano mai dai nostri server e li invii tu, con l'app di posta che scegli. Lo invii tu: da quel momento i dati vanno alla scuola e sono trattati da lei. Lo stesso vale per «Copia elenco» e «Invia su WhatsApp»: sei tu a decidere se e a chi inviare.
-
-## Notifiche (facoltative)
-
-L'app non attiva notifiche da sola. Se scegli di usarle configurando l'automazione su GitHub e l'app ntfy, il nome del canale e le classi che indichi nelle impostazioni del tuo repository sono trattati da GitHub e dal servizio ntfy, secondo le loro informative. L'app Interpelli Scuola non invia questi dati.
 
 ## Dati dei bollettini GPS
 
