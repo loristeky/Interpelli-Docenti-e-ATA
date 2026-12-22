@@ -1164,7 +1164,7 @@ def enrich_from_doc(info):
         # scuola) che contiene il testo o il PDF. Si segue un solo salto (follow=False evita i giri a catena).
         if not info.get("deadline") and info.get("link_urls"):
             for u in info["link_urls"][:2]:
-                sub = fetch_page_details(u, info.get("published") or None, follow=False)
+                sub = fetch_page_details(u, info.get("published") or None, follow=False, hint=info.get("text", ""))
                 if not sub:
                     continue
                 if not info.get("doc_url"):
@@ -1452,6 +1452,52 @@ def nuvola_details(link):
             "doc_url": "", "email": "", "link_urls": [], "html": ""}
 
 
+AXIOS_RE = re.compile(r"axioscloud\.it/Pages/Interpelli", re.I)
+AXIOS_DT_RE = re.compile(r"(\d{2})/(\d{2})/(\d{4})\s+(\d{2}:\d{2})")
+
+
+def axios_details(link, hint=""):
+    """Interpelli su Axios (serviziweb.axioscloud.it): la pagina è una tabella con data di pubblicazione e
+    «Periodo validità» (inizio e FINE, con l'ora). Se la pagina ha più righe sceglie quella il cui oggetto somiglia
+    al testo dell'avviso (hint). None se la tabella non si legge (pagina caricata dal browser) o non si capisce quale."""
+    if not AXIOS_RE.search(link or ""):
+        return None
+    try:
+        page_html = fetch_url(link)
+    except Exception:
+        return None
+    rows = []
+    for tr in re.findall(r"<tr\b.*?</tr>", page_html, re.I | re.S):
+        dts = AXIOS_DT_RE.findall(clean_text(tr))
+        if len(dts) < 3:
+            continue
+        cells = [clean_text(c) for c in re.findall(r"<t[dh]\b.*?</t[dh]>", tr, re.I | re.S)]
+        title = max(cells, key=len) if cells else ""
+        iso = lambda x: f"{x[2]}-{x[1]}-{x[0]}"
+        rows.append({"title": title, "pub": iso(dts[0]), "end": f"{iso(dts[-1])} {dts[-1][3]}"})
+    if not rows:
+        return None
+    pick = None
+    if len(rows) == 1:
+        pick = rows[0]
+    else:
+        words = lambda t: {w for w in re.findall(r"[a-zàèéìòù0-9]{4,}", (t or "").lower())}
+        hw = words(hint)
+        best, score = None, 0.0
+        for r in rows:
+            tw = words(r["title"])
+            sc = len(tw & hw) / len(tw) if tw else 0
+            if sc > score:
+                best, score = r, sc
+        if best and score >= 0.6:
+            pick = best
+    if not pick:
+        return None
+    return {"text": pick["title"], "post_type": analyze_post_content(pick["title"]), "published": pick["pub"],
+            "published_src": "piattaforma Axios", "deadline": pick["end"], "deadline_src": "piattaforma Axios",
+            "doc_url": "", "email": "", "link_urls": [], "html": ""}
+
+
 def argo_details(link):
     """Come analyze_page, ma per un avviso dell'albo Argo: data di pubblicazione dal JSON, scadenza dagli allegati
     (prima il PDF «timbro», poi gli altri; il modello di domanda per ultimo). None se non si riesce a leggere."""
@@ -1487,13 +1533,17 @@ def argo_details(link):
     return info
 
 
-def fetch_page_details(link, rss_published=None, follow=True):
+def fetch_page_details(link, rss_published=None, follow=True, hint=""):
     """Come analyze_page ma scaricando la pagina; None se non raggiungibile.
     follow=False: non segue i link verso altre pagine (usato per il salto successivo)."""
     if FILE_EXT_RE.search(link):
         return enrich_from_doc({"text": "", "post_type": "Non specificato", "published": rss_published or "",
                                 "published_src": "elenco dell'ufficio" if rss_published else "", "deadline": None,
                                 "deadline_src": "", "doc_url": link, "email": ""})
+    if AXIOS_RE.search(link):
+        info = axios_details(link, hint)
+        if info is not None:
+            return info
     if NUVOLA_RE.search(link):
         info = nuvola_details(link)
         if info is not None:

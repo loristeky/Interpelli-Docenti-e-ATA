@@ -108,6 +108,18 @@ verifica("riservista con pochi chiamati riconosciuto", (sg, rilev), (66.0, True)
 fitto = {"n": 4, "min": 60.0, "s": [], "t": [{"b": "1", "s": [[90.0, 10], [80.0, 20], [70.0, 30], [60.0, 40]]}]}
 verifica("nessun falso riservista su posizioni regolari", app.gps_threshold(fitto, 0.15)[0], 60.0)
 
+# Axios: tabella con «Periodo validità» (inizio e fine, con l'ora)
+_axios_html = ("<table><tr><td>22/12/2026 11:08</td><td>INTERPELLO ADEE posto sostegno alla PRIMARIA 12 ORE FINO AL 30/06/2027</td>"
+               "<td>22/12/2026 11:10 23/12/2026 13:00</td></tr></table>")
+_vecchio_fetch = app.fetch_url
+app.fetch_url = lambda u: _axios_html
+try:
+    _ax = app.axios_details("https://serviziweb.axioscloud.it/Pages/Interpelli/gestioneinterpelli.aspx?cid=x", "interpello")
+finally:
+    app.fetch_url = _vecchio_fetch
+verifica("Axios: scadenza dalla tabella", (_ax or {}).get("deadline"), "2026-12-23 13:00")
+verifica("Axios: pubblicazione dalla tabella", (_ax or {}).get("published"), "2026-12-22")
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
