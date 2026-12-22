@@ -5630,7 +5630,7 @@ def build(page: ft.Page, raw_prefs=None):
              "Poi il filtro «Per me» mostrerà solo gli avvisi giusti per te."),
             (ft.Icons.STAR_ROUNDED, "Cerca e filtra",
              "In alto trovi Tutti, Docenti, ATA, Per me e Salvati. «Filtri» ti fa scegliere regione, provincia e stato "
-             "(aperti, in scadenza, scaduti). Con «Nascondi filtri» hai più spazio per gli avvisi."),
+             "(attivi, in scadenza, scaduti). Con «Nascondi filtri» hai più spazio per gli avvisi."),
             (ft.Icons.EVENT_NOTE_ROUNDED, "Controlla le scadenze",
              "Ogni avviso mostra la data di pubblicazione e la scadenza, anche con l'ora. Un ⚠ vuol dire che la data è "
              "stata letta da un'immagine o stimata: controllala sull'avviso. Fa sempre fede la fonte originale."),

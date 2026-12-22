@@ -7,9 +7,9 @@ name: Controlli automatici
 on:
   push:
     branches: [main]
-    paths: ["main.py", "tools/**", "tests/**"]
+    paths: ["main.py", "tools/**", "tests/**", "privacy-policy.md", "docs/**"]
   pull_request:
-    paths: ["main.py", "tools/**", "tests/**"]
+    paths: ["main.py", "tools/**", "tests/**", "privacy-policy.md", "docs/**"]
   schedule:
     - cron: "20 5 * * *"
   workflow_dispatch:
@@ -28,6 +28,11 @@ jobs:
           python-version: '3.13'
       - name: Prove delle regole
         run: python tests/test_regole.py
+      - name: Il sito (docs/) è aggiornato rispetto all'informativa privacy
+        run: |
+          pip install -q markdown pillow
+          python tools/build_sito.py
+          git diff --exit-code -- 'docs/*.html' || (echo "Esegui: python tools/build_sito.py e carica docs/" && exit 1)
       - name: Controllo che il codice si compili
         run: python -m compileall -q main.py tools tests
 
