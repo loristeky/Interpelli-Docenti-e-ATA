@@ -2733,7 +2733,7 @@ def build(page: ft.Page, raw_prefs=None):
                  "sources": [], "src_status": {}, "deep": True, "dl_tried": [], "shared": True,
                  "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "tutorial_ok": "", "gps_checked": "",
                  "opens": "0", "first_seen": "", "review": "", "review_asked": "",
-                 "doc_identita": "", "doc_cv": ""}
+                 "doc_identita": "", "doc_cv": "", "filters_hidden": ""}
 
         store = ft.SharedPreferences()
 
@@ -2784,7 +2784,7 @@ def build(page: ft.Page, raw_prefs=None):
                     if data.get("theme") in ("light", "dark"):
                         prefs["theme"] = data["theme"]
                     for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "tutorial_ok", "gps_checked",
-                                "opens", "first_seen", "review", "review_asked", "doc_identita", "doc_cv"):
+                                "opens", "first_seen", "review", "review_asked", "doc_identita", "doc_cv", "filters_hidden"):
                         if isinstance(data.get(key), str):
                             prefs[key] = data[key]
             except Exception:
@@ -3180,12 +3180,18 @@ def build(page: ft.Page, raw_prefs=None):
 
         def toggle_filters_block(e=None):
             filters.visible = not filters.visible
+            prefs["filters_hidden"] = "" if filters.visible else "1"
+            save_prefs()
             hide_filters_btn.content = "Nascondi filtri" if filters.visible else "Mostra filtri"
             hide_filters_btn.icon = (ft.Icons.KEYBOARD_ARROW_UP_ROUNDED if filters.visible
                                      else ft.Icons.KEYBOARD_ARROW_DOWN_ROUNDED)
             page.update()
 
         hide_filters_btn.on_click = toggle_filters_block
+        if prefs.get("filters_hidden") == "1":              # ricorda la scelta anche dopo aver chiuso l'app
+            filters.visible = False
+            hide_filters_btn.content = "Mostra filtri"
+            hide_filters_btn.icon = ft.Icons.KEYBOARD_ARROW_DOWN_ROUNDED
 
         status_row = ft.Container(
             padding=ft.Padding.symmetric(horizontal=18, vertical=6),
@@ -5541,6 +5547,10 @@ def build(page: ft.Page, raw_prefs=None):
                                   lambda e: (close_menu(), open_tutorial()), BRAND_DARK),
                         menu_tile(ft.Icons.STAR_ROUNDED, "Lascia una recensione", "Su Google Play, ci aiuti molto",
                                   lambda e: (close_menu(), open_review(manual=True)), GOLD)]),
+                    ft.Row(spacing=12, controls=[
+                        menu_tile(ft.Icons.SHARE_ROUNDED, "Condividi l'app", "Mandala a un collega",
+                                  lambda e: (close_menu(), share_app()), BRAND_DARK),
+                        ft.Container(expand=True)]),
                 ]))])
         menu_view = ft.Column(expand=True, spacing=0, visible=False, controls=[menu_header, menu_body])
 
@@ -5719,6 +5729,23 @@ def build(page: ft.Page, raw_prefs=None):
                         + [ft.FilledButton("Recensisci", on_click=go)],
             )
             show_dialog(rev_dlg)
+
+        app_share = ft.Share()
+
+        def share_app():
+            text = ("Interpelli Scuola: tutti gli interpelli per le supplenze di docenti e ATA, con scadenze, "
+                    f"filtri per classe di concorso e GPS.\n{PLAY_URL}")
+
+            async def go():
+                try:
+                    await app_share.share_text(text, title="Condividi Interpelli Scuola", subject="Interpelli Scuola")
+                except Exception:
+                    try:
+                        await ft.Clipboard().set(text)
+                        notify("Testo copiato: incollalo dove vuoi.")
+                    except Exception:
+                        pass
+            page.run_task(go)
 
         def maybe_ask_review():
             """Una volta sola dopo qualche giorno d'uso su Android, poi al massimo ogni 14 giorni, mai se ha già
