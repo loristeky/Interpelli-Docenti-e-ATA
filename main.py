@@ -2687,15 +2687,21 @@ def gps_stats(data, cdc):
     return {"totale": sum(per_fascia.values()), "fasce": per_fascia, "province": len(per_prov), "top": top}
 
 
-def build_mailto(email, title, cdc, name, phone):
-    from urllib.parse import quote
+def build_mail_parts(title, cdc, name, phone, allegati=False):
     subject = f"Disponibilità supplenza {('classe ' + cdc) if cdc else ''} - {name}".replace("  ", " ").strip(" -")
     body = (
         "Gentile Dirigente Scolastico,\n\n"
         f"con riferimento all'interpello \"{title}\", comunico la mia disponibilità "
         "ad accettare la supplenza.\n\n"
-        f"{name}\n{('Tel. ' + phone) if phone else ''}\n"
+        + ("In allegato il documento d'identità e il curriculum vitae.\n\n" if allegati else "")
+        + f"{name}\n{('Tel. ' + phone) if phone else ''}\n"
     )
+    return subject, body
+
+
+def build_mailto(email, title, cdc, name, phone):
+    from urllib.parse import quote
+    subject, body = build_mail_parts(title, cdc, name, phone)
     return f"mailto:{email}?subject={quote(subject)}&body={quote(body)}"
 
 
@@ -2726,7 +2732,8 @@ def build(page: ft.Page, raw_prefs=None):
                  "fav": [], "applied": [], "profiles": [], "theme": "", "calc": {},
                  "sources": [], "src_status": {}, "deep": True, "dl_tried": [], "shared": True,
                  "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "tutorial_ok": "", "gps_checked": "",
-                 "opens": "0", "first_seen": "", "review": "", "review_asked": ""}
+                 "opens": "0", "first_seen": "", "review": "", "review_asked": "",
+                 "doc_identita": "", "doc_cv": ""}
 
         store = ft.SharedPreferences()
 
@@ -2777,7 +2784,7 @@ def build(page: ft.Page, raw_prefs=None):
                     if data.get("theme") in ("light", "dark"):
                         prefs["theme"] = data["theme"]
                     for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "tutorial_ok", "gps_checked",
-                                "opens", "first_seen", "review", "review_asked"):
+                                "opens", "first_seen", "review", "review_asked", "doc_identita", "doc_cv"):
                         if isinstance(data.get(key), str):
                             prefs[key] = data[key]
             except Exception:
@@ -3326,7 +3333,8 @@ def build(page: ft.Page, raw_prefs=None):
                 actions.append(ft.TextButton(content="Documento", icon=ft.Icons.DOWNLOAD_ROUNDED, url=doc_url))
             if email and status != "expired":
                 mailto = build_mailto(email, title, cdc, prefs["name"] or "Candidato", prefs["phone"])
-                actions.append(ft.TextButton(content="Candidati", icon=ft.Icons.MAIL_OUTLINE_ROUNDED, url=mailto))
+                actions.append(ft.TextButton(content="Candidati", icon=ft.Icons.MAIL_OUTLINE_ROUNDED,
+                                             on_click=lambda e, em=email, t=title, c=cdc, mt=mailto: apply_now(em, t, c, mt)))
             def toggle(key, btn, on_icon, off_icon, color):
                 lst = prefs[key]
                 if url in lst:
@@ -3745,6 +3753,118 @@ def build(page: ft.Page, raw_prefs=None):
             except Exception:
                 notify("Copia non riuscita: seleziona e copia il testo a mano.")
 
+        # ---- Documenti allegati alle candidature (restano sul telefono, nella memoria privata dell'app) -----------
+        DOC_KINDS = (("identita", "Documento d'identità"), ("cv", "Curriculum vitae"))
+        doc_picker = ft.FilePicker()
+        doc_share = ft.Share()
+        doc_labels = {k: ft.Text("", size=12, expand=True, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS)
+                      for k, _ in DOC_KINDS}
+        doc_pick_btns = {k: ft.TextButton(content="Scegli") for k, _ in DOC_KINDS}
+        doc_del_btns = {k: ft.TextButton(content="Rimuovi") for k, _ in DOC_KINDS}
+
+        def doc_info(kind):
+            v = prefs.get("doc_" + kind) or ""
+            path, _, name = v.partition("\n")
+            return (path, name or os.path.basename(path)) if path and os.path.exists(path) else None
+
+        def attached_docs():
+            return [d for d in (doc_info(k) for k, _ in DOC_KINDS) if d]
+
+        def paint_docs():
+            for k, _ in DOC_KINDS:
+                d = doc_info(k)
+                doc_labels[k].value = d[1] if d else "nessun file"
+                doc_pick_btns[k].content = "Cambia" if d else "Scegli"
+                doc_del_btns[k].visible = bool(d)
+            page.update()
+
+        async def pick_doc(kind):
+            try:
+                files = await doc_picker.pick_files(dialog_title="Scegli il file", with_data=True, allow_multiple=False)
+            except Exception:
+                notify("Non riesco ad aprire la scelta del file.")
+                return
+            if not files:
+                return
+            f = files[0]
+            data = f.bytes
+            try:
+                if data is None and f.path:
+                    with open(f.path, "rb") as fh:
+                        data = fh.read()
+            except Exception:
+                data = None
+            if not data:
+                notify("Non sono riuscito a leggere il file.")
+                return
+            if len(data) > 15_000_000:
+                notify("File troppo grande (massimo 15 MB).")
+                return
+            try:
+                base = await ft.StoragePaths().get_application_support_directory()
+                folder = os.path.join(base, "documenti")
+                os.makedirs(folder, exist_ok=True)
+                old = doc_info(kind)
+                ext = os.path.splitext(f.name or "")[1].lower()[:6]
+                dest = os.path.join(folder, kind + ext)
+                with open(dest, "wb") as fh:
+                    fh.write(data)
+                if old and old[0] != dest:
+                    try:
+                        os.remove(old[0])
+                    except OSError:
+                        pass
+                prefs["doc_" + kind] = dest + "\n" + (f.name or kind + ext)
+                save_prefs()
+            except Exception:
+                notify("Non sono riuscito a salvare il file sul telefono.")
+                return
+            paint_docs()
+
+        def remove_doc(kind):
+            d = doc_info(kind)
+            if d:
+                try:
+                    os.remove(d[0])
+                except OSError:
+                    pass
+            prefs["doc_" + kind] = ""
+            save_prefs()
+            paint_docs()
+
+        for _k, _ in DOC_KINDS:
+            doc_pick_btns[_k].on_click = lambda e, k=_k: page.run_task(pick_doc, k)
+            doc_del_btns[_k].on_click = lambda e, k=_k: remove_doc(k)
+
+        def docs_section():
+            rows = [ft.Text("Allegati per «Candidati»", size=13, weight=ft.FontWeight.W_600),
+                    ft.Text("Restano solo sul tuo telefono. Con «Candidati» si apre la condivisione con i file già "
+                            "allegati: scegli l'app di posta e invia.", size=11, color=ft.Colors.ON_SURFACE_VARIANT)]
+            for k, label in DOC_KINDS:
+                rows.append(ft.Text(label, size=12.5))
+                rows.append(ft.Row(spacing=4, controls=[doc_labels[k], doc_pick_btns[k], doc_del_btns[k]]))
+            return ft.Column(tight=True, spacing=2, controls=rows)
+
+        async def send_with_docs(email, title, cdc, docs):
+            subject, body = build_mail_parts(title, cdc, prefs["name"] or "Candidato", prefs["phone"], allegati=True)
+            try:
+                await ft.Clipboard().set(email)
+                notify(f"Indirizzo copiato: incollalo nel campo «A» ({email})")
+            except Exception:
+                notify(f"Scrivi a: {email}")
+            try:
+                await doc_share.share_files([ft.ShareFile.from_path(p, name=n) for p, n in docs],
+                                            title="Candidati", text=body, subject=subject)
+            except Exception:
+                notify("Non riesco ad aprire la condivisione: usa «Candidati» senza allegati o allega a mano.")
+
+        def apply_now(email, title, cdc, mailto):
+            docs = attached_docs()
+            if docs:
+                page.run_task(send_with_docs, email, title, cdc, docs)
+            else:
+                open_url(mailto)
+
         def save_settings(e=None):
             prefs["classes"] = parse_classes(classes_field.value)
             prefs["name"] = (name_field.value or "").strip()
@@ -3767,7 +3887,7 @@ def build(page: ft.Page, raw_prefs=None):
                 controls=[
                     ft.Text("Servono al filtro «Per me» e alle notifiche: ricevi un avviso solo per i nuovi "
                             "interpelli di queste classi.", size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-                    classes_field, name_field, phone_field, theme_dropdown,
+                    classes_field, name_field, phone_field, docs_section(), theme_dropdown,
                     ft.TextButton("Copia le classi per le notifiche", icon=ft.Icons.CONTENT_COPY_ROUNDED,
                                   on_click=lambda e: copy_classes()),
                     ft.Text("Per le notifiche a app chiusa incolla l'elenco nella variabile NOTIFY_CLASSES "
@@ -3784,6 +3904,7 @@ def build(page: ft.Page, raw_prefs=None):
             name_field.value = prefs["name"]
             phone_field.value = prefs["phone"]
             theme_dropdown.value = prefs["theme"]
+            paint_docs()
             show_dialog(dlg)
 
         settings_button.on_click = open_settings
