@@ -14,6 +14,7 @@ Il titolare del trattamento è Loris Bono. Per qualsiasi richiesta scrivi a lori
 | --- | --- | --- |
 | Classi di concorso, fascia, punteggio GPS, calcolo del punteggio, profili salvati | Filtro «Per me», simulazioni GPS, radar | Solo sul tuo telefono |
 | Nome e telefono (facoltativi) | Compilare il testo di una candidatura | Solo sul tuo telefono |
+| Documento d'identità e curriculum (facoltativi, scelti da te) | Allegarli quando premi «Candidati» | Solo sul tuo telefono, nella memoria privata dell'app; li cancelli quando vuoi dalle impostazioni |
 | Interpelli salvati e candidature segnate come inviate | Tenere traccia delle tue scelte | Solo sul tuo telefono |
 | Preferenze (tema, fonti personali, impostazioni di ricerca) | Personalizzare l'app | Solo sul tuo telefono |
 | Elenco degli avvisi scaricati | Mostrarli anche senza connessione | Solo sul tuo telefono |
@@ -32,7 +33,7 @@ Per funzionare l'app scarica pagine e file pubblici: i siti degli Uffici scolast
 
 ## Candidature e condivisione
 
-Il pulsante «Candidati» apre la tua app di posta con un messaggio già scritto (nome, telefono e classe di concorso, se li hai inseriti). Lo invii tu: da quel momento i dati vanno alla scuola e sono trattati da lei. Lo stesso vale per «Copia elenco» e «Invia su WhatsApp»: sei tu a decidere se e a chi inviare.
+Il pulsante «Candidati» apre la tua app di posta con un messaggio già scritto (nome, telefono e classe di concorso, se li hai inseriti). Se hai scelto un documento d'identità e un curriculum nelle impostazioni, l'app li allega tramite la condivisione di Android e copia l'indirizzo della scuola: i file non passano mai dai nostri server e li invii tu, con l'app di posta che scegli. Lo invii tu: da quel momento i dati vanno alla scuola e sono trattati da lei. Lo stesso vale per «Copia elenco» e «Invia su WhatsApp»: sei tu a decidere se e a chi inviare.
 
 ## Notifiche (facoltative)
 
