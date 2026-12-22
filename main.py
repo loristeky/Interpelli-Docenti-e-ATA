@@ -3891,14 +3891,9 @@ def build(page: ft.Page, raw_prefs=None):
             content=ft.Column(
                 tight=True, spacing=12,
                 controls=[
-                    ft.Text("Servono al filtro «Per me» e alle notifiche: ricevi un avviso solo per i nuovi "
-                            "interpelli di queste classi.", size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+                    ft.Text("Servono al filtro «Per me»: vedi solo gli interpelli di queste classi.",
+                            size=12, color=ft.Colors.ON_SURFACE_VARIANT),
                     classes_field, name_field, phone_field, docs_section(), theme_dropdown,
-                    ft.TextButton("Copia le classi per le notifiche", icon=ft.Icons.CONTENT_COPY_ROUNDED,
-                                  on_click=lambda e: copy_classes()),
-                    ft.Text("Per le notifiche a app chiusa incolla l'elenco nella variabile NOTIFY_CLASSES "
-                            "del repository GitHub (vedi NOTIFICHE.md).", size=11,
-                            color=ft.Colors.ON_SURFACE_VARIANT),
                 ],
             ),
             actions=[ft.TextButton("Annulla", on_click=close_settings),
