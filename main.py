@@ -744,6 +744,21 @@ GENERIC_TITLE_RE = re.compile(r"^\s*(vai\s+all\W{0,2}\s*interpello|leggi\s+(tutt
                               r"maggiori\s+informazioni|dettagli|visualizza|apri)\b\W*$", re.I)
 
 
+URL_TITLE_RE = re.compile(r"^\s*https?://\S+\s*$", re.I)       # titolo che è solo un indirizzo web (testo del link = indirizzo)
+
+
+def title_from_html(page_html):
+    """Titolo vero di una pagina-avviso: il suo <h1> (o il <title>), senza il nome del sito."""
+    for pat in (r"<h1\b[^>]*>(.*?)</h1>", r"<title\b[^>]*>(.*?)</title>"):
+        m = re.search(pat, page_html or "", re.I | re.S)
+        if m:
+            t = clean_text(m.group(1))
+            t = re.split(r"\s+[|–—]\s+", t)[0].strip()
+            if len(t) >= 8 and not URL_TITLE_RE.match(t):
+                return t[:200]
+    return ""
+
+
 def title_from_text(text):
     """Titolo ricavato dal testo dell'avviso, quando il link ha solo un testo generico («Vai all'interpello ›»)."""
     t = re.sub(r"\s+", " ", text or "").strip()
@@ -965,9 +980,14 @@ def analyze_page(page_html, link, rss_published=None):
     deadline, deadline_src = find_deadline(text, pub)
     if not deadline:
         # sottotitolo dell'avviso («IC Via Prati - Desio. Scadenza: 30/12/2026») fuori dal corpo individuato
-        h1 = re.search(r"<h1\b.*?</h1>(.{0,1500})", page_html, re.I | re.S)       # sottotitolo = subito sotto il titolo
-        m = re.search(r"Scadenza\s*:?\s*(\d{1,2}/\d{1,2}/\d{4})",
-                      clean_text(h1.group(0)) if h1 else clean_text(strip_chrome(page_html)), re.I)
+        # nelle pagine mim.gov.it il sottotitolo «IC ... Scadenza: gg/mm/aaaa» sta nel tag meta description
+        metas = " ".join(html.unescape(x) for x in re.findall(
+            r'<meta\b[^>]*(?:name|property)=["\'](?:description|og:description)["\'][^>]*>', page_html, re.I))
+        m = re.search(r"Scadenza\s*:?\s*(\d{1,2}/\d{1,2}/\d{4})", metas, re.I)
+        if not m:
+            h1 = re.search(r"<h1\b.*?</h1>(.{0,1500})", page_html, re.I | re.S)    # oppure subito sotto il titolo
+            m = re.search(r"Scadenza\s*:?\s*(\d{1,2}/\d{1,2}/\d{4})",
+                          clean_text(h1.group(0)) if h1 else clean_text(strip_chrome(page_html)), re.I)
         if m:
             iso = parse_date(m.group(1), (to_date(pub).year if pub else date.today().year))
             if iso and not (pub and (to_date(iso) - to_date(pub)).days < -1):
@@ -986,6 +1006,7 @@ def analyze_page(page_html, link, rss_published=None):
         "link_urls": extract_followup_links(main_html, link, title=_page_title(main_html, page_html)),
         "email": extract_email(text),
         "html": main_html[:20000],
+        "page_title": title_from_html(page_html),
     }
 
 

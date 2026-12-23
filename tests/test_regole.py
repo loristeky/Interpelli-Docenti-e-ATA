@@ -141,6 +141,18 @@ _mim = ("<html><body><nav>menu</nav><h1>Interpello per supplenza su posto di sos
 _pg = app.analyze_page(_mim, "https://www.mim.gov.it/web/monza-brianza/-/interpello-37", "2026-12-22")
 verifica("scadenza dal sottotitolo della pagina", _pg.get("deadline"), "2026-12-30")
 
+# pagina reale mim.gov.it: la scadenza è solo nel tag meta description
+_mim2 = ('<html><head><title>Interpello</title><meta content="IC &#34;VIA PRATI&#34; - DESIO. Scadenza: 30/12/2026" '
+         'lang="it-IT" name="description" /></head><body><main><h1>Interpello per supplenza su posto di sostegno/12h</h1>'
+         '<div>Martedì, 22 dicembre 2026</div></main></body></html>')
+verifica("scadenza dal meta description", app.analyze_page(_mim2, "https://www.mim.gov.it/web/monza-brianza/-/x-37", "2026-12-22").get("deadline"), "2026-12-30")
+
+# titolo che è un indirizzo web: si prende l'h1 della pagina
+verifica("titolo-URL riconosciuto", bool(app.URL_TITLE_RE.match("https://ic1piacenza.edu.it/interpello-su-posto/")), True)
+verifica("titolo normale non è URL", bool(app.URL_TITLE_RE.match("Interpello su posto comune")), False)
+verifica("titolo dalla pagina", app.title_from_html("<h1>Interpello su posto comune primaria annuale di 11 ore settimanali</h1>"),
+         "Interpello su posto comune primaria annuale di 11 ore settimanali")
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)

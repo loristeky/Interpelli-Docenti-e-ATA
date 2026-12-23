@@ -142,8 +142,7 @@ def main(argv=None):
             tried.discard(r[1])
     # Pagine del Ministero senza scadenza: molte rimandano a Nuvola (Madisoft), letto ora dall'interfaccia pubblica
     for r in by_url.values():
-        if not r[6] and "mim.gov.it" in (r[1] or "") and (r[1] + "|n1" not in tried or (
-                "axioscloud" in (r[9] or "") and r[1] + "|x3" not in tried)):
+        if not r[6] and "mim.gov.it" in (r[1] or "") and (r[1] + "|n1" not in tried or r[1] + "|x3" not in tried):
             tried.discard(r[1] + suffix)
             tried.discard(r[1])
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]
@@ -223,11 +222,16 @@ def main(argv=None):
 
     # Titoli generici («Vai all'interpello ›»): si riapre la pagina e si prende il testo dell'avviso (a gruppi per giro)
     if hasattr(app, "GENERIC_TITLE_RE"):
-        gen = [r for r in by_url.values() if app.GENERIC_TITLE_RE.match(r[0] or "")][:300]
+        gen = [r for r in by_url.values()
+               if app.GENERIC_TITLE_RE.match(r[0] or "") or app.URL_TITLE_RE.match(r[0] or "")][:300]
         if gen:
             def titolo(r):
                 info = app.fetch_page_details(r[1], r[5] or None, follow=False)
-                return r, (app.title_from_text(info.get("text", "")) if info else "")
+                if not info:
+                    return r, ""
+                if app.URL_TITLE_RE.match(r[0] or ""):          # titolo = indirizzo: si usa il titolo vero della pagina
+                    return r, info.get("page_title") or app.title_from_html(info.get("html", "")) or app.title_from_text(info.get("text", ""))
+                return r, app.title_from_text(info.get("text", ""))
             fixed = 0
             pool2 = ThreadPoolExecutor(max_workers=8)
             futs2 = [pool2.submit(titolo, r) for r in gen]
