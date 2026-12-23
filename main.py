@@ -1466,6 +1466,36 @@ AXIOS_DT_RE = re.compile(r"(\d{2})/(\d{2})/(\d{4})\s+(\d{2}:\d{2})")
 AXIOS_WHY = {"last": ""}         # perché l'ultima lettura Axios non ha dato risultati (per il registro del server)
 
 
+def axios_fetch(link):
+    """Axios carica la tabella con una seconda richiesta (INT_Ajax_Get.aspx?Action=INT_DASHBOARD) che riconosce la
+    scuola dal cookie di sessione dato aprendo la pagina col «cid». Si fa lo stesso: prima la pagina, poi la tabella,
+    con lo stesso cookie. Restituisce l'HTML della tabella, o quello della pagina se la seconda richiesta fallisce."""
+    import http.cookiejar
+    from urllib.request import build_opener, HTTPCookieProcessor, HTTPSHandler
+    base = link.split("?")[0].rsplit("/", 1)[0]
+    last = None
+    for ctx in (ssl.create_default_context(), ssl._create_unverified_context()):
+        try:
+            op = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()), HTTPSHandler(context=ctx))
+            op.addheaders = [("User-Agent", USER_AGENT), ("Accept-Language", "it-IT,it;q=0.9")]
+            with op.open(link, timeout=12) as r:
+                page = r.read(2_000_000).decode("utf-8", "replace")
+            try:
+                req = Request(f"{base}/INT_Ajax_Get.aspx?Action=INT_DASHBOARD&_={int(time.time() * 1000)}",
+                              headers={"User-Agent": USER_AGENT, "Referer": link, "X-Requested-With": "XMLHttpRequest",
+                                       "Accept": "text/html, */*; q=0.01"})
+                with op.open(req, timeout=12) as r:
+                    ajax = r.read(2_000_000).decode("utf-8", "replace")
+                if "<tr" in ajax.lower():
+                    return ajax
+            except Exception as ex:
+                AXIOS_WHY["last"] = "tabella non scaricata: " + short_error(ex)
+            return page
+        except Exception as ex:
+            last = ex
+    raise last
+
+
 def axios_details(link, hint=""):
     """Interpelli su Axios (serviziweb.axioscloud.it): la pagina è una tabella con data di pubblicazione e
     «Periodo validità» (inizio e FINE, con l'ora). Se la pagina ha più righe sceglie quella il cui oggetto somiglia
@@ -1473,7 +1503,7 @@ def axios_details(link, hint=""):
     if not AXIOS_RE.search(link or ""):
         return None
     try:
-        page_html = fetch_url(link)
+        page_html = axios_fetch(link)
     except Exception as ex:
         AXIOS_WHY["last"] = "pagina non raggiungibile: " + short_error(ex)
         return None
