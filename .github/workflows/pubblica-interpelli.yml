@@ -44,6 +44,7 @@ jobs:
       - name: Aggiorna l'elenco
         env:
           PYTHONUNBUFFERED: '1'
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
         run: |
           python tools/export_interpelli.py --prec "$RUNNER_TEMP/prec.json" --prec-provati "$RUNNER_TEMP/prec-provati.json" --out "$RUNNER_TEMP/interpelli.json" --out-provati "$RUNNER_TEMP/provati.json"
 

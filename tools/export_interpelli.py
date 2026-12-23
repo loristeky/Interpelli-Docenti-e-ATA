@@ -345,7 +345,13 @@ def main(argv=None):
     keep.sort(key=lambda r: r[5] or "", reverse=True)
     keep = keep[:MAX_ROWS]
     alive = {r[1] for r in keep}
-    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|a1', '|n1')}))[-4000:]
+    try:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import push_onesignal
+        push_onesignal.notify_new(app, keep, tried)       # notifiche push per i nuovi avvisi (se c'è la chiave)
+    except Exception as ex:                               # le notifiche non devono mai bloccare la pubblicazione
+        print(f"Notifiche push: non riuscite ({type(ex).__name__}: {str(ex)[:100]})", flush=True)
+    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|a1', '|n1', '|x3', '|push')}))[-4000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
     out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1}
