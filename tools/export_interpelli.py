@@ -142,8 +142,7 @@ def main(argv=None):
             tried.discard(r[1])
     # Pagine del Ministero senza scadenza: molte rimandano a Nuvola (Madisoft), letto ora dall'interfaccia pubblica
     for r in by_url.values():
-        if not r[6] and "mim.gov.it" in (r[1] or "") and (r[1] + "|n1" not in tried or (
-                "axioscloud" in (r[9] or "") and r[1] + "|x3" not in tried)):
+        if not r[6] and "mim.gov.it" in (r[1] or "") and (r[1] + "|n1" not in tried or r[1] + "|x3" not in tried):
             tried.discard(r[1] + suffix)
             tried.discard(r[1])
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]

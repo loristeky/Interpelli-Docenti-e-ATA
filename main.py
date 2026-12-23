@@ -965,9 +965,14 @@ def analyze_page(page_html, link, rss_published=None):
     deadline, deadline_src = find_deadline(text, pub)
     if not deadline:
         # sottotitolo dell'avviso («IC Via Prati - Desio. Scadenza: 30/12/2026») fuori dal corpo individuato
-        h1 = re.search(r"<h1\b.*?</h1>(.{0,1500})", page_html, re.I | re.S)       # sottotitolo = subito sotto il titolo
-        m = re.search(r"Scadenza\s*:?\s*(\d{1,2}/\d{1,2}/\d{4})",
-                      clean_text(h1.group(0)) if h1 else clean_text(strip_chrome(page_html)), re.I)
+        # nelle pagine mim.gov.it il sottotitolo «IC ... Scadenza: gg/mm/aaaa» sta nel tag meta description
+        metas = " ".join(html.unescape(x) for x in re.findall(
+            r'<meta\b[^>]*(?:name|property)=["\'](?:description|og:description)["\'][^>]*>', page_html, re.I))
+        m = re.search(r"Scadenza\s*:?\s*(\d{1,2}/\d{1,2}/\d{4})", metas, re.I)
+        if not m:
+            h1 = re.search(r"<h1\b.*?</h1>(.{0,1500})", page_html, re.I | re.S)    # oppure subito sotto il titolo
+            m = re.search(r"Scadenza\s*:?\s*(\d{1,2}/\d{1,2}/\d{4})",
+                          clean_text(h1.group(0)) if h1 else clean_text(strip_chrome(page_html)), re.I)
         if m:
             iso = parse_date(m.group(1), (to_date(pub).year if pub else date.today().year))
             if iso and not (pub and (to_date(iso) - to_date(pub)).days < -1):
