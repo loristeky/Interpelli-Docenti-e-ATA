@@ -3239,7 +3239,7 @@ def build(page: ft.Page, raw_prefs=None):
 
         shortcuts_row = ft.Row(spacing=10, controls=[
             shortcut(ft.Icons.TRAVEL_EXPLORE_ROUNDED, "Dove fare\nle GPS", lambda e: open_menu_item(open_gps)),
-            shortcut(ft.Icons.RADAR_ROUNDED, "Radar\nopportunità", lambda e: open_menu_item(open_radar)),
+            shortcut(ft.Icons.NOTIFICATIONS_ACTIVE_ROUNDED, "Notifiche", lambda e: open_push()),
             shortcut(ft.Icons.CALCULATE_ROUNDED, "Calcola\npunteggio", lambda e: open_menu_item(lambda: open_calc(from_home=True))),
             shortcut(ft.Icons.GRID_VIEW_ROUNDED, "Tutte le\nfunzioni", lambda e: open_menu(e)),
         ])
