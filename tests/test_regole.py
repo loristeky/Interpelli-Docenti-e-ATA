@@ -4,6 +4,7 @@ Ogni caso viene da un errore segnalato davvero: se una modifica lo rompe di nuov
 Non serve Flet: viene sostituito da un finto modulo.
 """
 import importlib.util
+import os
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -111,14 +112,26 @@ verifica("nessun falso riservista su posizioni regolari", app.gps_threshold(fitt
 # Axios: tabella con «Periodo validità» (inizio e fine, con l'ora)
 _axios_html = ("<table><tr><td>22/12/2026 11:08</td><td>INTERPELLO ADEE posto sostegno alla PRIMARIA 12 ORE FINO AL 30/06/2027</td>"
                "<td>22/12/2026 11:10 23/12/2026 13:00</td></tr></table>")
-_vecchio_fetch = app.fetch_url
-app.fetch_url = lambda u: _axios_html
+_vecchio_fetch = app.axios_fetch
+app.axios_fetch = lambda u: _axios_html
 try:
     _ax = app.axios_details("https://serviziweb.axioscloud.it/Pages/Interpelli/gestioneinterpelli.aspx?cid=x", "interpello")
 finally:
-    app.fetch_url = _vecchio_fetch
+    app.axios_fetch = _vecchio_fetch
 verifica("Axios: scadenza dalla tabella", (_ax or {}).get("deadline"), "2026-12-23 13:00")
 verifica("Axios: pubblicazione dalla tabella", (_ax or {}).get("published"), "2026-12-22")
+
+# risposta vera di Axios (INT_DASHBOARD) di un istituto: pubblicazione 22/12 14:17, validità fino al 30/12 09:00
+_vero = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "axios_esempio.html"), encoding="utf-8").read()
+_vecchio_ax = app.axios_fetch
+app.axios_fetch = lambda u: _vero
+try:
+    _ax2 = app.axios_details("https://serviziweb.axioscloud.it/Pages/Interpelli/gestioneinterpelli.aspx?cid=x",
+                             "Interpello per supplenza su posto di sostegno/12h - scuola primaria")
+finally:
+    app.axios_fetch = _vecchio_ax
+verifica("Axios: risposta reale, scadenza", (_ax2 or {}).get("deadline"), "2026-12-30 09:00")
+verifica("Axios: risposta reale, pubblicazione", (_ax2 or {}).get("published"), "2026-12-22")
 
 # sottotitolo «Scadenza: gg/mm/aaaa» sotto il titolo (pagine mim.gov.it che rimandano ad Axios)
 _mim = ("<html><body><nav>menu</nav><h1>Interpello per supplenza su posto di sostegno/12h</h1>"

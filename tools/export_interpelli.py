@@ -143,7 +143,7 @@ def main(argv=None):
     # Pagine del Ministero senza scadenza: molte rimandano a Nuvola (Madisoft), letto ora dall'interfaccia pubblica
     for r in by_url.values():
         if not r[6] and "mim.gov.it" in (r[1] or "") and (r[1] + "|n1" not in tried or (
-                "axioscloud" in (r[9] or "") and r[1] + "|x2" not in tried)):
+                "axioscloud" in (r[9] or "") and r[1] + "|x3" not in tried)):
             tried.discard(r[1] + suffix)
             tried.discard(r[1])
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]
@@ -198,7 +198,7 @@ def main(argv=None):
             tried.add(r[1] + suffix)
             if "mim.gov.it" in (r[1] or ""):
                 tried.add(r[1] + "|n1")
-                tried.add(r[1] + "|x2")
+                tried.add(r[1] + "|x3")
                 if info.get("deadline") and "nuvola" in (info.get("deadline_src") or "").lower() and diag_argo < 6:
                     diag_argo += 1
                     print(f"Nuvola: {r[1]} -> scadenza {info.get('deadline')}", flush=True)
