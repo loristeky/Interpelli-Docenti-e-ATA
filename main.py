@@ -1484,6 +1484,7 @@ def nuvola_details(link):
 
 AXIOS_RE = re.compile(r"axioscloud\.it/Pages/Interpelli", re.I)
 AXIOS_DT_RE = re.compile(r"(\d{2})/(\d{2})/(\d{4})\s+(\d{2}:\d{2})")
+FETCH_WHY = {}                   # indirizzo -> perché la pagina non si è potuta leggere (registro del server)
 AXIOS_WHY = {"last": ""}         # perché l'ultima lettura Axios non ha dato risultati (per il registro del server)
 
 
@@ -1497,7 +1498,8 @@ def axios_fetch(link):
     last = None
     for ctx in (ssl.create_default_context(), ssl._create_unverified_context()):
         try:
-            op = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()), HTTPSHandler(context=ctx))
+            jar = http.cookiejar.CookieJar()
+            op = build_opener(HTTPCookieProcessor(jar), HTTPSHandler(context=ctx))
             op.addheaders = [("User-Agent", USER_AGENT), ("Accept-Language", "it-IT,it;q=0.9")]
             with op.open(link, timeout=12) as r:
                 page = r.read(2_000_000).decode("utf-8", "replace")
@@ -1507,7 +1509,10 @@ def axios_fetch(link):
                                        "Accept": "text/html, */*; q=0.01"})
                 with op.open(req, timeout=12) as r:
                     ajax = r.read(2_000_000).decode("utf-8", "replace")
-                if "<tr" in ajax.lower():
+                AXIOS_WHY["cookie"] = len(list(jar))
+                AXIOS_WHY["ajax"] = clean_text(ajax)[:160]
+                AXIOS_WHY["azioni"] = sorted(set(re.findall(r"Action=(\w+)", page)))[:6]
+                if "<tbody" in ajax.lower() and AXIOS_DT_RE.search(ajax):
                     return ajax
             except Exception as ex:
                 AXIOS_WHY["last"] = "tabella non scaricata: " + short_error(ex)
@@ -1539,7 +1544,8 @@ def axios_details(link, hint=""):
         rows.append({"title": title, "pub": iso(dts[0]), "end": f"{iso(dts[-1])} {dts[-1][3]}"})
     if not rows:
         AXIOS_WHY["last"] = (f"nessuna riga con date nella tabella (pagina di {len(page_html)} caratteri, "
-                             f"«Periodo validit» {'sì' if 'alidit' in page_html else 'no'}, "
+                             f"«Periodo validit» {'sì' if 'alidit' in page_html else 'no'}, cookie {AXIOS_WHY.get('cookie')}, "
+                             f"azioni nella pagina {AXIOS_WHY.get('azioni')}, risposta «{AXIOS_WHY.get('ajax')}», "
                              f"{len(AXIOS_DT_RE.findall(page_html))} date con ora)")
         return None
     pick = None
@@ -1626,7 +1632,8 @@ def fetch_page_details(link, rss_published=None, follow=True, hint=""):
         if info and info.get("ocr"):
             OCR_FOUND.add(link)
         return info
-    except Exception:
+    except Exception as ex:
+        FETCH_WHY[link] = short_error(ex)
         return None
 
 
