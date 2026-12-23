@@ -192,7 +192,9 @@ def main(argv=None):
                 r[9] = again["doc_url"]                   # avviso che rimanda a un'altra pagina: «Documento» apre quella
             if not info.get("deadline") and diag < 25:
                 diag += 1
-                print(f"Senza scadenza: {r[1]}", flush=True)
+                print(f"Senza scadenza: {r[1]}" + (f" (pagina non letta: {app.FETCH_WHY.get(r[1])})" if again is None else
+                                                  f" (pagina letta, {len(again.get('text',''))} caratteri, "
+                                                  f"allegati: {len(again.get('doc_urls') or [])})"), flush=True)
             tried.add(r[1])
             tried.add(r[1] + suffix)
             if "mim.gov.it" in (r[1] or ""):
