@@ -1484,6 +1484,7 @@ def nuvola_details(link):
 
 AXIOS_RE = re.compile(r"axioscloud\.it/Pages/Interpelli", re.I)
 AXIOS_DT_RE = re.compile(r"(\d{2})/(\d{2})/(\d{4})\s+(\d{2}:\d{2})")
+FETCH_WHY = {}                   # indirizzo -> perché la pagina non si è potuta leggere (registro del server)
 AXIOS_WHY = {"last": ""}         # perché l'ultima lettura Axios non ha dato risultati (per il registro del server)
 
 
@@ -1626,7 +1627,8 @@ def fetch_page_details(link, rss_published=None, follow=True, hint=""):
         if info and info.get("ocr"):
             OCR_FOUND.add(link)
         return info
-    except Exception:
+    except Exception as ex:
+        FETCH_WHY[link] = short_error(ex)
         return None
 
 
