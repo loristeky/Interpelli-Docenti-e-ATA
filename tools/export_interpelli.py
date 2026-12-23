@@ -142,7 +142,8 @@ def main(argv=None):
             tried.discard(r[1])
     # Pagine del Ministero senza scadenza: molte rimandano a Nuvola (Madisoft), letto ora dall'interfaccia pubblica
     for r in by_url.values():
-        if not r[6] and "mim.gov.it" in (r[1] or "") and r[1] + "|n1" not in tried:
+        if not r[6] and "mim.gov.it" in (r[1] or "") and (r[1] + "|n1" not in tried or (
+                "axioscloud" in (r[9] or "") and r[1] + "|x2" not in tried)):
             tried.discard(r[1] + suffix)
             tried.discard(r[1])
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]
@@ -150,12 +151,20 @@ def main(argv=None):
     todo = todo[:RECHECK]
     diag = 0
     diag_argo = 0
+    diag_axios = [0]
 
     def ricontrolla(r):
         """Cerca la scadenza (e la mail) di un avviso: allegato salvato, poi riapre la pagina (allegati, immagini, link)."""
         info = app.enrich_from_doc({"doc_url": r[9], "published": r[5] or "", "email": r[10] or "",
                                     "deadline": None, "text": ""})
         again = None
+        if not info.get("deadline") and app.AXIOS_RE.search(r[9] or ""):
+            ax = app.axios_details(r[9], r[0] or "")        # il link salvato è già quello di Axios: lo si legge subito
+            if ax and ax.get("deadline"):
+                info["deadline"], info["deadline_src"] = ax["deadline"], "piattaforma Axios"
+            elif diag_axios[0] < 5:
+                diag_axios[0] += 1
+                print(f"Axios senza scadenza: {r[9][:90]} -> {app.AXIOS_WHY.get('last')}", flush=True)
         if not info.get("deadline"):                      # allegato salvato insufficiente: si riapre l'avviso (tutti gli allegati)
             try:
                 again = app.fetch_page_details(r[1], r[5] or None)
@@ -189,6 +198,7 @@ def main(argv=None):
             tried.add(r[1] + suffix)
             if "mim.gov.it" in (r[1] or ""):
                 tried.add(r[1] + "|n1")
+                tried.add(r[1] + "|x2")
                 if info.get("deadline") and "nuvola" in (info.get("deadline_src") or "").lower() and diag_argo < 6:
                     diag_argo += 1
                     print(f"Nuvola: {r[1]} -> scadenza {info.get('deadline')}", flush=True)
