@@ -120,6 +120,14 @@ finally:
 verifica("Axios: scadenza dalla tabella", (_ax or {}).get("deadline"), "2026-12-23 13:00")
 verifica("Axios: pubblicazione dalla tabella", (_ax or {}).get("published"), "2026-12-22")
 
+# sottotitolo «Scadenza: gg/mm/aaaa» sotto il titolo (pagine mim.gov.it che rimandano ad Axios)
+_mim = ("<html><body><nav>menu</nav><h1>Interpello per supplenza su posto di sostegno/12h</h1>"
+        "<p><em>IC 'VIA PRATI' - DESIO. Scadenza: 30/12/2026</em></p><div>Martedì, 22 dicembre 2026</div>"
+        "<a href='https://serviziweb.axioscloud.it/Pages/Interpelli/gestioneinterpelli.aspx?cid=x'>Link alla comunicazione esterna.</a>"
+        "<footer>piè di pagina</footer></body></html>")
+_pg = app.analyze_page(_mim, "https://www.mim.gov.it/web/monza-brianza/-/interpello-37", "2026-12-22")
+verifica("scadenza dal sottotitolo della pagina", _pg.get("deadline"), "2026-12-30")
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)

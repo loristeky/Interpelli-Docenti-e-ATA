@@ -963,6 +963,15 @@ def analyze_page(page_html, link, rss_published=None):
         if m:
             pub, pub_src = f"{m.group(1)}-{m.group(2)}-{m.group(3)}", "indirizzo della pagina"
     deadline, deadline_src = find_deadline(text, pub)
+    if not deadline:
+        # sottotitolo dell'avviso («IC Via Prati - Desio. Scadenza: 30/12/2026») fuori dal corpo individuato
+        h1 = re.search(r"<h1\b.*?</h1>(.{0,1500})", page_html, re.I | re.S)       # sottotitolo = subito sotto il titolo
+        m = re.search(r"Scadenza\s*:?\s*(\d{1,2}/\d{1,2}/\d{4})",
+                      clean_text(h1.group(0)) if h1 else clean_text(strip_chrome(page_html)), re.I)
+        if m:
+            iso = parse_date(m.group(1), (to_date(pub).year if pub else date.today().year))
+            if iso and not (pub and (to_date(iso) - to_date(pub)).days < -1):
+                deadline, deadline_src = iso, "sottotitolo della pagina: " + m.group(0)
     return {
         "text": text,
         "post_type": analyze_post_content(text),
@@ -1454,6 +1463,7 @@ def nuvola_details(link):
 
 AXIOS_RE = re.compile(r"axioscloud\.it/Pages/Interpelli", re.I)
 AXIOS_DT_RE = re.compile(r"(\d{2})/(\d{2})/(\d{4})\s+(\d{2}:\d{2})")
+AXIOS_WHY = {"last": ""}         # perché l'ultima lettura Axios non ha dato risultati (per il registro del server)
 
 
 def axios_details(link, hint=""):
@@ -1464,7 +1474,8 @@ def axios_details(link, hint=""):
         return None
     try:
         page_html = fetch_url(link)
-    except Exception:
+    except Exception as ex:
+        AXIOS_WHY["last"] = "pagina non raggiungibile: " + short_error(ex)
         return None
     rows = []
     for tr in re.findall(r"<tr\b.*?</tr>", page_html, re.I | re.S):
@@ -1476,6 +1487,9 @@ def axios_details(link, hint=""):
         iso = lambda x: f"{x[2]}-{x[1]}-{x[0]}"
         rows.append({"title": title, "pub": iso(dts[0]), "end": f"{iso(dts[-1])} {dts[-1][3]}"})
     if not rows:
+        AXIOS_WHY["last"] = (f"nessuna riga con date nella tabella (pagina di {len(page_html)} caratteri, "
+                             f"«Periodo validit» {'sì' if 'alidit' in page_html else 'no'}, "
+                             f"{len(AXIOS_DT_RE.findall(page_html))} date con ora)")
         return None
     pick = None
     if len(rows) == 1:
@@ -1492,6 +1506,7 @@ def axios_details(link, hint=""):
         if best and score >= 0.6:
             pick = best
     if not pick:
+        AXIOS_WHY["last"] = f"{len(rows)} righe e nessuna somiglia all'avviso"
         return None
     return {"text": pick["title"], "post_type": analyze_post_content(pick["title"]), "published": pick["pub"],
             "published_src": "piattaforma Axios", "deadline": pick["end"], "deadline_src": "piattaforma Axios",
