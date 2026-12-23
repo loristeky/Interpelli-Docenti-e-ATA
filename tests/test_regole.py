@@ -153,6 +153,28 @@ verifica("titolo normale non è URL", bool(app.URL_TITLE_RE.match("Interpello su
 verifica("titolo dalla pagina", app.title_from_html("<h1>Interpello su posto comune primaria annuale di 11 ore settimanali</h1>"),
          "Interpello su posto comune primaria annuale di 11 ore settimanali")
 
+# notifiche push: tag dell'app e invii del server
+verifica("tag: classi e province", app.push_tags(["A028", "adee"], ["Reggio Emilia"]),
+         {"c_a028": "1", "c_adee": "1", "p_reggioemilia": "1"})
+verifica("tag: senza scelte si riceve tutto", app.push_tags([], []), {"c_tutte": "1", "p_tutte": "1"})
+verifica("provincia dall'ufficio", app.push_province("USP Piacenza"), "Piacenza")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import push_onesignal as _push
+_riga = ["Interpello sostegno primaria", "https://x.it/a", "Emilia-Romagna", "USP Piacenza", "DOCENTI", "2026-12-22",
+         "2026-12-30 09:00", "ADEE", "", "", ""]
+_pl = _push.build_payloads(app, _riga, "APP")
+verifica("invii: 2 classi x 2 province", len(_pl), 4)
+verifica("invii: filtri classe e provincia", [f["key"] for f in _pl[0]["filters"]], ["c_adee", "p_piacenza"])
+verifica("invii: testo con scadenza", "Scadenza: 30/12 ore 09:00" in _pl[0]["contents"]["it"], True)
+_visti = {"https://x.it/a"}
+os.environ["PUSH_DRY_RUN"] = "1"
+verifica("primo giro: niente invii, solo segni", _push.notify_new(app, [_riga], _visti), 0)
+verifica("primo giro: avviso segnato", "https://x.it/a|push" in _visti, True)
+_nuova = list(_riga); _nuova[1] = "https://x.it/b"; _nuova[5] = date.today().isoformat(); _nuova[6] = None
+verifica("giro successivo: un invio per l'avviso nuovo", _push.notify_new(app, [_riga, _nuova], _visti), 1)
+verifica("avviso nuovo segnato", "https://x.it/b|push" in _visti, True)
+del os.environ["PUSH_DRY_RUN"]
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)

@@ -3,6 +3,7 @@ import sqlite3
 import json
 import re
 import html
+import unicodedata
 import ssl
 import socket
 import os
@@ -2380,6 +2381,41 @@ def parse_classes(raw):
     return out
 
 
+# --- Notifiche push (OneSignal) -----------------------------------------------------------------------------
+# L'app assegna al telefono dei «tag» (classi e province scelte); il server (tools/push_onesignal.py) manda ogni
+# nuovo avviso solo ai telefoni con i tag giusti. Nessun dato personale: solo i tag e l'identificativo anonimo.
+PUSH_APP_ID = "25c7dcc9-f110-43d4-8c35-d9df9100b631"       # identificativo pubblico dell'app su OneSignal
+
+
+def push_slug(text):
+    """'Reggio Emilia' -> 'reggioemilia' (stesso criterio nell'app e sul server)."""
+    t = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "", t)[:40]
+
+
+def push_province(source):
+    """Nome dell'ufficio ('USP Piacenza') -> provincia ('Piacenza')."""
+    return re.sub(r"^\s*(?:USP|UST|AT|Ambito territoriale)\s+", "", str(source or ""), flags=re.I).strip()
+
+
+def push_tags(classes, provinces):
+    """Tag da dare al telefono. Senza classi o senza province si ricevono tutte (c_tutte / p_tutte)."""
+    tags = {}
+    for c in classes or []:
+        k = push_slug(c)
+        if k:
+            tags["c_" + k] = "1"
+    for pv in provinces or []:
+        k = push_slug(pv)
+        if k:
+            tags["p_" + k] = "1"
+    if not any(k.startswith("c_") for k in tags):
+        tags["c_tutte"] = "1"
+    if not any(k.startswith("p_") for k in tags):
+        tags["p_tutte"] = "1"
+    return tags
+
+
 def matches_classes(title, cdc, classes):
     if not classes:
         return False
@@ -2856,7 +2892,8 @@ def build(page: ft.Page, raw_prefs=None):
                  "sources": [], "src_status": {}, "deep": True, "dl_tried": [], "shared": True,
                  "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "tutorial_ok": "", "gps_checked": "",
                  "opens": "0", "first_seen": "", "review": "", "review_asked": "",
-                 "doc_identita": "", "doc_cv": "", "filters_hidden": ""}
+                 "doc_identita": "", "doc_cv": "", "filters_hidden": "",
+                 "push": "", "push_prov": [], "push_tags": []}
 
         store = ft.SharedPreferences()
 
@@ -2900,6 +2937,9 @@ def build(page: ft.Page, raw_prefs=None):
                         prefs["dl_tried"] = [u for u in data["dl_tried"] if isinstance(u, str)][-600:]
                     if isinstance(data.get("ocr_urls"), list):
                         prefs["ocr_urls"] = [u for u in data["ocr_urls"] if isinstance(u, str)][-800:]
+                    for key in ("push_prov", "push_tags"):
+                        if isinstance(data.get(key), list):
+                            prefs[key] = [str(x)[:60] for x in data[key] if isinstance(x, str)][:60]
                     if isinstance(data.get("deep"), bool):
                         prefs["deep"] = data["deep"]
                     if isinstance(data.get("shared"), bool):
@@ -2907,7 +2947,7 @@ def build(page: ft.Page, raw_prefs=None):
                     if data.get("theme") in ("light", "dark"):
                         prefs["theme"] = data["theme"]
                     for key in ("name", "phone", "gps_class", "gps_score", "last_auto", "shared_full", "intro_ok", "tutorial_ok", "gps_checked",
-                                "opens", "first_seen", "review", "review_asked", "doc_identita", "doc_cv", "filters_hidden"):
+                                "opens", "first_seen", "review", "review_asked", "doc_identita", "doc_cv", "filters_hidden", "push"):
                         if isinstance(data.get(key), str):
                             prefs[key] = data[key]
             except Exception:
@@ -4001,6 +4041,8 @@ def build(page: ft.Page, raw_prefs=None):
             prefs["theme"] = theme_dropdown.value or ""
             apply_theme()
             save_prefs()
+            if prefs.get("push") == "1":
+                page.run_task(push_resync)               # le classi sono cambiate: si aggiornano i tag
             refresh_classes_text()
             if state["profile"] == "ME" and not prefs["classes"]:
                 state["profile"] = ""
@@ -5668,7 +5710,8 @@ def build(page: ft.Page, raw_prefs=None):
                     ft.Row(spacing=12, controls=[
                         menu_tile(ft.Icons.SHARE_ROUNDED, "Condividi l'app", "Mandala a un collega",
                                   lambda e: (close_menu(), share_app()), BRAND_DARK),
-                        ft.Container(expand=True)]),
+                        menu_tile(ft.Icons.NOTIFICATIONS_ACTIVE_ROUNDED, "Notifiche", "Avvisi sui nuovi interpelli",
+                                  lambda e: (close_menu(), open_push()), "#E8590C")]),
                 ]))])
         menu_view = ft.Column(expand=True, spacing=0, visible=False, controls=[menu_header, menu_body])
 
@@ -5865,6 +5908,100 @@ def build(page: ft.Page, raw_prefs=None):
                         pass
             page.run_task(go)
 
+        # ---- Notifiche push (OneSignal): solo Android; classi da «Le mie classi», province a scelta
+        push_state = {"svc": None, "failed": False}
+
+        def is_android():
+            return str(getattr(page, "platform", "")).lower().split(".")[-1] == "android"
+
+        def push_service():
+            if push_state["svc"] is None and not push_state["failed"]:
+                try:
+                    import flet_onesignal as fos
+                    svc = fos.OneSignal(app_id=PUSH_APP_ID)
+                    try:
+                        page.services.append(svc)
+                    except Exception:
+                        pass
+                    push_state["svc"] = svc
+                except Exception:
+                    push_state["failed"] = True
+            return push_state["svc"]
+
+        async def push_apply(enable):
+            """Attiva o disattiva le notifiche e allinea i tag (classi e province) del telefono."""
+            svc = push_service()
+            if svc is None:
+                return "Le notifiche non sono disponibili in questa versione dell'app."
+            try:
+                if enable:
+                    granted = await svc.notifications.request_permission()
+                    if granted is False:
+                        return "Per ricevere le notifiche consenti le notifiche dell'app nelle impostazioni del telefono."
+                    tags = push_tags(prefs["classes"], prefs["push_prov"])
+                    old = [k for k in prefs["push_tags"] if k not in tags]
+                    if old:
+                        await svc.user.remove_tags(old)
+                    await svc.user.add_tags(tags)
+                    await svc.user.opt_in_push()
+                    prefs["push_tags"] = sorted(tags)
+                    prefs["push"] = "1"
+                else:
+                    if prefs["push_tags"]:
+                        await svc.user.remove_tags(list(prefs["push_tags"]))
+                    await svc.user.opt_out_push()
+                    prefs["push_tags"] = []
+                    prefs["push"] = ""
+                save_prefs()
+                return ""
+            except Exception:
+                return "Non sono riuscito a completare l'operazione: riprova tra poco."
+
+        push_switch = ft.Switch(label="Ricevi le notifiche dei nuovi interpelli")
+        push_prov_field = ft.TextField(label="Province (facoltativo)", hint_text="es. Milano, Piacenza",
+                                       prefix_icon=ft.Icons.PLACE_ROUNDED, border_radius=14)
+        push_info = ft.Text("", size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        push_msg = ft.Text("", size=12.5, color=ft.Colors.ERROR)
+
+        def push_summary():
+            classes = ", ".join(prefs["classes"]) if prefs["classes"] else "tutte le classi"
+            return (f"Classi: {classes} (le cambi da «Le mie classi»). Province: scrivile qui sopra, oppure lasciale vuote "
+                    "per tutta Italia. La notifica arriva anche ad app chiusa. Non vengono raccolti dati personali.")
+
+        async def push_save(e=None):
+            push_msg.value = ""
+            if not is_android():
+                push_msg.value = "Le notifiche funzionano solo sull'app Android."
+                page.update()
+                return
+            prefs["push_prov"] = [x.strip() for x in re.split(r"[,;]", push_prov_field.value or "") if x.strip()][:20]
+            err = await push_apply(bool(push_switch.value))
+            if err:
+                push_msg.value = err
+                push_switch.value = prefs["push"] == "1"
+                page.update()
+                return
+            close_dialog(push_dlg)
+            notify("Notifiche attivate." if prefs["push"] == "1" else "Notifiche disattivate.")
+
+        push_dlg = ft.AlertDialog(
+            modal=True, title=ft.Text("Notifiche"),
+            content=ft.Column(tight=True, spacing=12, controls=[push_switch, push_prov_field, push_info, push_msg]),
+            actions=[ft.TextButton("Chiudi", on_click=lambda e: close_dialog(push_dlg)),
+                     ft.FilledButton("Salva", on_click=lambda e: page.run_task(push_save))])
+
+        def open_push(e=None):
+            push_switch.value = prefs["push"] == "1"
+            push_prov_field.value = ", ".join(prefs["push_prov"])
+            push_info.value = push_summary() if is_android() else "Le notifiche sono disponibili solo sull'app Android."
+            push_msg.value = ""
+            show_dialog(push_dlg)
+
+        async def push_resync():
+            """All'avvio, se le notifiche sono attive, riallinea i tag (le classi possono essere cambiate)."""
+            if prefs.get("push") == "1" and is_android():
+                await push_apply(True)
+
         def maybe_ask_review():
             """Una volta sola dopo qualche giorno d'uso su Android, poi al massimo ogni 14 giorni, mai se ha già
             risposto «Recensisci» o «Non chiedere più»."""
@@ -5916,6 +6053,8 @@ def build(page: ft.Page, raw_prefs=None):
             save_prefs()
         else:
             maybe_ask_review()
+        if prefs.get("push") == "1":
+            page.run_task(push_resync)
         if empty or not recent:
             prefs["last_auto"] = datetime.now().isoformat(timespec="seconds")
             save_prefs()
