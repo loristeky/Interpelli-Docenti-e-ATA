@@ -1,0 +1,31 @@
+name: Prova notifica
+
+# Manda una notifica di prova ai telefoni che hanno attivato le notifiche.
+on:
+  workflow_dispatch:
+    inputs:
+      titolo:
+        description: Titolo della notifica
+        default: Prova notifica
+      testo:
+        description: Testo della notifica
+        default: Se leggi questo messaggio, le notifiche di Interpelli Scuola funzionano.
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Invia la notifica di prova
+        env:
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          PROVA_TITOLO: ${{ inputs.titolo }}
+          PROVA_TESTO: ${{ inputs.testo }}
+        run: python tools/prova_notifica.py
