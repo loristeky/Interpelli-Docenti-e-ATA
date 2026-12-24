@@ -1492,8 +1492,11 @@ def nuvola_details(link, hint=""):
         raw = fetch_url(f"{NUVOLA_API}/{school}/interpelli-{'docente' if kind == 'docenti' else 'ata'}/{uid}")
         d = json.loads(raw)
     except Exception as ex:
-        NUVOLA_WHY["last"] = "avviso: " + short_error(ex)
-        return None
+        # l'indirizzo del singolo avviso non esiste: l'elenco della scuola (solo avvisi aperti) li contiene con il loro id
+        info = nuvola_from_list(link, hint, uid)
+        if info is None:
+            NUVOLA_WHY["last"] = "avviso: " + short_error(ex) + " / " + NUVOLA_WHY["last"]
+        return info
     if not isinstance(d, dict):
         NUVOLA_WHY["last"] = "avviso: risposta non valida " + str(raw)[:120].replace("\n", " ")
         return None
@@ -1503,8 +1506,8 @@ def nuvola_details(link, hint=""):
     return info
 
 
-def nuvola_from_list(link, hint=""):
-    m = NUVOLA_LIST_RE.search(link or "")
+def nuvola_from_list(link, hint="", uid=""):
+    m = NUVOLA_LIST_RE.search(link or "") or NUVOLA_RE.search(link or "")
     if not m:
         return None
     school, kind = m.group(1), m.group(2).lower()
@@ -1523,6 +1526,12 @@ def nuvola_from_list(link, hint=""):
         NUVOLA_WHY["last"] = "elenco: risposta inattesa " + str(raw)[:120].replace("\n", " ")
         return None
     items = [x for x in data if isinstance(x, dict)]
+    if uid:
+        for x in items:
+            if str(x.get("id") or "").lower() == uid.lower():
+                return _nuvola_info(x)
+        NUVOLA_WHY["last"] = f"elenco: {len(items)} avvisi aperti, il codice {uid[:8]}… non c'è (avviso chiuso?)"
+        return None
     hw = _words(hint)
     best, score = None, 0
     for x in items:
