@@ -4,6 +4,7 @@ Ogni caso viene da un errore segnalato davvero: se una modifica lo rompe di nuov
 Non serve Flet: viene sostituito da un finto modulo.
 """
 import importlib.util
+import json
 import os
 import sys
 from datetime import date, timedelta
@@ -174,6 +175,18 @@ _nuova = list(_riga); _nuova[1] = "https://x.it/b"; _nuova[5] = date.today().iso
 verifica("giro successivo: un invio per l'avviso nuovo", _push.notify_new(app, [_riga, _nuova], _visti), 1)
 verifica("avviso nuovo segnato", "https://x.it/b|push" in _visti, True)
 del os.environ["PUSH_DRY_RUN"]
+
+
+# Nuvola: link dell'elenco della scuola (senza codice dell'avviso) -> si sceglie l'avviso dal titolo
+_orig_fetch = app.fetch_url
+app.fetch_url = lambda u, *a, **k: json.dumps([
+    {"nome": "Reclutamento personale docente ADEE - Insegnante posto sostegno scuola primaria", "classeDiConcorso": "ADEE",
+     "dataOraInizioPresentazioneCandidature": "2026-12-23T10:00:00", "dataOraScadenzaPresentazioneCandidature": "2027-01-04T10:00:00"},
+    {"nome": "Interpello matematica scuola secondaria", "classeDiConcorso": "A028",
+     "dataOraScadenzaPresentazioneCandidature": "2026-12-30T12:00:00"}])
+_nv = app.nuvola_details("https://nuvola.madisoft.it/interpelli/COIC82100L/docenti", "Interpello- I.C. TURATE ADEE posto sostegno primaria")
+verifica("Nuvola elenco: scadenza dell'avviso giusto", (_nv or {}).get("deadline"), "2027-01-04 10:00")
+app.fetch_url = _orig_fetch
 
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:

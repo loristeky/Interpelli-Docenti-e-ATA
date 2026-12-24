@@ -151,6 +151,7 @@ def main(argv=None):
     diag = 0
     diag_argo = 0
     diag_axios = [0]
+    diag_nuvola = [0]
 
     def ricontrolla(r):
         """Cerca la scadenza (e la mail) di un avviso: allegato salvato, poi riapre la pagina (allegati, immagini, link)."""
@@ -164,6 +165,13 @@ def main(argv=None):
             elif diag_axios[0] < 5:
                 diag_axios[0] += 1
                 print(f"Axios senza scadenza: {r[9][:90]} -> {app.AXIOS_WHY.get('last')}", flush=True)
+        if not info.get("deadline") and (app.NUVOLA_RE.search(r[9] or "") or app.NUVOLA_LIST_RE.search(r[9] or "")):
+            nv = app.nuvola_details(r[9], r[0] or "")      # il link salvato è già quello di Nuvola: lo si legge subito
+            if nv and nv.get("deadline"):
+                info["deadline"], info["deadline_src"] = nv["deadline"], "piattaforma Nuvola"
+            elif diag_nuvola[0] < 8:
+                diag_nuvola[0] += 1
+                print(f"Nuvola senza scadenza: {r[9][:100]} -> {app.NUVOLA_WHY.get('last')}", flush=True)
         if not info.get("deadline"):                      # allegato salvato insufficiente: si riapre l'avviso (tutti gli allegati)
             try:
                 again = app.fetch_page_details(r[1], r[5] or None)
