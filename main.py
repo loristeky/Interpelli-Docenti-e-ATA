@@ -1456,31 +1456,86 @@ NUVOLA_RE = re.compile(r"nuvola\.madisoft\.it/interpelli/(\w+)/(docenti|ata)/([0
 NUVOLA_API = "https://nuvola.madisoft.it/api-public/amministrazione-digitale"
 
 
-def nuvola_details(link):
-    """Interpelli su Nuvola (Madisoft): web-app in JavaScript. I dati (anche la scadenza di presentazione delle
-    candidature, con l'ora) stanno nell'interfaccia pubblica. None se non si riesce a leggere."""
-    m = NUVOLA_RE.search(link or "")
-    if not m:
-        return None
-    school, kind, uid = m.group(1), m.group(2).lower(), m.group(3)
-    try:
-        d = json.loads(fetch_url(f"{NUVOLA_API}/{school}/interpelli-{'docente' if kind == 'docenti' else 'ata'}/{uid}"))
-    except Exception:
-        return None
-    if not isinstance(d, dict):
-        return None
+NUVOLA_LIST_RE = re.compile(r"nuvola\.madisoft\.it/interpelli/(\w+)/(docenti|ata)(?:/?$|[/?#])", re.I)
+NUVOLA_WHY = {"last": ""}        # perché l'ultima lettura Nuvola non ha dato risultati (per il registro del server)
 
-    def when(v):
-        mm = re.match(r"(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?", str(v or ""))
-        return (mm.group(1), mm.group(2) or "") if mm else ("", "")
-    start, _ = when(d.get("dataOraInizioPresentazioneCandidature"))
-    dl_day, dl_time = when(d.get("dataOraScadenzaPresentazioneCandidature"))
+
+def _words(t):
+    return {w for w in re.findall(r"[a-zàèéìòù0-9]{4,}", (t or "").lower())}
+
+
+def _nuvola_when(v):
+    mm = re.match(r"(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?", str(v or ""))
+    return (mm.group(1), mm.group(2) or "") if mm else ("", "")
+
+
+def _nuvola_info(d):
+    start, _ = _nuvola_when(d.get("dataOraInizioPresentazioneCandidature"))
+    dl_day, dl_time = _nuvola_when(d.get("dataOraScadenzaPresentazioneCandidature"))
     title = clean_text(str(d.get("nome") or ""))
     deadline = (f"{dl_day} {dl_time}" if dl_time and dl_time != "00:00" else dl_day) or None
     return {"text": title, "post_type": analyze_post_content(title + " " + str(d.get("classeDiConcorso") or "")),
             "published": start, "published_src": "piattaforma Nuvola" if start else "",
             "deadline": deadline, "deadline_src": "piattaforma Nuvola" if deadline else "",
             "doc_url": "", "email": "", "link_urls": [], "html": ""}
+
+
+def nuvola_details(link, hint=""):
+    """Interpelli su Nuvola (Madisoft): web-app in JavaScript. I dati (anche la scadenza di presentazione delle
+    candidature, con l'ora) stanno nell'interfaccia pubblica. Se il link è quello dell'elenco della scuola (senza il
+    codice del singolo avviso) si legge l'elenco e si sceglie l'avviso dal titolo (hint). None se non si riesce."""
+    m = NUVOLA_RE.search(link or "")
+    if not m:
+        return nuvola_from_list(link, hint)
+    school, kind, uid = m.group(1), m.group(2).lower(), m.group(3)
+    try:
+        raw = fetch_url(f"{NUVOLA_API}/{school}/interpelli-{'docente' if kind == 'docenti' else 'ata'}/{uid}")
+        d = json.loads(raw)
+    except Exception as ex:
+        NUVOLA_WHY["last"] = "avviso: " + short_error(ex)
+        return None
+    if not isinstance(d, dict):
+        NUVOLA_WHY["last"] = "avviso: risposta non valida " + str(raw)[:120].replace("\n", " ")
+        return None
+    info = _nuvola_info(d)
+    if not info["deadline"]:
+        NUVOLA_WHY["last"] = "avviso senza scadenza, campi: " + ",".join(list(d)[:14])
+    return info
+
+
+def nuvola_from_list(link, hint=""):
+    m = NUVOLA_LIST_RE.search(link or "")
+    if not m:
+        return None
+    school, kind = m.group(1), m.group(2).lower()
+    try:
+        raw = fetch_url(f"{NUVOLA_API}/{school}/interpelli-{'docente' if kind == 'docenti' else 'ata'}")
+        data = json.loads(raw)
+    except Exception as ex:
+        NUVOLA_WHY["last"] = "elenco: " + short_error(ex)
+        return None
+    if isinstance(data, dict):
+        for k in ("data", "items", "results", "interpelli", "elenco"):
+            if isinstance(data.get(k), list):
+                data = data[k]
+                break
+    if not isinstance(data, list):
+        NUVOLA_WHY["last"] = "elenco: risposta inattesa " + str(raw)[:120].replace("\n", " ")
+        return None
+    items = [x for x in data if isinstance(x, dict)]
+    hw = _words(hint)
+    best, score = None, 0
+    for x in items:
+        w = _words(str(x.get("nome") or "") + " " + str(x.get("classeDiConcorso") or ""))
+        sc = len(hw & w)
+        if sc > score:
+            best, score = x, sc
+    if not best and len(items) == 1:
+        best = items[0]
+    if not best or score < 2 and len(items) != 1:
+        NUVOLA_WHY["last"] = f"elenco: {len(items)} avvisi, nessuno riconosciuto dal titolo; campi: " + ",".join(list(items[0])[:14] if items else [])
+        return None
+    return _nuvola_info(best)
 
 
 AXIOS_RE = re.compile(r"axioscloud\.it/Pages/Interpelli", re.I)
@@ -1617,8 +1672,8 @@ def fetch_page_details(link, rss_published=None, follow=True, hint=""):
         info = axios_details(link, hint)
         if info is not None:
             return info
-    if NUVOLA_RE.search(link):
-        info = nuvola_details(link)
+    if NUVOLA_RE.search(link) or NUVOLA_LIST_RE.search(link):
+        info = nuvola_details(link, hint)
         if info is not None:
             return info
     if ARGO_ATTO_RE.search(link):
