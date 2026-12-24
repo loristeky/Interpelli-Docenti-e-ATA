@@ -186,6 +186,16 @@ app.fetch_url = lambda u, *a, **k: json.dumps([
      "dataOraScadenzaPresentazioneCandidature": "2026-12-30T12:00:00"}])
 _nv = app.nuvola_details("https://nuvola.madisoft.it/interpelli/COIC82100L/docenti", "Interpello- I.C. TURATE ADEE posto sostegno primaria")
 verifica("Nuvola elenco: scadenza dell'avviso giusto", (_nv or {}).get("deadline"), "2027-01-04 10:00")
+_calls = []
+def _fake(u, *a, **k):
+    _calls.append(u)
+    if u.endswith("/interpelli-docente"):
+        return json.dumps({"results": [{"id": "7A26F07B-7989-47A1-8C46-000000000000", "nome": "Reclutamento ADEE",
+                                       "classeDiConcorso": "ADOJ", "dataOraScadenzaPresentazioneCandidature": "2027-01-04T10:00:00"}]})
+    raise OSError("HTTP 404")
+app.fetch_url = _fake
+_nv2 = app.nuvola_details("https://nuvola.madisoft.it/interpelli/COIC82100L/docenti/7a26f07b-7989-47a1-8c46-000000000000/candidatura", "x")
+verifica("Nuvola: avviso trovato nell'elenco dal codice", (_nv2 or {}).get("deadline"), "2027-01-04 10:00")
 app.fetch_url = _orig_fetch
 
 print(f"{totale - len(falliti)}/{totale} prove superate")
