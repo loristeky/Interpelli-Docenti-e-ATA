@@ -2957,7 +2957,7 @@ def build(page: ft.Page, raw_prefs=None):
                  "last_auto": "", "shared_full": "", "ocr_urls": [], "intro_ok": "", "tutorial_ok": "", "gps_checked": "",
                  "opens": "0", "first_seen": "", "review": "", "review_asked": "",
                  "doc_identita": "", "doc_cv": "", "filters_hidden": "",
-                 "push": "", "push_prov": [], "push_tags": []}
+                 "push": "", "push_prov": [], "push_tags": [], "push_check": ""}
 
         store = ft.SharedPreferences()
 
@@ -6010,6 +6010,11 @@ def build(page: ft.Page, raw_prefs=None):
                     await svc.user.opt_in_push()
                     prefs["push_tags"] = sorted(tags)
                     prefs["push"] = "1"
+                    try:                                   # controllo: i tag devono risultare sul servizio
+                        got = await svc.user.get_tags(timeout=8)
+                        prefs["push_check"] = f"{sum(1 for k in tags if k in (got or {}))}/{len(tags)}"
+                    except Exception as ex2:
+                        prefs["push_check"] = "?(" + type(ex2).__name__ + ")"
                 else:
                     if prefs["push_tags"]:
                         await svc.user.remove_tags(list(prefs["push_tags"]))
@@ -6018,8 +6023,8 @@ def build(page: ft.Page, raw_prefs=None):
                     prefs["push"] = ""
                 save_prefs()
                 return ""
-            except Exception:
-                return "Non sono riuscito a completare l'operazione: riprova tra poco."
+            except Exception as ex:
+                return f"Non sono riuscito a completare l'operazione ({type(ex).__name__}: {str(ex)[:90]}). Riprova tra poco."
 
         push_switch = ft.Switch(label="Ricevi le notifiche dei nuovi interpelli")
         push_prov_field = ft.TextField(label="Province (facoltativo)", hint_text="es. Milano, Piacenza",
@@ -6046,7 +6051,8 @@ def build(page: ft.Page, raw_prefs=None):
                 page.update()
                 return
             close_dialog(push_dlg)
-            notify("Notifiche attivate." if prefs["push"] == "1" else "Notifiche disattivate.")
+            notify(("Notifiche attivate. Etichette registrate: " + str(prefs.get("push_check") or "?"))
+                   if prefs["push"] == "1" else "Notifiche disattivate.")
 
         push_dlg = ft.AlertDialog(
             modal=True, title=ft.Text("Notifiche"),
