@@ -10,6 +10,12 @@ on:
       testo:
         description: Testo della notifica
         default: Se leggi questo messaggio, le notifiche di Interpelli Scuola funzionano.
+      classe:
+        description: "Prova mirata: classe di concorso di un avviso finto (es. ADEE). Vuoto = prova a tutti"
+        default: ""
+      ufficio:
+        description: "Prova mirata: ufficio dell'avviso finto (es. USP Piacenza)"
+        default: USP Piacenza
 
 permissions:
   contents: read
@@ -28,4 +34,6 @@ jobs:
           ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
           PROVA_TITOLO: ${{ inputs.titolo }}
           PROVA_TESTO: ${{ inputs.testo }}
+          PROVA_CLASSE: ${{ inputs.classe }}
+          PROVA_UFFICIO: ${{ inputs.ufficio }}
         run: python tools/prova_notifica.py
