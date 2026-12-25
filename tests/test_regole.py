@@ -217,6 +217,11 @@ app.recheck_deadlines(_c, set())
 app.enrich_from_doc = _orig_enrich
 verifica("pubblicazione dopo la scadenza corretta", _c.execute("SELECT published FROM interpelli").fetchone()[0], "2026-09-16")
 
+
+verifica("data dall'indirizzo: giorno nel titolo", app.date_from_url("https://x.it/interpello-n-2-adee-del-21-09-2026/"), "2026-09-21")
+verifica("data dall'indirizzo: mese di caricamento", app.date_from_url("https://x.it/a/", "https://x.it/wp-content/uploads/2026/09/f.pdf"), "2026-09-01")
+verifica("data dall'indirizzo: nessun indizio", app.date_from_url("https://x.it/interpello-posto-comune/"), "")
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)

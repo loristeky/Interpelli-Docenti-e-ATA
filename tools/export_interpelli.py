@@ -316,6 +316,14 @@ def main(argv=None):
         pool3.shutdown(wait=False, cancel_futures=True)
         print(f"Date di pubblicazione lette dalla pagina: {pfix} corrette su {len(pcheck)} controllate", flush=True)
 
+    # Pagina non leggibile (controllo anti-robot): la data «di oggi» si sostituisce con quella ricavabile dagli indirizzi
+    oggi_s = date.today().isoformat()
+    for r in by_url.values():
+        if (r[5] or "") >= (date.today() - timedelta(days=2)).isoformat():
+            d = app.date_from_url(r[1], r[9] or "")
+            if d and d < (r[5] or oggi_s):
+                r[5] = d
+
     if hasattr(app, "sane_published"):                   # date di pubblicazione nel futuro (lette per errore) -> corrette
         for r in by_url.values():
             r[5] = app.sane_published(r[5], r[1], r[6])

@@ -761,6 +761,23 @@ def is_bot_wall(page_html):
     return len(clean_text(main_region(page_html) or page_html)) < 600
 
 
+def date_from_url(url, doc_url=""):
+    """Data di pubblicazione ricavata dagli indirizzi quando la pagina non si può leggere: una data scritta nel titolo
+    dell'indirizzo («...-del-21-09-2026») oppure il mese di caricamento dell'allegato («/uploads/2026/09/»,
+    solo se è un mese passato). -> 'AAAA-MM-GG' o ''."""
+    m = re.search(r"(?<!\d)(\d{1,2})[-_.](\d{1,2})[-_.](20\d\d)(?!\d)", url or "")
+    if m:
+        iso = _mk(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        if iso and iso <= date.today().isoformat():
+            return iso
+    m = re.search(r"/uploads/(20\d\d)/(\d{2})/", (doc_url or "") + " " + (url or ""))
+    if m:
+        iso = _mk(int(m.group(1)), int(m.group(2)), 1)
+        if iso and iso[:7] < date.today().isoformat()[:7]:
+            return iso
+    return ""
+
+
 def slug_title(url):
     """Titolo ricavato dall'indirizzo («interpello-n-6-posto-comune» -> «Interpello n 6 posto comune»)."""
     seg = [x for x in re.sub(r"[?#].*$", "", url or "").rstrip("/").split("/") if x]
