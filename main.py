@@ -4,6 +4,7 @@ import json
 import re
 import html
 import unicodedata
+import asyncio
 import ssl
 import socket
 import os
@@ -5973,7 +5974,7 @@ def build(page: ft.Page, raw_prefs=None):
             page.run_task(go)
 
         # ---- Notifiche push (OneSignal): solo Android; classi da «Le mie classi», province a scelta
-        push_state = {"svc": None, "failed": False}
+        push_state = {"svc": None, "failed": False, "new": False}
 
         def is_android():
             return str(getattr(page, "platform", "")).lower().split(".")[-1] == "android"
@@ -5982,12 +5983,15 @@ def build(page: ft.Page, raw_prefs=None):
             if push_state["svc"] is None and not push_state["failed"]:
                 try:
                     import flet_onesignal as fos
-                    svc = fos.OneSignal(app_id=PUSH_APP_ID)
+                    # require_consent: finché l'utente non attiva le notifiche l'SDK non raccoglie nulla
+                    svc = fos.OneSignal(app_id=PUSH_APP_ID, require_consent=True)
                     try:
                         page.services.append(svc)
+                        page.update()
                     except Exception:
                         pass
                     push_state["svc"] = svc
+                    push_state["new"] = True
                 except Exception:
                     push_state["failed"] = True
             return push_state["svc"]
@@ -5999,6 +6003,10 @@ def build(page: ft.Page, raw_prefs=None):
                 return "Le notifiche non sono disponibili in questa versione dell'app."
             try:
                 if enable:
+                    if push_state["new"]:
+                        await asyncio.sleep(1.5)            # il servizio deve essere pronto sul telefono
+                        push_state["new"] = False
+                    await svc.consent_given(True)
                     granted = await svc.notifications.request_permission()
                     if granted is False:
                         return "Per ricevere le notifiche consenti le notifiche dell'app nelle impostazioni del telefono."
@@ -6011,7 +6019,13 @@ def build(page: ft.Page, raw_prefs=None):
                     prefs["push_tags"] = sorted(tags)
                     prefs["push"] = "1"
                     try:                                   # controllo: i tag devono risultare sul servizio
+                        await asyncio.sleep(1.5)
                         got = await svc.user.get_tags(timeout=8)
+                        if not any(k in (got or {}) for k in tags):
+                            for k, v in tags.items():       # secondo tentativo, un tag alla volta
+                                await svc.user.add_tag(k, v)
+                            await asyncio.sleep(1.5)
+                            got = await svc.user.get_tags(timeout=8)
                         prefs["push_check"] = f"{sum(1 for k in tags if k in (got or {}))}/{len(tags)}"
                     except Exception as ex2:
                         prefs["push_check"] = "?(" + type(ex2).__name__ + ")"
@@ -6019,6 +6033,7 @@ def build(page: ft.Page, raw_prefs=None):
                     if prefs["push_tags"]:
                         await svc.user.remove_tags(list(prefs["push_tags"]))
                     await svc.user.opt_out_push()
+                    await svc.consent_given(False)
                     prefs["push_tags"] = []
                     prefs["push"] = ""
                 save_prefs()
