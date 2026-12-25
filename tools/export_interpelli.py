@@ -36,6 +36,7 @@ def load_app():
     spec = util.spec_from_file_location("interpelli_app", ROOT / "main.py")
     module = util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    module.HOST_GAP = float(os.environ.get("INTERPELLI_HOST_GAP", "1.5"))     # una richiesta alla volta per sito, con pausa
     return module
 
 
