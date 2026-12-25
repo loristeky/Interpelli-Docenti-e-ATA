@@ -250,6 +250,8 @@ def main(argv=None):
     for r in by_url.values():
         if app.BOT_WALL_RE.search(r[0] or "") and len(r[0] or "") < 60:
             r[0] = app.slug_title(r[1]) or r[0]
+            for suf in ("", "|v2", "|v2o", "|v3", "|v3o", "|p1", "|p2", "|a1", "|n1", "|x3"):
+                tried.discard(r[1] + suf)                # erano stati «provati» sulla pagina sbagliata: si rifanno
             wall += 1
     if wall:
         print(f"Titoli da pagine anti-robot ripristinati dall'indirizzo: {wall}", flush=True)
@@ -286,7 +288,7 @@ def main(argv=None):
     # Data di pubblicazione REALE: gli avvisi con una data solo ipotizzata (trovati oggi) si riaprono e si prende la data
     # scritta nella pagina. Solo date lette davvero (metadati, <time>, testo); a gruppi per giro.
     pdone = set(tried)
-    pcheck = sorted((r for r in by_url.values() if r[1] + "|p1" not in pdone and r[3] not in app.NO_RECHECK_SOURCES),
+    pcheck = sorted((r for r in by_url.values() if r[1] + "|p2" not in pdone and r[3] not in app.NO_RECHECK_SOURCES),
                     key=lambda r: (0 if not r[5] else 1, -int((r[5] or "0").replace("-", "")[:8] or 0)))[:400]
     if pcheck:
         def leggi_data(r):
@@ -303,7 +305,7 @@ def main(argv=None):
                     continue
                 if info is None:
                     continue
-                tried.add(r[1] + "|p1")
+                tried.add(r[1] + "|p2")
                 if info.get("published") and info.get("published_src") in (
                         "metadati della pagina", "data indicata nella pagina", "testo dell'avviso", "albo online"):
                     if info["published"] != r[5]:
@@ -383,7 +385,7 @@ def main(argv=None):
         push_onesignal.notify_new(app, keep, tried)       # notifiche push per i nuovi avvisi (se c'è la chiave)
     except Exception as ex:                               # le notifiche non devono mai bloccare la pubblicazione
         print(f"Notifiche push: non riuscite ({type(ex).__name__}: {str(ex)[:100]})", flush=True)
-    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|a1', '|n1', '|x3', '|push')}))[-40000:]
+    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|push')}))[-40000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
     out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1}
