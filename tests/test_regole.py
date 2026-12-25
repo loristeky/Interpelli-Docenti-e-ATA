@@ -198,6 +198,13 @@ _nv2 = app.nuvola_details("https://nuvola.madisoft.it/interpelli/COIC82100L/doce
 verifica("Nuvola: avviso trovato nell'elenco dal codice", (_nv2 or {}).get("deadline"), "2027-01-04 10:00")
 app.fetch_url = _orig_fetch
 
+
+# Pagina di controllo anti-robot: non è l'avviso, il suo titolo non va usato
+_muro = "<html><head><title>One moment, please...</title></head><body><p>Please wait while your request is being verified...</p></body></html>"
+verifica("anti-robot: riconosciuta", app.is_bot_wall(_muro), True)
+verifica("anti-robot: titolo non usato", app.title_from_html(_muro), "")
+verifica("anti-robot: titolo dall'indirizzo", app.slug_title("https://x.it/interpello-n-4-posto-comune/"), "Interpello n 4 posto comune")
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
