@@ -205,6 +205,18 @@ verifica("anti-robot: riconosciuta", app.is_bot_wall(_muro), True)
 verifica("anti-robot: titolo non usato", app.title_from_html(_muro), "")
 verifica("anti-robot: titolo dall'indirizzo", app.slug_title("https://x.it/interpello-n-4-posto-comune/"), "Interpello n 4 posto comune")
 
+
+# recheck_deadlines: data di pubblicazione dopo la scadenza -> si porta alla scadenza
+import sqlite3 as _sq
+_c = _sq.connect(":memory:")
+_c.execute("CREATE TABLE interpelli (url TEXT, doc_url TEXT, published TEXT, email TEXT, deadline TEXT, source TEXT)")
+_c.execute("INSERT INTO interpelli VALUES ('https://x.it/a', '', '2026-12-25', '', NULL, 'Z')")
+_orig_enrich = app.enrich_from_doc
+app.enrich_from_doc = lambda info: dict(info, deadline="2026-09-16")
+app.recheck_deadlines(_c, set())
+app.enrich_from_doc = _orig_enrich
+verifica("pubblicazione dopo la scadenza corretta", _c.execute("SELECT published FROM interpelli").fetchone()[0], "2026-09-16")
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
