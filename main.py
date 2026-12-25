@@ -1426,6 +1426,9 @@ def recheck_deadlines(conn, tried, limit=40):
                 conn.execute("UPDATE interpelli SET deadline = COALESCE(?, deadline), "
                              "email = CASE WHEN email IS NULL OR email = '' THEN ? ELSE email END WHERE url = ?",
                              (info.get("deadline"), info.get("email") or "", url))
+                if info.get("deadline"):          # un avviso non esce dopo la sua scadenza
+                    conn.execute("UPDATE interpelli SET published = substr(deadline, 1, 10) "
+                                 "WHERE url = ? AND published > substr(deadline, 1, 10)", (url,))
                 found += 1 if info.get("deadline") else 0
     conn.commit()
     return found

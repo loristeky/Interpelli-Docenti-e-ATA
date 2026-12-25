@@ -235,6 +235,16 @@ def main(argv=None):
     pool.shutdown(wait=False, cancel_futures=True)
     print(f"Riletti {done}/{len(todo)} avvisi senza scadenza in {int(time.time() - t0)} s", flush=True)
 
+    # Data di pubblicazione impossibile: un avviso non può uscire dopo la propria scadenza (la data era quella del primo
+    # ritrovamento). Si porta al giorno della scadenza, così non risulta «nuovo» e finisce al suo posto in elenco.
+    cap = 0
+    for r in by_url.values():
+        if r[6] and r[5] and str(r[5])[:10] > str(r[6])[:10]:
+            r[5] = str(r[6])[:10]
+            cap += 1
+    if cap:
+        print(f"Date di pubblicazione dopo la scadenza corrette: {cap}", flush=True)
+
     # Titoli presi per errore da una pagina di controllo anti-robot («One moment, please...»): si torna al titolo dell'indirizzo
     wall = 0
     for r in by_url.values():
