@@ -241,7 +241,12 @@ def clean_text(text):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', text))).strip()
 
 
-USER_AGENT = "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36"
+USER_AGENT = ("Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 "
+              "InterpelliScuola/1.1 (+https://github.com/loristeky/Interpelli-Docenti-e-ATA)")
+HOST_GAP = 0.0                     # secondi di pausa tra due richieste allo stesso sito (il server lo imposta; sul telefono 0)
+_host_locks = {}
+_host_last = {}
+_host_guard = threading.Lock()
 ROBOTS_TOKEN = "InterpelliScuola"
 ROBOTS_EXEMPT = ("raw.githubusercontent.com", "github.com", "api.github.com", "ntfy.sh")   # i nostri dati e i servizi propri
 ROBOTS_CACHE = {}                 # host -> RobotFileParser, oppure None se robots.txt non è raggiungibile (si procede)
@@ -305,6 +310,21 @@ def _open(url, context=None):
     if not robots_allowed(url):
         raise RobotsDisallowed(url)
     req = Request(url, headers={"User-Agent": USER_AGENT})
+    if HOST_GAP > 0:
+        # una richiesta alla volta per sito, con una pausa: così i siti con protezione anti-robot non si allarmano
+        host = urlparse(url).netloc.lower()
+        with _host_guard:
+            lock = _host_locks.setdefault(host, threading.Lock())
+        with lock:
+            wait = _host_last.get(host, 0) + HOST_GAP - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                with urlopen(req, timeout=10, context=context) as resp:
+                    raw = resp.read(2_000_000)
+                    return raw.decode(resp.headers.get_content_charset() or 'utf-8', errors='replace')
+            finally:
+                _host_last[host] = time.time()
     with urlopen(req, timeout=10, context=context) as resp:
         raw = resp.read(2_000_000)
         return raw.decode(resp.headers.get_content_charset() or 'utf-8', errors='replace')
@@ -1731,6 +1751,11 @@ def fetch_page_details(link, rss_published=None, follow=True, hint=""):
             return info
     try:
         page = fetch_url(link)
+        pause = 0
+        while is_bot_wall(page) and HOST_GAP > 0 and pause < 2:      # sul server: si aspetta e si riprova con calma
+            pause += 1
+            time.sleep(6 * pause)
+            page = fetch_url(link)
         if is_bot_wall(page):
             FETCH_WHY[link] = "il sito mostra un controllo anti-robot (pagina non leggibile dal server)"
             return None
