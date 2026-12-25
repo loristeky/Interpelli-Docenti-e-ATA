@@ -749,6 +749,25 @@ GENERIC_TITLE_RE = re.compile(r"^\s*(vai\s+all\W{0,2}\s*interpello|leggi\s+(tutt
 URL_TITLE_RE = re.compile(r"^\s*https?://\S+\s*$", re.I)       # titolo che è solo un indirizzo web (testo del link = indirizzo)
 
 
+BOT_WALL_RE = re.compile(r"one moment,? please|just a moment|sgcaptcha|attention required|access denied|"
+                         r"checking your browser|verifying you are human|enable javascript and cookies", re.I)
+
+
+def is_bot_wall(page_html):
+    """Pagina di controllo anti-robot (non è l'avviso): si riconosce da titolo e testo molto corti."""
+    head = (page_html or "")[:6000]
+    if not BOT_WALL_RE.search(head):
+        return False
+    return len(clean_text(main_region(page_html) or page_html)) < 600
+
+
+def slug_title(url):
+    """Titolo ricavato dall'indirizzo («interpello-n-6-posto-comune» -> «Interpello n 6 posto comune»)."""
+    seg = [x for x in re.sub(r"[?#].*$", "", url or "").rstrip("/").split("/") if x]
+    t = re.sub(r"[-_]+", " ", seg[-1] if seg else "").strip()
+    return (t[:1].upper() + t[1:])[:160] if len(t) >= 8 else ""
+
+
 def title_from_html(page_html):
     """Titolo vero di una pagina-avviso: il suo <h1> (o il <title>), senza il nome del sito."""
     for pat in (r"<h1\b[^>]*>(.*?)</h1>", r"<title\b[^>]*>(.*?)</title>"):
@@ -756,7 +775,7 @@ def title_from_html(page_html):
         if m:
             t = clean_text(m.group(1))
             t = re.split(r"\s+[|–—]\s+", t)[0].strip()
-            if len(t) >= 8 and not URL_TITLE_RE.match(t):
+            if len(t) >= 8 and not URL_TITLE_RE.match(t) and not BOT_WALL_RE.search(t):
                 return t[:200]
     return ""
 
@@ -1691,7 +1710,11 @@ def fetch_page_details(link, rss_published=None, follow=True, hint=""):
         if info is not None:
             return info
     try:
-        info = analyze_page(fetch_url(link), link, rss_published)
+        page = fetch_url(link)
+        if is_bot_wall(page):
+            FETCH_WHY[link] = "il sito mostra un controllo anti-robot (pagina non leggibile dal server)"
+            return None
+        info = analyze_page(page, link, rss_published)
         if not follow:
             info["link_urls"] = []
         info = enrich_from_doc(info)

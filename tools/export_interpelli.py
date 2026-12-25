@@ -235,6 +235,15 @@ def main(argv=None):
     pool.shutdown(wait=False, cancel_futures=True)
     print(f"Riletti {done}/{len(todo)} avvisi senza scadenza in {int(time.time() - t0)} s", flush=True)
 
+    # Titoli presi per errore da una pagina di controllo anti-robot («One moment, please...»): si torna al titolo dell'indirizzo
+    wall = 0
+    for r in by_url.values():
+        if app.BOT_WALL_RE.search(r[0] or "") and len(r[0] or "") < 60:
+            r[0] = app.slug_title(r[1]) or r[0]
+            wall += 1
+    if wall:
+        print(f"Titoli da pagine anti-robot ripristinati dall'indirizzo: {wall}", flush=True)
+
     # Titoli generici («Vai all'interpello ›»): si riapre la pagina e si prende il testo dell'avviso (a gruppi per giro)
     if hasattr(app, "GENERIC_TITLE_RE"):
         gen = [r for r in by_url.values()
