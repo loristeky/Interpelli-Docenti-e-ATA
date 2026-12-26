@@ -222,6 +222,16 @@ verifica("data dall'indirizzo: giorno nel titolo", app.date_from_url("https://x.
 verifica("data dall'indirizzo: mese di caricamento", app.date_from_url("https://x.it/a/", "https://x.it/wp-content/uploads/2026/09/f.pdf"), "2026-09-01")
 verifica("data dall'indirizzo: nessun indizio", app.date_from_url("https://x.it/interpello-posto-comune/"), "")
 
+# Durata dell'incarico
+verifica("durata: Nuvola", app.extract_duration("Durata: 24 ore 0 minuti dal 07/01/2027 al 30/06/2027 Presentazione candidature: dal 23/12/2026 al 04/01/2027"), ("2027-01-07", "2027-06-30", 24))
+verifica("durata: solo candidature ignorate", app.extract_duration("Presentare la domanda dal 23/12/2026 al 04/01/2027.")[:2], ("", ""))
+verifica("durata: ore e periodo", app.extract_duration("Orario 18 ore dal 09/09/2026 al 30/06/2027."), ("2026-09-09", "2027-06-30", 18))
+verifica("durata: nel titolo", app.extract_duration("Interpello (18 ore) 2027-01-07 - 2027-06-08"), ("2027-01-07", "2027-06-08", 18))
+verifica("durata: pack", app.pack_duration("2027-01-07", "2027-06-30", 24), "2027-01-07|2027-06-30|24")
+verifica("durata: pack vuoto", app.pack_duration("", "", 0), "")
+verifica("durata: testo", "24 ore settimanali" in app.fmt_duration("2027-01-07|2027-06-30|24"), True)
+verifica("durata: testo vuoto", app.fmt_duration(""), "")
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
