@@ -23,6 +23,8 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 ROOT = Path(__file__).resolve().parents[1]
+DURATA_MAX = 200           # avvisi da cui leggere la durata a ogni giro
+DURATA_SECONDS = 420
 KEEP_DAYS = 60            # quanto indietro tenere gli avvisi
 MAX_ROWS = 8000
 RECHECK = 150             # avvisi senza scadenza da rileggere per giro
@@ -63,6 +65,14 @@ def read_prev_flag(path, name):
         return False
 
 
+def read_prev_durate(path):
+    try:
+        d = json.loads(Path(path).read_text(encoding="utf-8")).get("durate", {})
+        return {u: v for u, v in d.items() if isinstance(u, str) and isinstance(v, str) and v}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
+
+
 def read_prev_ocr(path):
     try:
         return {u for u in json.loads(Path(path).read_text(encoding="utf-8")).get("ocr", []) if isinstance(u, str)}
@@ -81,6 +91,7 @@ def main(argv=None):
     app = load_app()
     rows, tried = read_prev(args.prec, args.prec_provati)
     prev_ocr = read_prev_ocr(args.prec)
+    durate = read_prev_durate(args.prec)
     date_fix_done = read_prev_flag(args.prec, "date_fix")
     by_url = {r[1]: r for r in rows}
     known = set(by_url)
@@ -382,6 +393,60 @@ def main(argv=None):
         except (ValueError, TypeError):
             pass
 
+    # Durata dell'incarico (inizio, fine, ore settimanali): solo per avvisi recenti e non scaduti, pochi per giro.
+    # Ogni avviso si prova una volta sola (marcatore |d1); si salva solo se qualcosa è stato trovato.
+    d_from = (date.today() - timedelta(days=30)).isoformat()
+    d_today = date.today().isoformat()
+    d_todo = [r for r in by_url.values()
+              if r[1] not in durate and (r[1] + "|d1") not in tried
+              and (r[5] or "") >= d_from and (not r[6] or r[6][:10] >= d_today)]
+    d_todo.sort(key=lambda r: r[5] or "", reverse=True)
+    d_todo = d_todo[:DURATA_MAX]
+
+    def leggi_durata(r):
+        try:
+            info = app.fetch_page_details(r[1], r[5] or None, follow=False, hint=r[0] or "") or {}
+        except Exception:
+            return ""
+        if info.get("duration"):
+            return info["duration"]
+        txt = (r[0] or "") + " " + (info.get("text") or "")
+        st, en, ore = app.extract_duration(txt, r[5] or None)
+        if not (st or en or ore):
+            for u in ([r[9]] if r[9] else []) + list(info.get("doc_urls") or []):
+                if not u:
+                    continue
+                try:
+                    t = app.doc_text_ex(u)[0]
+                except Exception:
+                    continue
+                st2, en2, ore2 = app.extract_duration(t, r[5] or None)
+                st, en, ore = st or st2, en or en2, ore or ore2
+                if st or en or ore:
+                    break
+        return app.pack_duration(st, en, ore)
+
+    t1 = time.time()
+    trovate = 0
+    if d_todo:
+        pool_d = ThreadPoolExecutor(max_workers=6)
+        futs_d = {pool_d.submit(leggi_durata, r): r for r in d_todo}
+        try:
+            for fut in as_completed(futs_d, timeout=DURATA_SECONDS):
+                r = futs_d[fut]
+                try:
+                    v = fut.result()
+                except Exception:
+                    continue
+                tried.add(r[1] + "|d1")
+                if v:
+                    durate[r[1]] = v
+                    trovate += 1
+        except TimeoutError:
+            print(f"Tempo massimo per le durate ({DURATA_SECONDS} s): il resto al prossimo giro", flush=True)
+        pool_d.shutdown(wait=False, cancel_futures=True)
+    print(f"Durata dell'incarico: provati {len(d_todo)} avvisi, trovata in {trovate} ({int(time.time() - t1)} s)", flush=True)
+
     limit = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
     grace = (date.today() - timedelta(days=14)).isoformat()
     keep = [r for r in by_url.values() if (r[5] or "9") >= limit or (r[6] or "") >= grace]
@@ -394,10 +459,11 @@ def main(argv=None):
         push_onesignal.notify_new(app, keep, tried)       # notifiche push per i nuovi avvisi (se c'è la chiave)
     except Exception as ex:                               # le notifiche non devono mai bloccare la pubblicazione
         print(f"Notifiche push: non riuscite ({type(ex).__name__}: {str(ex)[:100]})", flush=True)
-    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|push')}))[-40000:]
+    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|push')}))[-40000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
-    out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1}
+    out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1,
+           "durate": {u: v for u, v in sorted(durate.items()) if u in alive}}
     if args.out_provati:                      # file a parte: l'app scarica solo l'elenco, non questo
         Path(args.out_provati).write_text(json.dumps(proved, separators=(",", ":")), encoding="utf-8")
     else:
@@ -406,7 +472,8 @@ def main(argv=None):
     week = (date.today() - timedelta(days=7)).isoformat()
     recent_rows = [r for r in keep if (r[5] or "") >= week]
     recent = {"aggiornato": out["aggiornato"], "righe": recent_rows,
-              "ocr": [u for u in ocr_urls if u in {r[1] for r in recent_rows}]}
+              "ocr": [u for u in ocr_urls if u in {r[1] for r in recent_rows}],
+              "durate": {r[1]: durate[r[1]] for r in recent_rows if r[1] in durate}}
     Path(args.out).with_name("recenti.json").write_text(json.dumps(recent, ensure_ascii=False, separators=(",", ":")),
                                                         encoding="utf-8")
     print(f"Scritti {len(keep)} avvisi in {args.out}")

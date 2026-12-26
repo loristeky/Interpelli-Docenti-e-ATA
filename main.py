@@ -214,6 +214,7 @@ def init_db():
         email TEXT,
         verified INTEGER DEFAULT 0
     )""")
+    c.execute("CREATE TABLE IF NOT EXISTS durate (url TEXT PRIMARY KEY, valore TEXT)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_interpelli_published ON interpelli(published DESC)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_interpelli_region ON interpelli(region)")
     conn.commit()
@@ -1296,6 +1297,7 @@ def load_shared(conn, known, recent=False):
         data = json.loads(fetch_bytes(SHARED_RECENT_URL if recent else SHARED_URL, 12_000_000).decode("utf-8"))
         rows = [r for r in data.get("righe", []) if isinstance(r, list) and len(r) == 11 and isinstance(r[1], str)]
         SHARED_INFO["ocr"] = {u for u in (data.get("ocr") or []) if isinstance(u, str)}
+        durate = {u: v for u, v in (data.get("durate") or {}).items() if isinstance(u, str) and isinstance(v, str)}
         try:
             ts = datetime.strptime(data.get("aggiornato", ""), "%Y-%m-%dT%H:%M:%SZ")
             SHARED_INFO["age_min"] = (datetime.utcnow() - ts).total_seconds() / 60
@@ -1312,12 +1314,160 @@ def load_shared(conn, known, recent=False):
             known.add(r[1])
         except sqlite3.Error:
             pass
+    try:
+        conn.executemany("INSERT OR REPLACE INTO durate (url, valore) VALUES (?, ?)", list(durate.items()))
+    except sqlite3.Error:
+        pass
     conn.commit()
+    refresh_durate(conn)
     SHARED_INFO["ocr"] |= set(fix_trento_deadlines(conn))
     fix_classification(conn)
     fix_future_published(conn)
     fix_impossible_dates(conn)
     return new
+
+
+# ---- Durata dell'incarico: inizio, fine, ore settimanali --------------------------------------------------------------
+DURATA_CAND_RE = re.compile(r"candidatur|domand[ae]|istanz|presentazion|invio|disponibilit|manifestazion|iscrizion|"
+                            r"scadenz|entro|termine per|pervenir|trasmett", re.I)
+DURATA_ISO_RE = re.compile(r"(20\d\d)-(\d{2})-(\d{2})\s*(?:-|–|al|a)\s*(20\d\d)-(\d{2})-(\d{2})")
+_DUR_DATE = rf"(?:{DATE_ANY}|\d{{1,2}}\s?[\/.]\s?\d{{1,2}}(?![\d\/.]))"
+DURATA_RANGE_RE = re.compile(
+    rf"\bdal(?:l[’']|l)?\s*({_DUR_DATE})\s*(?:al(?:l[’']|l)?|fino\s+al(?:l[’']|l)?|-|–)\s*({DATE_ANY})", re.I)
+DURATA_UNTIL_RE = re.compile(rf"\bfino\s+al(?:l[’']|l)?\s*({DATE_ANY})", re.I)
+DURATA_UNTIL_WORDS_RE = re.compile(r"fino\s+al\s+termine\s+(?:delle\s+attivit[àa]\s+didattiche|delle\s+lezioni|"
+                                   r"dell[’']anno\s+scolastico)", re.I)
+DURATA_HOURS_RES = (
+    re.compile(r"\b(\d{1,2})\s*(?:\+\s*\d{1,2}\s*)?ore\s+(?:settimanali|di\s+cattedra|di\s+lezione|frontali)", re.I),
+    re.compile(r"(?:cattedra|orario|ore\s+settimanali|spezzone|posto)\s*(?:orario|di)?\s*(?:di|da|:)?\s*(\d{1,2})\s*ore\b", re.I),
+    re.compile(r"\(\s*(\d{1,2})\s*ore\s*\)", re.I),
+    re.compile(r"\bdurata\s*:?\s*(\d{1,2})\s*ore\b", re.I),
+    re.compile(r"\bore\s+settimanali\s*:?\s*(\d{1,2})\b", re.I),
+)
+
+
+def _same_sentence_before(t, pos):
+    """Le (al massimo) 70 caratteri prima di pos, ma solo dentro la stessa frase."""
+    before = t[max(0, pos - 70):pos]
+    parts = re.split(r"[.;:]\s+(?=[A-ZÀ-Ù])", before)
+    return parts[-1]
+
+
+def _date_in_text(txt, ref_year=None):
+    """'7/1/2027', '7 gennaio 2027', '18.11' -> 'AAAA-MM-GG' (anno mancante: ref_year)."""
+    m = re.match(r"(\d{1,2})\s?[\/\-.]\s?(\d{1,2})(?:\s?[\/\-.]\s?(\d{4}|\d{2}))?$", txt.strip())
+    if m:
+        d, mo, y = int(m.group(1)), int(m.group(2)), m.group(3)
+    else:
+        m = re.match(rf"(\d{{1,2}})\s?(?:°|º)?\s+({_MESI_RE})\b\.?(?:\s*,?\s*(\d{{4}}|\d{{2}}))?$", txt.strip(), re.I)
+        if not m:
+            return None, False
+        d, mo, y = int(m.group(1)), MESI_IT[m.group(2).lower()], m.group(3)
+    if y is None:
+        return (_mk(ref_year, mo, d) if ref_year else None), True
+    y = int(y)
+    return _mk(y + 2000 if y < 100 else y, mo, d), False
+
+
+def extract_duration(text, published=None):
+    """Dal testo di un avviso: (inizio, fine, ore) come ('AAAA-MM-GG' o '', 'AAAA-MM-GG' o '', ore o 0). Prudente: se un
+    periodo è accanto a parole da candidature/scadenze non si usa; date impossibili si scartano."""
+    t = re.sub(r"\s+", " ", text or "")
+    today = date.today()
+    start = end = ""
+    for m in DURATA_ISO_RE.finditer(t):
+        a = _mk(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        b = _mk(int(m.group(4)), int(m.group(5)), int(m.group(6)))
+        if a and b:
+            start, end = a, b
+            break
+    if not end:
+        for m in DURATA_RANGE_RE.finditer(t):
+            if DURATA_CAND_RE.search(_same_sentence_before(t, m.start())):
+                continue
+            b, _ = _date_in_text(m.group(2))
+            if not b:
+                continue
+            a, missing_year = _date_in_text(m.group(1), int(b[:4]))
+            if a and missing_year and a > b:
+                a, _ = _date_in_text(m.group(1), int(b[:4]) - 1)
+            if a:
+                start, end = a, b
+                break
+    if not end:
+        for m in DURATA_UNTIL_RE.finditer(t):
+            if DURATA_CAND_RE.search(_same_sentence_before(t, m.start())):
+                continue
+            ref = int((published or today.isoformat())[:4])
+            b, missing = _date_in_text(m.group(1), ref)
+            if b and missing and published and b < published[:10]:
+                b, _ = _date_in_text(m.group(1), ref + 1)
+            if b:
+                end = b
+                break
+    if not end and DURATA_UNTIL_WORDS_RE.search(t):
+        pub = (published or today.isoformat())[:10]
+        y = int(pub[:4]) + (1 if int(pub[5:7]) >= 9 else 0)
+        end = f"{y}-06-30"
+    if start and end:
+        try:
+            span = (date.fromisoformat(end) - date.fromisoformat(start)).days
+            if span < 0 or span > 450 or abs((date.fromisoformat(start) - today).days) > 400:
+                start = end = ""
+        except ValueError:
+            start = end = ""
+    elif end:
+        try:
+            if abs((date.fromisoformat(end) - today).days) > 450:
+                end = ""
+        except ValueError:
+            end = ""
+    hours = 0
+    for rx in DURATA_HOURS_RES:
+        for m in rx.finditer(t):
+            if re.match(r"\s*[:.]\s*\d", t[m.end():m.end() + 4]):      # «ore 10:00» è un orario, non le ore di cattedra
+                continue
+            h = int(m.group(1))
+            if 1 <= h <= 36:
+                hours = h
+                break
+        if hours:
+            break
+    return start, end, hours
+
+
+def pack_duration(start, end, hours):
+    return f"{start}|{end}|{hours or ''}" if (start or end or hours) else ""
+
+
+def fmt_duration(value):
+    """'2027-01-07|2027-06-30|24' -> 'Incarico: dal 7 gen al 30 giu 2027 · 24 ore settimanali' (stringa vuota se niente)."""
+    try:
+        a, b, h = (str(value or "").split("|") + ["", "", ""])[:3]
+    except Exception:
+        return ""
+    parts = []
+    if a and b:
+        parts.append(f"dal {fmt_date(a)} al {fmt_date(b)}")
+    elif b:
+        parts.append(f"fino al {fmt_date(b)}")
+    elif a:
+        parts.append(f"dal {fmt_date(a)}")
+    if h:
+        parts.append(f"{h} ore settimanali")
+    return ("Incarico: " + " · ".join(parts)) if parts else ""
+
+
+DURATE = {}                       # url -> 'inizio|fine|ore' (dall'elenco pubblicato dal server)
+
+
+def refresh_durate(conn):
+    try:
+        DURATE.clear()
+        DURATE.update({u: v for u, v in conn.execute("SELECT url, valore FROM durate")})
+    except sqlite3.Error:
+        pass
+
 
 
 def reclassify(title, target, cdc):
@@ -1534,7 +1684,15 @@ def _nuvola_info(d):
     dl_day, dl_time = _nuvola_when(d.get("dataOraScadenzaPresentazioneCandidature"))
     title = clean_text(str(d.get("nome") or ""))
     deadline = (f"{dl_day} {dl_time}" if dl_time and dl_time != "00:00" else dl_day) or None
-    return {"text": title, "post_type": analyze_post_content(title + " " + str(d.get("classeDiConcorso") or "")),
+    ds, _ = _nuvola_when(d.get("dataInizioSupplenza"))
+    de, _ = _nuvola_when(d.get("dataFineSupplenza"))
+    try:
+        ore = int(d.get("orarioCattedraOre") or 0)
+        ore = ore if 1 <= ore <= 36 else 0
+    except (TypeError, ValueError):
+        ore = 0
+    return {"text": title, "duration": pack_duration(ds, de, ore),
+            "post_type": analyze_post_content(title + " " + str(d.get("classeDiConcorso") or "")),
             "published": start, "published_src": "piattaforma Nuvola" if start else "",
             "deadline": deadline, "deadline_src": "piattaforma Nuvola" if deadline else "",
             "doc_url": "", "email": "", "link_urls": [], "html": ""}
@@ -3015,6 +3173,12 @@ def build(page: ft.Page, raw_prefs=None):
             pass
 
         init_db()
+        try:
+            _c0 = db_connect()
+            refresh_durate(_c0)
+            _c0.close()
+        except Exception:
+            pass
 
         state = {"profile": "", "region": "", "province": "", "status": "", "sort": "new", "shown": 0, "refreshing": False}
         timers = {"search": None}
@@ -3611,6 +3775,9 @@ def build(page: ft.Page, raw_prefs=None):
             ]
             if post_type and post_type != "Non specificato":
                 body.append(meta_row(ft.Icons.WORK_OUTLINE_ROUNDED, post_type))
+            durata_txt = fmt_duration(DURATE.get(url))
+            if durata_txt:
+                body.append(meta_row(ft.Icons.TIMELAPSE_ROUNDED, durata_txt))
             body.append(
                 ft.Row(
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
