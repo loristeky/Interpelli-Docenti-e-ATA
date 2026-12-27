@@ -828,6 +828,19 @@ def display_title(title, url=""):
     return title
 
 
+def refine_published(published, link, doc_url=""):
+    """Se la data di pubblicazione è di oggi o di ieri (spesso è solo il giorno in cui l'avviso è stato trovato) e
+    l'indirizzo dice una data più vecchia, vale quella dell'indirizzo."""
+    try:
+        if published and published[:10] >= (date.today() - timedelta(days=2)).isoformat():
+            d = date_from_url(link, doc_url)
+            if d and d < published[:10]:
+                return d
+    except Exception:
+        pass
+    return published
+
+
 def title_from_html(page_html):
     """Titolo vero di una pagina-avviso: il suo <h1> (o il <title>), senza il nome del sito."""
     for pat in (r"<h1\b[^>]*>(.*?)</h1>", r"<title\b[^>]*>(.*?)</title>"):
@@ -1345,6 +1358,7 @@ def load_shared(conn, known, recent=False):
     SHARED_INFO["ocr"] |= set(fix_trento_deadlines(conn))
     fix_classification(conn)
     fix_future_published(conn)
+    fix_old_published(conn)
     fix_impossible_dates(conn)
     return new
 
@@ -1525,6 +1539,24 @@ def fix_impossible_dates(conn):
             else:
                 conn.execute("UPDATE interpelli SET deadline = NULL WHERE url = ?", (url,))
             n += 1
+        if n:
+            conn.commit()
+    except sqlite3.Error:
+        pass
+    return n
+
+
+def fix_old_published(conn):
+    """Avvisi segnati come pubblicati oggi/ieri ma con una data più vecchia nell'indirizzo: si corregge la data."""
+    n = 0
+    try:
+        recent = (date.today() - timedelta(days=2)).isoformat()
+        for url, pub, doc in conn.execute("SELECT url, published, doc_url FROM interpelli WHERE published >= ?",
+                                          (recent,)).fetchall():
+            new = refine_published(pub, url, doc or "")
+            if new != pub:
+                conn.execute("UPDATE interpelli SET published = ? WHERE url = ?", (new, url))
+                n += 1
         if n:
             conn.commit()
     except sqlite3.Error:
@@ -2558,6 +2590,10 @@ def parse_source_page(region, source_name, url, known, deep=False):
         published = info["published"] or ""   # niente più "oggi" quando la data non si trova
         if published and info.get("deadline"):
             published = sane_published(published, link, info["deadline"])   # mai dopo la scadenza (avviso riproposto dal sito)
+        published = refine_published(published, link, info.get("doc_url") or "")
+        if published and published[:10] < (date.today() - timedelta(days=60)).isoformat() \
+                and not (info.get("deadline") and info["deadline"][:10] >= date.today().isoformat()):
+            continue          # avviso vecchio e senza scadenza futura: come sul server, non si aggiunge
 
         title_lower = title.lower()
         if post_type == "Non specificato" or post_type == "Posto Ordinario / Altro":
