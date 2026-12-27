@@ -247,6 +247,51 @@ def main(argv=None):
     pool.shutdown(wait=False, cancel_futures=True)
     print(f"Riletti {done}/{len(todo)} avvisi senza scadenza in {int(time.time() - t0)} s", flush=True)
 
+    # Diagnostica: per gli uffici con più avvisi senza scadenza si stampa cosa c'è nella pagina e negli allegati,
+    # così si capisce come è scritta la scadenza (si legge nel log del giro, non cambia nessun dato)
+    DIAG_OFFICES = ("Brescia", "Varese", "Modena", "Como", "Viterbo", "Rimini", "Cremona")
+    KW = re.compile(r"scadenz|entro|termine|presentar|candidatur|disponibilit|manifestar", re.I)
+
+    def spunti(txt, n=3, w=110):
+        out = []
+        for m in KW.finditer(txt or ""):
+            a = max(0, m.start() - 40)
+            frag = re.sub(r"\s+", " ", txt[a:m.start() + w]).strip()
+            if all(frag[:30] not in o for o in out):
+                out.append(frag)
+            if len(out) >= n:
+                break
+        return out
+
+    if os.environ.get("INTERPELLI_DIAG", "1") == "1":
+        recent_lim = (date.today() - timedelta(days=20)).isoformat()
+        picked = []
+        for off in DIAG_OFFICES:
+            cand = [r for r in by_url.values() if not r[6] and off in (r[3] or "") and (r[5] or "") >= recent_lim]
+            cand.sort(key=lambda r: r[5] or "", reverse=True)
+            picked += cand[:2]
+        print(f"DIAGNOSI scadenze mancanti: {len(picked)} avvisi", flush=True)
+        for r in picked:
+            try:
+                info = app.fetch_page_details(r[1], r[5] or None, follow=False, hint=r[0] or "") or {}
+            except Exception as ex:
+                print(f"DIAG {r[3]} | {r[1]} | errore {type(ex).__name__}", flush=True)
+                continue
+            txt = info.get("text") or ""
+            print(f"DIAG {r[3]} | {r[1]} | titolo «{(r[0] or '')[:70]}» | pagina {len(txt)} car., "
+                  f"allegati {len(info.get('doc_urls') or [])}, doc_url {(r[9] or '')[:80]!r}", flush=True)
+            for sp in spunti(txt):
+                print(f"   pagina: …{sp}…", flush=True)
+            for u in ([r[9]] if r[9] else []) + list(info.get("doc_urls") or [])[:2]:
+                try:
+                    t, via_ocr = app.doc_text_ex(u)
+                except Exception as ex:
+                    print(f"   allegato {u[:80]}: errore {type(ex).__name__}", flush=True)
+                    continue
+                print(f"   allegato {u[:80]}: {len(t)} car.{' (OCR)' if via_ocr else ''}", flush=True)
+                for sp in spunti(t):
+                    print(f"      …{sp}…", flush=True)
+
     # Data di pubblicazione impossibile: un avviso non può uscire dopo la propria scadenza (la data era quella del primo
     # ritrovamento). Si porta al giorno della scadenza, così non risulta «nuovo» e finisce al suo posto in elenco.
     cap = 0
