@@ -236,6 +236,11 @@ verifica("titolo da file", app.file_title("https://cspace.spaggiari.eu/pub/PCME0
 verifica("titolo mostrato", app.display_title("https://x.it/a/Interpello_A026.pdf"), "Interpello A026")
 verifica("titolo normale invariato", app.display_title("Interpello A026"), "Interpello A026")
 
+_oggi = date.today().isoformat() if "date" in dir() else __import__("datetime").date.today().isoformat()
+verifica("data di oggi corretta dal mese dell'allegato", app.refine_published(_oggi, "https://ic7piacenza.edu.it/interpello-n-1/", "https://ic7piacenza.edu.it/wp-content/uploads/2020/09/x.pdf")[:7], "2020-09")
+verifica("data vecchia non toccata", app.refine_published("2026-11-03", "https://x.it/a/", "https://x.it/wp-content/uploads/2026/09/x.pdf"), "2026-11-03")
+verifica("senza indizi resta oggi", app.refine_published(_oggi, "https://x.it/a/", ""), _oggi)
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
