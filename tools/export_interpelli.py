@@ -282,13 +282,30 @@ def main(argv=None):
                   f"allegati {len(info.get('doc_urls') or [])}, doc_url {(r[9] or '')[:80]!r}", flush=True)
             for sp in spunti(txt):
                 print(f"   pagina: …{sp}…", flush=True)
+            if not spunti(txt):
+                print(f"   testo pagina: «{re.sub(chr(10), ' ', txt[:260])}»", flush=True)
             for u in ([r[9]] if r[9] else []) + list(info.get("doc_urls") or [])[:2]:
                 try:
-                    t, via_ocr = app.doc_text_ex(u)
+                    raw = app.fetch_bytes(u, 8_000_000)
+                    kind = raw[:8]
                 except Exception as ex:
-                    print(f"   allegato {u[:80]}: errore {type(ex).__name__}", flush=True)
+                    print(f"   allegato {u[:90]}: NON SCARICATO ({type(ex).__name__}: {str(ex)[:80]})", flush=True)
                     continue
-                print(f"   allegato {u[:80]}: {len(t)} car.{' (OCR)' if via_ocr else ''}", flush=True)
+                try:
+                    t, via_ocr = app.doc_text_ex(u, data=raw)
+                except Exception as ex:
+                    print(f"   allegato {u[:90]}: {len(raw)} byte {kind!r}, errore lettura {type(ex).__name__}", flush=True)
+                    continue
+                print(f"   allegato {u[:90]}: {len(raw)} byte {kind!r} -> {len(t)} car.{' (OCR)' if via_ocr else ''}", flush=True)
+                if kind[:4] != b"%PDF" and len(t) == 0:               # pagina web (albo, Nuvola…): si guarda il suo testo
+                    try:
+                        sub = app.fetch_page_details(u, r[5] or None, follow=False, hint=r[0] or "") or {}
+                        st = sub.get("text") or ""
+                        print(f"      pagina web: {len(st)} car., scadenza letta {sub.get('deadline')!r}, "
+                              f"allegati {len(sub.get('doc_urls') or [])}", flush=True)
+                        t = st
+                    except Exception as ex:
+                        print(f"      pagina web non letta: {type(ex).__name__}", flush=True)
                 for sp in spunti(t):
                     print(f"      …{sp}…", flush=True)
 
