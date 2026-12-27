@@ -232,6 +232,10 @@ verifica("durata: pack vuoto", app.pack_duration("", "", 0), "")
 verifica("durata: testo", "24 ore settimanali" in app.fmt_duration("2027-01-07|2027-06-30|24"), True)
 verifica("durata: testo vuoto", app.fmt_duration(""), "")
 
+verifica("titolo da file", app.file_title("https://cspace.spaggiari.eu/pub/PCME0013/INTERPELLO%2026-27/Microsoft_Word_-_INTERPELLO_ORE_IN_DEROGA_-job_8141.pdf"), "INTERPELLO ORE IN DEROGA")
+verifica("titolo mostrato", app.display_title("https://x.it/a/Interpello_A026.pdf"), "Interpello A026")
+verifica("titolo normale invariato", app.display_title("Interpello A026"), "Interpello A026")
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)

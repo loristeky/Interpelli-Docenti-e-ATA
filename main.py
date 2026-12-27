@@ -806,6 +806,28 @@ def slug_title(url):
     return (t[:1].upper() + t[1:])[:160] if len(t) >= 8 else ""
 
 
+def file_title(url):
+    """Titolo leggibile dal nome di un file («Microsoft_Word_-_INTERPELLO_ORE_IN_DEROGA_-job_8141.pdf» -> «INTERPELLO ORE IN DEROGA»)."""
+    from urllib.parse import unquote
+    seg = [x for x in re.sub(r"[?#].*$", "", url or "").rstrip("/").split("/") if x]
+    t = unquote(seg[-1]) if seg else ""
+    t = re.sub(r"\.(pdf|docx?|odt|rtf|jpe?g|png)$", "", t, flags=re.I)
+    t = re.sub(r"[-_]*job[_ ]?\d+\s*$", "", t, flags=re.I)
+    t = re.sub(r"^\s*Microsoft[_ ]Word[_ ]*-?[_ ]*", "", t, flags=re.I)
+    t = re.sub(r"[-_]+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) < 6:
+        return ""
+    return (t[:1].upper() + t[1:])[:160]
+
+
+def display_title(title, url=""):
+    """Titolo da mostrare: se è solo un indirizzo web, il nome del file leggibile."""
+    if URL_TITLE_RE.match(title or ""):
+        return file_title(title) or slug_title(title) or title
+    return title
+
+
 def title_from_html(page_html):
     """Titolo vero di una pagina-avviso: il suo <h1> (o il <title>), senza il nome del sito."""
     for pat in (r"<h1\b[^>]*>(.*?)</h1>", r"<title\b[^>]*>(.*?)</title>"):
@@ -3525,20 +3547,21 @@ def build(page: ft.Page, raw_prefs=None):
 
         def shortcut(icon, label, handler):
             return ft.Container(
-                expand=True, ink=True, border_radius=18, height=78, on_click=handler,
+                expand=True, ink=True, border_radius=18, height=70, on_click=handler,
                 bgcolor=ft.Colors.SURFACE_CONTAINER_LOW, border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
                 content=ft.Column(spacing=4, alignment=ft.MainAxisAlignment.CENTER,
                                   horizontal_alignment=ft.CrossAxisAlignment.CENTER, controls=[
                     ft.Container(bgcolor=ft.Colors.with_opacity(0.13, BRAND_LIGHT), border_radius=12,
-                                 padding=ft.Padding.symmetric(horizontal=10, vertical=4),
-                                 content=ft.Icon(icon, size=24, color=BRAND_LIGHT)),
-                    ft.Text(label, size=11.5, weight=ft.FontWeight.W_700, text_align=ft.TextAlign.CENTER)]))
+                                 padding=ft.Padding.symmetric(horizontal=10, vertical=3),
+                                 content=ft.Icon(icon, size=22, color=BRAND_LIGHT)),
+                    ft.Text(label, size=11, weight=ft.FontWeight.W_700, text_align=ft.TextAlign.CENTER,
+                            max_lines=1, overflow=ft.TextOverflow.ELLIPSIS)]))
 
         shortcuts_row = ft.Row(spacing=10, controls=[
-            shortcut(ft.Icons.TRAVEL_EXPLORE_ROUNDED, "Dove fare\nle GPS", lambda e: open_menu_item(open_gps)),
+            shortcut(ft.Icons.TRAVEL_EXPLORE_ROUNDED, "GPS", lambda e: open_menu_item(open_gps)),
             shortcut(ft.Icons.NOTIFICATIONS_ACTIVE_ROUNDED, "Notifiche", lambda e: open_push()),
-            shortcut(ft.Icons.CALCULATE_ROUNDED, "Calcola\npunteggio", lambda e: open_menu_item(lambda: open_calc(from_home=True))),
-            shortcut(ft.Icons.GRID_VIEW_ROUNDED, "Tutte le\nfunzioni", lambda e: open_menu(e)),
+            shortcut(ft.Icons.CALCULATE_ROUNDED, "Punteggio", lambda e: open_menu_item(lambda: open_calc(from_home=True))),
+            shortcut(ft.Icons.GRID_VIEW_ROUNDED, "Funzioni", lambda e: open_menu(e)),
         ])
 
         stat_texts = {k: ft.Text("–", size=24, weight=ft.FontWeight.W_800, color=c)
@@ -3740,6 +3763,7 @@ def build(page: ft.Page, raw_prefs=None):
 
         def build_card(row):
             title, url, region, source, target, published, deadline, cdc, post_type, doc_url, email, verified = row
+            title = display_title(title)
             is_ata = target == "ATA"
             d_text, d_bg, d_fg, d_icon = deadline_info(deadline)
             if deadline and url in prefs["ocr_urls"]:
@@ -3748,7 +3772,6 @@ def build(page: ft.Page, raw_prefs=None):
             mine = matches_classes(title, cdc, prefs["classes"])
 
             chips = [
-                ft.Container(width=10, height=10, border_radius=5, bgcolor=STATUS_COLORS.get(status, "#6B7280")),
                 badge("ATA" if is_ata else "Docenti",
                       ft.Colors.SECONDARY_CONTAINER if is_ata else ft.Colors.PRIMARY_CONTAINER,
                       ft.Colors.ON_SECONDARY_CONTAINER if is_ata else ft.Colors.ON_PRIMARY_CONTAINER,
@@ -3765,13 +3788,28 @@ def build(page: ft.Page, raw_prefs=None):
             if verified:
                 chips.append(badge("Date verificate", ft.Colors.SURFACE_CONTAINER_HIGHEST, GREEN, ft.Icons.VERIFIED_ROUNDED))
 
+            accent = STATUS_COLORS.get(status, "#6B7280")
+            if deadline:
+                hero_sub = f"Pubblicato il {fmt_date(published)}" if published else "Data di pubblicazione non indicata"
+            else:
+                hero_sub = "Tocca per controllare sull'avviso"
+            hero = ft.Container(
+                border_radius=14, bgcolor=d_bg, padding=ft.Padding.symmetric(horizontal=12, vertical=9),
+                content=ft.Row(spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[
+                    ft.Icon(d_icon, size=24, color=d_fg),
+                    ft.Column(spacing=0, tight=True, expand=True, controls=[
+                        ft.Text(d_text, size=14.5, weight=ft.FontWeight.W_800, color=d_fg),
+                        ft.Text(hero_sub, size=11, color=d_fg, opacity=0.8),
+                    ]),
+                ]),
+            )
+
             body = [
                 ft.Row(chips, spacing=6, wrap=True, run_spacing=6),
-                ft.Text(title, size=14.5, weight=ft.FontWeight.W_700, max_lines=4,
+                ft.Text(title, size=15.5, weight=ft.FontWeight.W_700, max_lines=3,
                         overflow=ft.TextOverflow.ELLIPSIS),
+                hero,
                 meta_row(ft.Icons.PLACE_ROUNDED, f"{source} · {region}"),
-                meta_row(ft.Icons.CALENDAR_TODAY_ROUNDED,
-                         f"Pubblicato il {fmt_date(published)}" if published else "Data di pubblicazione non indicata"),
             ]
             if post_type and post_type != "Non specificato":
                 body.append(meta_row(ft.Icons.WORK_OUTLINE_ROUNDED, post_type))
@@ -3780,10 +3818,8 @@ def build(page: ft.Page, raw_prefs=None):
                 body.append(meta_row(ft.Icons.TIMELAPSE_ROUNDED, durata_txt))
             body.append(
                 ft.Row(
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    alignment=ft.MainAxisAlignment.END,
                     controls=[
-                        badge(d_text, d_bg, d_fg, d_icon),
                         ft.Row(
                             spacing=2, tight=True,
                             controls=[
@@ -3843,14 +3879,16 @@ def build(page: ft.Page, raw_prefs=None):
             body.append(ft.Row(actions, spacing=2, wrap=True, run_spacing=0))
 
             return ft.Container(
-                content=ft.Column(body, spacing=8),
-                padding=ft.Padding.only(left=16, right=14, top=14, bottom=12),
-                border_radius=22,
+                content=ft.Row(spacing=0, vertical_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
+                    ft.Container(width=6, bgcolor=accent),
+                    ft.Container(expand=True, padding=ft.Padding.only(left=14, right=12, top=14, bottom=10),
+                                 content=ft.Column(body, spacing=9)),
+                ]),
+                border_radius=22, clip_behavior=ft.ClipBehavior.HARD_EDGE,
                 bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
-                border=ft.Border.all(1.5, STATUS_COLORS[status]) if status in ("active", "soon")
-                else ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
-                shadow=ft.BoxShadow(blur_radius=14, offset=ft.Offset(0, 3),
-                                    color=ft.Colors.with_opacity(0.10, ft.Colors.BLACK)),
+                border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
+                shadow=ft.BoxShadow(blur_radius=16, offset=ft.Offset(0, 4),
+                                    color=ft.Colors.with_opacity(0.12, ft.Colors.BLACK)),
                 opacity=0.7 if status == "expired" else 1,
                 ink=True,
                 data=url,
@@ -6042,7 +6080,7 @@ def build(page: ft.Page, raw_prefs=None):
                 ft.Icon(ft.Icons.INFO_OUTLINE_ROUNDED, size=14, color=ft.Colors.ON_SURFACE_VARIANT),
                 ft.Text("App indipendente, non governativa: non è collegata al Ministero dell'Istruzione e del Merito "
                         "né agli Uffici Scolastici. Fanno sempre fede gli avvisi originali.",
-                        size=10.5, color=ft.Colors.ON_SURFACE_VARIANT, expand=True),
+                        size=10, color=ft.Colors.ON_SURFACE_VARIANT, expand=True),
                 ft.TextButton(content="Fonti", icon=ft.Icons.LINK_ROUNDED, on_click=lambda e: open_sources(),
                               style=ft.ButtonStyle(padding=ft.Padding.symmetric(horizontal=4, vertical=0))),
             ]),

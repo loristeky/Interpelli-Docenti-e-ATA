@@ -276,9 +276,10 @@ def main(argv=None):
             def titolo(r):
                 info = app.fetch_page_details(r[1], r[5] or None, follow=False)
                 if not info:
-                    return r, ""
+                    return r, (app.file_title(r[0]) if app.URL_TITLE_RE.match(r[0] or "") else "")
                 if app.URL_TITLE_RE.match(r[0] or ""):          # titolo = indirizzo: si usa il titolo vero della pagina
-                    return r, info.get("page_title") or app.title_from_html(info.get("html", "")) or app.title_from_text(info.get("text", ""))
+                    return r, (info.get("page_title") or app.title_from_html(info.get("html", ""))
+                               or app.title_from_text(info.get("text", "")) or app.file_title(r[0]))
                 return r, app.title_from_text(info.get("text", ""))
             fixed = 0
             pool2 = ThreadPoolExecutor(max_workers=8)
