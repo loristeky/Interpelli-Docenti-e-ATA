@@ -806,6 +806,28 @@ def slug_title(url):
     return (t[:1].upper() + t[1:])[:160] if len(t) >= 8 else ""
 
 
+def file_title(url):
+    """Titolo leggibile dal nome di un file («Microsoft_Word_-_INTERPELLO_ORE_IN_DEROGA_-job_8141.pdf» -> «INTERPELLO ORE IN DEROGA»)."""
+    from urllib.parse import unquote
+    seg = [x for x in re.sub(r"[?#].*$", "", url or "").rstrip("/").split("/") if x]
+    t = unquote(seg[-1]) if seg else ""
+    t = re.sub(r"\.(pdf|docx?|odt|rtf|jpe?g|png)$", "", t, flags=re.I)
+    t = re.sub(r"[-_]*job[_ ]?\d+\s*$", "", t, flags=re.I)
+    t = re.sub(r"^\s*Microsoft[_ ]Word[_ ]*-?[_ ]*", "", t, flags=re.I)
+    t = re.sub(r"[-_]+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) < 6:
+        return ""
+    return (t[:1].upper() + t[1:])[:160]
+
+
+def display_title(title, url=""):
+    """Titolo da mostrare: se è solo un indirizzo web, il nome del file leggibile."""
+    if URL_TITLE_RE.match(title or ""):
+        return file_title(title) or slug_title(title) or title
+    return title
+
+
 def title_from_html(page_html):
     """Titolo vero di una pagina-avviso: il suo <h1> (o il <title>), senza il nome del sito."""
     for pat in (r"<h1\b[^>]*>(.*?)</h1>", r"<title\b[^>]*>(.*?)</title>"):
@@ -3740,6 +3762,7 @@ def build(page: ft.Page, raw_prefs=None):
 
         def build_card(row):
             title, url, region, source, target, published, deadline, cdc, post_type, doc_url, email, verified = row
+            title = display_title(title)
             is_ata = target == "ATA"
             d_text, d_bg, d_fg, d_icon = deadline_info(deadline)
             if deadline and url in prefs["ocr_urls"]:
