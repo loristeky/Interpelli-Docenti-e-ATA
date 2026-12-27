@@ -3879,9 +3879,9 @@ def build(page: ft.Page, raw_prefs=None):
             body.append(ft.Row(actions, spacing=2, wrap=True, run_spacing=0))
 
             return ft.Container(
-                content=ft.Row(spacing=0, vertical_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
-                    ft.Container(width=6, bgcolor=accent),
-                    ft.Container(expand=True, padding=ft.Padding.only(left=14, right=12, top=14, bottom=10),
+                content=ft.Column(spacing=0, controls=[
+                    ft.Container(height=5, bgcolor=accent),
+                    ft.Container(padding=ft.Padding.only(left=16, right=14, top=12, bottom=10),
                                  content=ft.Column(body, spacing=9)),
                 ]),
                 border_radius=22, clip_behavior=ft.ClipBehavior.HARD_EDGE,
