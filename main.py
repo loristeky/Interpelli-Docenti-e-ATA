@@ -3356,17 +3356,10 @@ def build(page: ft.Page, raw_prefs=None):
             border_radius=16,
             content_padding=ft.Padding.symmetric(horizontal=12, vertical=14),
             cursor_color=BRAND_LIGHT,
-            expand=True,
         )
 
         menu_button = ft.IconButton(icon=ft.Icons.MENU_ROUNDED, icon_color=ft.Colors.WHITE, icon_size=26,
                                     tooltip="Menù", on_click=lambda e: open_menu(e),
-                                    style=ft.ButtonStyle(bgcolor=ft.Colors.with_opacity(0.18, ft.Colors.WHITE)))
-
-        hello_date = ft.Text("", size=12.5, color=ft.Colors.with_opacity(0.85, ft.Colors.WHITE), weight=ft.FontWeight.W_500)
-        hello_title = ft.Text("Trova la tua supplenza", size=25, weight=ft.FontWeight.W_800, color=ft.Colors.WHITE)
-        bell_button = ft.IconButton(icon=ft.Icons.NOTIFICATIONS_NONE_ROUNDED, icon_color=ft.Colors.WHITE, icon_size=24,
-                                    tooltip="Notifiche", on_click=lambda e: open_push(),
                                     style=ft.ButtonStyle(bgcolor=ft.Colors.with_opacity(0.18, ft.Colors.WHITE)))
 
         header = ft.Container(
@@ -3375,23 +3368,28 @@ def build(page: ft.Page, raw_prefs=None):
                 end=ft.Alignment.BOTTOM_RIGHT,
                 colors=[BRAND_DARK, BRAND_LIGHT],
             ),
-            padding=ft.Padding.only(left=18, right=14, top=20, bottom=18),
+            padding=ft.Padding.only(left=18, right=14, top=22, bottom=18),
             border_radius=ft.BorderRadius.only(bottom_left=28, bottom_right=28),
             content=ft.Column(
-                spacing=12,
+                spacing=14,
                 controls=[
                     ft.Row(
                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         controls=[
-                            ft.Image(src="logo.png", width=36, height=36, border_radius=11),
-                            ft.Text("Interpelli Scuola", size=16, weight=ft.FontWeight.W_800, color=ft.Colors.WHITE,
-                                    expand=True),
-                            bell_button,
                             menu_button,
+                            ft.Image(src="logo.png", width=42, height=42, border_radius=12),
+                            ft.Column(
+                                expand=True, spacing=0,
+                                controls=[
+                                    ft.Text("Interpelli Scuola", size=21, weight=ft.FontWeight.W_800,
+                                            color=ft.Colors.WHITE),
+                                    ft.Text("Supplenze in tutta Italia, in un tocco",
+                                            size=12, color=ft.Colors.with_opacity(0.85, ft.Colors.WHITE)),
+                                ],
+                            ),
                         ],
                     ),
-                    ft.Column(spacing=2, controls=[hello_date, hello_title]),
-                    ft.Row([search_input]),
+                    search_input,
                 ],
             ),
         )
@@ -3410,17 +3408,6 @@ def build(page: ft.Page, raw_prefs=None):
             pills[key] = btn
             return btn
 
-        dock_btns = {}
-
-        def paint_dock():
-            for key, (icon_c, text_c) in dock_btns.items():
-                on = (key == "menu" and menu_view.visible) or (key != "menu" and not menu_view.visible and home_view.visible
-                                                              and state["profile"] == key)
-                col = BRAND_LIGHT if on else ft.Colors.ON_SURFACE_VARIANT
-                icon_c.color = col
-                text_c.color = col
-                text_c.weight = ft.FontWeight.W_800 if on else ft.FontWeight.W_600
-
         def paint_pills():
             for key, btn in pills.items():
                 active = state["profile"] == key
@@ -3432,19 +3419,17 @@ def build(page: ft.Page, raw_prefs=None):
                     elevation=0,
                 )
             saved_tools.visible = state["profile"] == "SAVED"
-            try:
-                paint_dock()
-            except Exception:
-                pass
 
         pills_row = ft.Row(
-            wrap=False,
-            scroll=ft.ScrollMode.AUTO,
+            wrap=True,
             spacing=8,
+            run_spacing=8,
             controls=[
                 make_pill("", "Tutti", None),
                 make_pill("DOCENTI", "Docenti", None),
                 make_pill("ATA", "ATA", None),
+                make_pill("ME", "Per me", ft.Icons.STAR_ROUNDED),
+                make_pill("SAVED", "Salvati", ft.Icons.BOOKMARK_ROUNDED),
                 reset_button,
             ],
         )
@@ -3607,9 +3592,29 @@ def build(page: ft.Page, raw_prefs=None):
                                  content=ft.Icon(icon, size=24, color=BRAND_LIGHT)),
                     ft.Text(label, size=11.5, weight=ft.FontWeight.W_700, text_align=ft.TextAlign.CENTER)]))
 
+        shortcuts_row = ft.Row(spacing=10, controls=[
+            shortcut(ft.Icons.TRAVEL_EXPLORE_ROUNDED, "Dove fare\nle GPS", lambda e: open_menu_item(open_gps)),
+            shortcut(ft.Icons.NOTIFICATIONS_ACTIVE_ROUNDED, "Notifiche", lambda e: open_push()),
+            shortcut(ft.Icons.CALCULATE_ROUNDED, "Calcola\npunteggio", lambda e: open_menu_item(lambda: open_calc(from_home=True))),
+            shortcut(ft.Icons.GRID_VIEW_ROUNDED, "Tutte le\nfunzioni", lambda e: open_menu(e)),
+        ])
+
         stat_texts = {k: ft.Text("–", size=24, weight=ft.FontWeight.W_800, color=c)
                       for k, c in (("open", BRAND_LIGHT), ("soon", "#E8590C"), ("mine", GREEN))}
 
+        stat_icons = {"soon": ft.Icons.TIMER_ROUNDED, "mine": ft.Icons.STAR_ROUNDED, "open": ft.Icons.EVENT_AVAILABLE_ROUNDED}
+        stat_colors = {"open": BRAND_LIGHT, "soon": "#E8590C", "mine": GREEN}
+
+        def stat_tile(key, label, handler):
+            col = stat_colors[key]
+            return ft.Container(
+                expand=True, ink=True, border_radius=18, padding=ft.Padding.symmetric(horizontal=14, vertical=12),
+                on_click=handler, bgcolor=ft.Colors.with_opacity(0.10, col),
+                border=ft.Border.all(1, ft.Colors.with_opacity(0.30, col)),
+                content=ft.Row(spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[
+                    ft.Icon(stat_icons[key], size=26, color=col),
+                    ft.Column(spacing=0, tight=True, controls=[
+                        stat_texts[key], ft.Text(label, size=11.5, color=ft.Colors.ON_SURFACE_VARIANT)])]))
 
         def stat_filter(status):
             state["profile"] = ""
@@ -3617,6 +3622,11 @@ def build(page: ft.Page, raw_prefs=None):
             status_dropdown.value = status
             paint_pills()
             load_results(reset=True)
+
+        stats_row = ft.Row(spacing=10, controls=[
+            stat_tile("soon", "In scadenza", lambda e: stat_filter("soon")),
+            stat_tile("mine", "Per te", lambda e: set_profile("ME")),
+        ])
 
         def paint_stats():
             try:
@@ -3646,85 +3656,6 @@ def build(page: ft.Page, raw_prefs=None):
                     stat_texts["mine"].value = "–"
             except Exception as ex:
                 print(f"Contatori non aggiornati: {ex}")
-            try:
-                giorni = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
-                mesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
-                        "settembre", "ottobre", "novembre", "dicembre"]
-                t = date.today()
-                hello_date.value = f"{giorni[t.weekday()].capitalize()} {t.day} {mesi[t.month - 1]}"
-                n_soon = stat_texts["soon"].value
-                n_mine = stat_texts["mine"].value
-                if prefs["classes"] and n_mine.isdigit():
-                    first = f"{n_mine} avvisi per te" if n_mine != "1" else "1 avviso per te"
-                else:
-                    first = f"{stat_texts['open'].value} avvisi aperti"
-                hello_title.value = f"{first},\n{n_soon} in scadenza" if n_soon.isdigit() else first
-            except Exception:
-                pass
-            paint_hero()
-
-        hero_title = ft.Text("In scadenza", size=16, weight=ft.FontWeight.W_800)
-        hero_rail = ft.Row(spacing=12, scroll=ft.ScrollMode.AUTO)
-        hero_block = ft.Column(spacing=8, visible=False, controls=[
-            ft.Container(padding=ft.Padding.only(top=4), content=hero_title), hero_rail])
-
-        def hero_card(row):
-            h_title, h_url, h_region, h_source, h_cdc, h_deadline = row
-            h_text, _bg, _fg, _ic = deadline_info(h_deadline)
-            h_dur = fmt_duration(DURATE.get(h_url)).replace("Incarico: ", "")
-            code = next((c.strip() for c in (h_cdc or "").split(",") if c.strip()), "")
-            return ft.Container(
-                width=250, ink=True, border_radius=24, padding=16,
-                gradient=ft.LinearGradient(begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
-                                           colors=[BRAND_DARK, BRAND_LIGHT]),
-                on_click=lambda e, u=h_url: open_interpello(u),
-                content=ft.Column(spacing=10, controls=[
-                    ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[
-                        ft.Container(border_radius=8, padding=ft.Padding.symmetric(horizontal=9, vertical=4),
-                                     bgcolor=ft.Colors.with_opacity(0.22, ft.Colors.WHITE),
-                                     content=ft.Text(code or "Avviso", size=11, weight=ft.FontWeight.W_800,
-                                                     color=ft.Colors.WHITE)),
-                        ft.Container(border_radius=8, padding=ft.Padding.symmetric(horizontal=9, vertical=4),
-                                     bgcolor=ft.Colors.WHITE,
-                                     content=ft.Text(h_text.replace("Scade ", "").capitalize(), size=11,
-                                                     weight=ft.FontWeight.W_800, color="#D8402F")),
-                    ]),
-                    ft.Text(display_title(h_title), size=15, weight=ft.FontWeight.W_700, color=ft.Colors.WHITE,
-                            max_lines=2, overflow=ft.TextOverflow.ELLIPSIS),
-                    ft.Text(f"{h_source} · {h_region}", size=11.5, color=ft.Colors.with_opacity(0.85, ft.Colors.WHITE),
-                            max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
-                ] + ([ft.Container(border_radius=12, padding=ft.Padding.symmetric(horizontal=10, vertical=7),
-                                   bgcolor=ft.Colors.with_opacity(0.16, ft.Colors.WHITE),
-                                   content=ft.Text(h_dur, size=11.5, weight=ft.FontWeight.W_700, color=ft.Colors.WHITE,
-                                                   max_lines=1, overflow=ft.TextOverflow.ELLIPSIS))] if h_dur else [])),
-            )
-
-        def paint_hero():
-            try:
-                today_s = date.today().strftime("%Y-%m-%d")
-                conn = db_connect()
-                rows = []
-                if prefs["classes"]:
-                    parts, params = [], []
-                    for c in prefs["classes"]:
-                        parts.append("(cdc LIKE ? OR title LIKE ?)")
-                        params += [f"%{c}%", f"%{c}%"]
-                    rows = conn.execute("SELECT title, url, region, source, cdc, deadline FROM interpelli WHERE ("
-                                        + " OR ".join(parts) + ") AND deadline IS NOT NULL AND deadline >= ? "
-                                        "ORDER BY deadline LIMIT 12", params + [today_s]).fetchall()
-                    hero_title.value = "Per te"
-                if not rows:
-                    rows = conn.execute("SELECT title, url, region, source, cdc, deadline FROM interpelli "
-                                        "WHERE deadline IS NOT NULL AND deadline >= ? ORDER BY deadline LIMIT 12",
-                                        (today_s,)).fetchall()
-                    hero_title.value = "In scadenza"
-                conn.close()
-                rows = [r for r in rows if status_of(r[5]) != "expired"][:6]
-                hero_rail.controls = [hero_card(r) for r in rows]
-                hero_block.visible = bool(rows)
-            except Exception as ex:
-                print(f"Carte in evidenza non aggiornate: {ex}")
-                hero_block.visible = False
 
         filters_panel = ft.Column(spacing=10, visible=False, controls=[
             ft.Row(spacing=10, controls=[region_dropdown, province_dropdown]),
@@ -3744,7 +3675,8 @@ def build(page: ft.Page, raw_prefs=None):
             content=ft.Column(
                 spacing=10,
                 controls=[
-                    hero_block,
+                    shortcuts_row,
+                    stats_row,
                     refresh_row,
                     ft.Row(spacing=4, vertical_alignment=ft.CrossAxisAlignment.CENTER,
                            controls=[ft.Container(expand=True, content=pills_row), filters_toggle]),
@@ -3785,8 +3717,8 @@ def build(page: ft.Page, raw_prefs=None):
         )
 
         # ---- Lista risultati -----------------------------------------------
-        results = ft.Column(spacing=10)
-        results_box = ft.Container(padding=ft.Padding.only(left=16, right=16, top=4, bottom=28), content=results)
+        results = ft.ListView(expand=True, spacing=10,
+                              padding=ft.Padding.only(left=16, right=16, top=4, bottom=28))
 
         more_button = ft.Container(
             alignment=ft.Alignment.CENTER,
@@ -3874,9 +3806,15 @@ def build(page: ft.Page, raw_prefs=None):
             status = status_of(deadline)
             mine = matches_classes(title, cdc, prefs["classes"])
 
-            chips = []
-            for code in [c.strip() for c in (cdc or "").split(",") if c.strip()][1:5]:
-                chips.append(badge(code, ft.Colors.SURFACE_CONTAINER_HIGHEST, ft.Colors.ON_SURFACE_VARIANT))
+            chips = [
+                ft.Container(width=10, height=10, border_radius=5, bgcolor=STATUS_COLORS.get(status, "#6B7280")),
+                badge("ATA" if is_ata else "Docenti",
+                      ft.Colors.SECONDARY_CONTAINER if is_ata else ft.Colors.PRIMARY_CONTAINER,
+                      ft.Colors.ON_SECONDARY_CONTAINER if is_ata else ft.Colors.ON_PRIMARY_CONTAINER,
+                      ft.Icons.WORK_ROUNDED if is_ata else ft.Icons.SCHOOL_ROUNDED),
+            ]
+            for code in [c.strip() for c in (cdc or "").split(",") if c.strip()]:
+                chips.append(badge(cdc_label(code), ft.Colors.SURFACE_CONTAINER_HIGHEST, ft.Colors.ON_SURFACE_VARIANT))
             if mine:
                 chips.append(badge("PER TE", GOLD, "#3B2A00", ft.Icons.STAR_ROUNDED))
             if url in prefs["applied"]:
@@ -3886,49 +3824,41 @@ def build(page: ft.Page, raw_prefs=None):
             if verified:
                 chips.append(badge("Date verificate", ft.Colors.SURFACE_CONTAINER_HIGHEST, GREEN, ft.Icons.VERIFIED_ROUNDED))
 
-            accent = STATUS_COLORS.get(status, "#6B7280")
-            if status == "soon":
-                accent = "#D8402F"
-            first_code = next((c.strip() for c in (cdc or "").split(",") if c.strip()), "")
-            mono_text = (first_code or ("ATA" if is_ata else "DOC"))[:4]
-            mono = ft.Container(
-                width=54, height=54, border_radius=16, alignment=ft.Alignment.CENTER,
-                bgcolor=ft.Colors.with_opacity(0.14, accent),
-                content=ft.Text(mono_text, size=13 if len(mono_text) > 3 else 14, weight=ft.FontWeight.W_800, color=accent),
-            )
-            pill = ft.Container(
-                border_radius=999, padding=ft.Padding.symmetric(horizontal=10, vertical=4),
-                bgcolor=ft.Colors.with_opacity(0.14, accent) if status != "expired" else ft.Colors.SURFACE_CONTAINER_HIGHEST,
-                content=ft.Row(spacing=4, tight=True, controls=[
-                    ft.Icon(d_icon, size=13, color=accent if status != "expired" else ft.Colors.OUTLINE),
-                    ft.Text(d_text, size=11.5, weight=ft.FontWeight.W_800,
-                            color=accent if status != "expired" else ft.Colors.OUTLINE)]),
-            )
+            body = [
+                ft.Row(chips, spacing=6, wrap=True, run_spacing=6),
+                ft.Text(title, size=14.5, weight=ft.FontWeight.W_700, max_lines=4,
+                        overflow=ft.TextOverflow.ELLIPSIS),
+                meta_row(ft.Icons.PLACE_ROUNDED, f"{source} · {region}"),
+                meta_row(ft.Icons.CALENDAR_TODAY_ROUNDED,
+                         f"Pubblicato il {fmt_date(published)}" if published else "Data di pubblicazione non indicata"),
+            ]
+            if post_type and post_type != "Non specificato":
+                body.append(meta_row(ft.Icons.WORK_OUTLINE_ROUNDED, post_type))
             durata_txt = fmt_duration(DURATE.get(url))
             if durata_txt:
-                durata_txt = durata_txt.replace("Incarico: ", "")
-
-            body = []
-            if chips:
-                body.append(ft.Row(chips, spacing=6, wrap=True, run_spacing=6))
-            body += [
-                ft.Text(title, size=15, weight=ft.FontWeight.W_700, max_lines=3, overflow=ft.TextOverflow.ELLIPSIS),
-                ft.Text(f"{source} · {region}", size=12, color=ft.Colors.ON_SURFACE_VARIANT, max_lines=1,
-                        overflow=ft.TextOverflow.ELLIPSIS),
-                ft.Row([pill], spacing=8, wrap=True, run_spacing=6),
-            ]
-            if durata_txt:
                 body.append(meta_row(ft.Icons.TIMELAPSE_ROUNDED, durata_txt))
-            body.append(ft.Text(f"Pubblicato il {fmt_date(published)}" if published else "Data di pubblicazione non indicata",
-                                size=11, color=ft.Colors.OUTLINE))
+            body.append(
+                ft.Row(
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    controls=[
+                        badge(d_text, d_bg, d_fg, d_icon),
+                        ft.Row(
+                            spacing=2, tight=True,
+                            controls=[
+                                ft.Text("Controlla e apri", size=12, weight=ft.FontWeight.W_700,
+                                        color=ft.Colors.PRIMARY),
+                                ft.Icon(ft.Icons.OPEN_IN_NEW_ROUNDED, size=15, color=ft.Colors.PRIMARY),
+                            ],
+                        ),
+                    ],
+                )
+            )
 
             # Azioni come sul sito: documento originale e candidatura via email
-            def tool_icon(icon, tip, **kw):
-                return ft.IconButton(icon=icon, icon_size=20, icon_color=ft.Colors.OUTLINE, tooltip=tip, **kw)
-
-            actions = [tool_icon(ft.Icons.LINK_ROUNDED, f"Fonte: {host_of(url)}", url=url)]
+            actions = [ft.TextButton(content=f"Fonte: {host_of(url)}"[:34], icon=ft.Icons.LINK_ROUNDED, url=url)]
             if doc_url:
-                actions.append(tool_icon(ft.Icons.DOWNLOAD_ROUNDED, "Documento originale", url=doc_url))
+                actions.append(ft.TextButton(content="Documento", icon=ft.Icons.DOWNLOAD_ROUNDED, url=doc_url))
             if email and status != "expired":
                 mailto = build_mailto(email, title, cdc, prefs["name"] or "Candidato", prefs["phone"])
                 actions.append(ft.TextButton(content="Candidati", icon=ft.Icons.MAIL_OUTLINE_ROUNDED,
@@ -3969,17 +3899,17 @@ def build(page: ft.Page, raw_prefs=None):
                 ft.IconButton(icon=ft.Icons.SHARE_ROUNDED, icon_size=20, icon_color=ft.Colors.OUTLINE,
                               tooltip="Condividi su WhatsApp", on_click=share),
             ]
-            body.append(ft.Row(actions, spacing=0, wrap=True, run_spacing=0))
+            body.append(ft.Row(actions, spacing=2, wrap=True, run_spacing=0))
 
             return ft.Container(
-                content=ft.Row(spacing=12, vertical_alignment=ft.CrossAxisAlignment.START, controls=[
-                    mono, ft.Column(body, spacing=7, expand=True)]),
-                padding=ft.Padding.only(left=14, right=10, top=14, bottom=6),
+                content=ft.Column(body, spacing=8),
+                padding=ft.Padding.only(left=16, right=14, top=14, bottom=12),
                 border_radius=22,
                 bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
-                border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
-                shadow=ft.BoxShadow(blur_radius=18, offset=ft.Offset(0, 5),
-                                    color=ft.Colors.with_opacity(0.08, ft.Colors.BLACK)),
+                border=ft.Border.all(1.5, STATUS_COLORS[status]) if status in ("active", "soon")
+                else ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
+                shadow=ft.BoxShadow(blur_radius=14, offset=ft.Offset(0, 3),
+                                    color=ft.Colors.with_opacity(0.10, ft.Colors.BLACK)),
                 opacity=0.7 if status == "expired" else 1,
                 ink=True,
                 data=url,
@@ -4277,7 +4207,7 @@ def build(page: ft.Page, raw_prefs=None):
                             status_text.value = ""
                     if reset and not live:
                         try:
-                            page.run_task(home_view.scroll_to, offset=0, duration=0)
+                            page.run_task(results.scroll_to, offset=0, duration=0)
                         except Exception:
                             pass
                     update_reset_visibility()
@@ -5427,8 +5357,7 @@ def build(page: ft.Page, raw_prefs=None):
         refresh_button.on_click = refresh
 
         # ---- Composizione pagina -------------------------------------------
-        home_view = ft.Column(expand=True, spacing=0, scroll=ft.ScrollMode.AUTO,
-                              controls=[header, filters, status_row, results_box])
+        home_view = ft.Column(expand=True, spacing=0, controls=[header, filters, status_row, results])
         paint_pills()
         refresh_classes_text()
         # ---- Radar opportunità: interpelli aperti per le tue classi + esito GPS per provincia ----
@@ -6177,35 +6106,7 @@ def build(page: ft.Page, raw_prefs=None):
                               style=ft.ButtonStyle(padding=ft.Padding.symmetric(horizontal=4, vertical=0))),
             ]),
         )
-        def dock_go(key):
-            hide_all_pages()
-            if key == "ME" and not prefs["classes"]:
-                open_settings()
-                return
-            menu_goto_home(key)
-
-        def dock_item(key, icon, label, handler):
-            ic = ft.Icon(icon, size=24, color=ft.Colors.ON_SURFACE_VARIANT)
-            tx = ft.Text(label, size=11, weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE_VARIANT)
-            dock_btns[key] = (ic, tx)
-            return ft.Container(expand=True, ink=True, border_radius=16, on_click=handler,
-                                padding=ft.Padding.symmetric(vertical=6),
-                                content=ft.Column(spacing=2, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                                                  controls=[ic, tx]))
-
-        dock = ft.Container(
-            padding=ft.Padding.symmetric(horizontal=10, vertical=4),
-            bgcolor=ft.Colors.SURFACE_CONTAINER,
-            border=ft.Border.only(top=ft.BorderSide(1, ft.Colors.OUTLINE_VARIANT)),
-            content=ft.Row(spacing=0, controls=[
-                dock_item("", ft.Icons.SCHOOL_ROUNDED, "Avvisi", lambda e: dock_go("")),
-                dock_item("ME", ft.Icons.STAR_ROUNDED, "Per te", lambda e: dock_go("ME")),
-                dock_item("SAVED", ft.Icons.BOOKMARK_ROUNDED, "Salvati", lambda e: dock_go("SAVED")),
-                dock_item("menu", ft.Icons.MENU_ROUNDED, "Menù", lambda e: (open_menu(e), paint_dock(), page.update())),
-            ]),
-        )
-        paint_dock()
-        page.add(home_view, gps_view, calc_view, radar_view, sources_view, menu_view, storico_view, scad_view, disclaimer, dock)
+        page.add(home_view, gps_view, calc_view, radar_view, sources_view, menu_view, storico_view, scad_view, disclaimer)
 
         # Tasto «indietro» di Android: l'app è una sola schermata (le pagine si mostrano e si nascondono), quindi
         # per Flet non c'è nessuna vista da chiudere e il sistema chiuderebbe l'app. Si blocca la chiusura automatica
