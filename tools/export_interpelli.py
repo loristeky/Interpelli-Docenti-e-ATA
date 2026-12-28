@@ -93,6 +93,7 @@ def main(argv=None):
     prev_ocr = read_prev_ocr(args.prec)
     durate = read_prev_durate(args.prec)
     date_fix_done = read_prev_flag(args.prec, "date_fix")
+    date_fix2_done = read_prev_flag(args.prec, "date_fix2")
     by_url = {r[1]: r for r in rows}
     known = set(by_url)
 
@@ -396,6 +397,10 @@ def main(argv=None):
         pool3.shutdown(wait=False, cancel_futures=True)
         print(f"Date di pubblicazione lette dalla pagina: {pfix} corrette su {len(pcheck)} controllate", flush=True)
 
+    # Avvisi già scartati perché vecchi (oltre KEEP_DAYS): se un sito li mostra ancora, non sono nuovi e non si rimettono
+    for u in [u for u in by_url if (u + "|old") in tried]:
+        by_url.pop(u, None)
+
     # Pagina non leggibile (controllo anti-robot): la data «di oggi» si sostituisce con quella ricavabile dagli indirizzi
     oggi_s = date.today().isoformat()
     for r in by_url.values():
@@ -425,6 +430,8 @@ def main(argv=None):
         dl = (r[6] or "")[:10]
         m = re.search(r"/(\d{4})/(\d{2})/(\d{2})/", r[1] or "")
         url_date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else ""
+        if not url_date:
+            url_date = app.date_from_url(r[1], r[9] or "")
         if r[5] == oggi and r[1] in known:             # data di oggi messa per errore a un avviso già noto
             if url_date and url_date < oggi:
                 r[5] = url_date
@@ -440,6 +447,15 @@ def main(argv=None):
                 r[5] = giorno_prima(dl) or oggi
             elif r[1] not in known:
                 r[5] = oggi
+
+    # Riparazione una tantum: avvisi delle scuole di Piacenza (i siti non scrivono la data) segnati «oggi» o «ieri»
+    # solo perché ritrovati: data sconosciuta (in fondo all'elenco), non «oggi».
+    if not date_fix2_done:
+        ieri = (date.today() - timedelta(days=1)).isoformat()
+        for r in by_url.values():
+            if r[1] in known and r[5] in (oggi, ieri) and "piacenza.edu.it" in (r[1] or "") \
+                    and not app.date_from_url(r[1], r[9] or ""):
+                r[5] = ""
 
     if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
         for r in by_url.values():
@@ -546,16 +562,19 @@ def main(argv=None):
     keep.sort(key=lambda r: r[5] or "", reverse=True)
     keep = keep[:MAX_ROWS]
     alive = {r[1] for r in keep}
+    for r in by_url.values():
+        if r[1] not in alive and (r[5] or "") and (r[5] or "") < limit:
+            tried.add(r[1] + "|old")
     try:
         sys.path.insert(0, str(ROOT / "tools"))
         import push_onesignal
         push_onesignal.notify_new(app, keep, tried)       # notifiche push per i nuovi avvisi (se c'è la chiave)
     except Exception as ex:                               # le notifiche non devono mai bloccare la pubblicazione
         print(f"Notifiche push: non riuscite ({type(ex).__name__}: {str(ex)[:100]})", flush=True)
-    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|e1', '|gone', '|push')}))[-40000:]
+    proved = sorted({t for t in tried if t.endswith('|old')} | tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|e1', '|gone', '|push')}))[-40000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
-    out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1,
+    out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1, "date_fix2": 1,
            "durate": {u: v for u, v in sorted(durate.items()) if u in alive}}
     if args.out_provati:                      # file a parte: l'app scarica solo l'elenco, non questo
         Path(args.out_provati).write_text(json.dumps(proved, separators=(",", ":")), encoding="utf-8")
