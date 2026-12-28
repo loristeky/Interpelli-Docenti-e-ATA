@@ -245,6 +245,14 @@ verifica("indice Genova", app.is_index_page("https://servizi.istruzioneliguria.g
 verifica("etichetta Napoli", app.is_index_page("https://www.uat-napoli.it/tag/interpelli-personale-docente/", "Interpelli personale docente"), True)
 verifica("avviso vero", app.is_index_page("https://cl-en.usr.sicilia.it/interpello-per-il-conferimento-di-una-supplenza-am56/", "Interpello per il conferimento di una supplenza AM56"), False)
 
+_chiamate = []
+_orig = app.os_request
+app.os_request = lambda m, u, b=None, timeout=15: (_chiamate.append((m, u, b)) or (200, {"properties": {"tags": {"c_x": "1"}}}))
+verifica("tag sul server letti", app.os_get_tags("abc"), {"c_x": "1"})
+app.os_set_tags("abc", {"c_y": "1"})
+verifica("invio diretto dei tag", _chiamate[-1][0] == "PATCH" and _chiamate[-1][2] == {"properties": {"tags": {"c_y": "1"}}}, True)
+app.os_request = _orig
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)

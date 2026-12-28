@@ -838,6 +838,39 @@ def is_index_page(url, title=""):
     return bool(INDEX_PAGE_RE.search(u) or INDEX_TITLE_RE.search(title or ""))
 
 
+def os_request(method, url, body=None, timeout=15):
+    """Chiamata a OneSignal senza chiavi (la stessa che usa l'SDK dal telefono): (codice, json o None)."""
+    import urllib.request
+    import urllib.error
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method,
+                                 headers={"Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else None)
+    except urllib.error.HTTPError as ex:
+        return ex.code, None
+    except Exception:
+        return 0, None
+
+
+def os_user_url(onesignal_id):
+    return f"https://api.onesignal.com/apps/{PUSH_APP_ID}/users/by/onesignal_id/{onesignal_id}"
+
+
+def os_get_tags(onesignal_id):
+    """Tag che OneSignal ha davvero sul server per questo utente (None se non si riesce a leggerli)."""
+    st, d = os_request("GET", os_user_url(onesignal_id))
+    if st == 200 and isinstance(d, dict):
+        return (d.get("properties") or {}).get("tags") or {}
+    return None
+
+
+def os_set_tags(onesignal_id, tags):
+    return os_request("PATCH", os_user_url(onesignal_id), {"properties": {"tags": tags}})[0]
+
+
 def refine_published(published, link, doc_url=""):
     """Se la data di pubblicazione è di oggi o di ieri (spesso è solo il giorno in cui l'avviso è stato trovato) e
     l'indirizzo dice una data più vecchia, vale quella dell'indirizzo."""
@@ -6335,6 +6368,23 @@ def build(page: ft.Page, raw_prefs=None):
                         prefs["push_check"] = f"{sum(1 for k in tags if k in (got or {}))}/{len(tags)}"
                     except Exception as ex2:
                         prefs["push_check"] = "?(" + type(ex2).__name__ + ")"
+                    try:                                   # controllo sul SERVER di OneSignal (non solo sul telefono)
+                        sid = await svc.user.get_onesignal_id(timeout=10)
+                        if sid:
+                            srv = await asyncio.to_thread(os_get_tags, sid)
+                            if srv is None or any(k not in srv for k in tags):
+                                st = await asyncio.to_thread(os_set_tags, sid, tags)     # invio diretto dei tag
+                                await asyncio.sleep(2)
+                                srv = await asyncio.to_thread(os_get_tags, sid)
+                                prefs["push_check"] += f" · invio diretto {st}"
+                            if srv is not None:
+                                prefs["push_check"] += f" · sul server {sum(1 for k in tags if k in srv)}/{len(tags)}"
+                            else:
+                                prefs["push_check"] += " · server non verificabile"
+                        else:
+                            prefs["push_check"] += " · ID utente non pronto"
+                    except Exception as ex3:
+                        prefs["push_check"] += " · server ?(" + type(ex3).__name__ + ")"
                 else:
                     if prefs["push_tags"]:
                         await svc.user.remove_tags(list(prefs["push_tags"]))
