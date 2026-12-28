@@ -284,6 +284,11 @@ def main(argv=None):
                 print(f"   pagina: …{sp}…", flush=True)
             if not spunti(txt):
                 print(f"   testo pagina: «{re.sub(chr(10), ' ', txt[:260])}»", flush=True)
+            if not (info.get("doc_urls") or r[9]):
+                hrefs = [h for h in re.findall(r'href=["\']([^"\']+)["\']', info.get("html") or "", re.I)
+                         if re.search(r"upload|allegat|download|signed|\.p7m|\.pdf|\.docx?|attach|file", h, re.I)]
+                for h in list(dict.fromkeys(hrefs))[:6]:
+                    print(f"   collegamento: {h[:140]}", flush=True)
             for u in ([r[9]] if r[9] else []) + list(info.get("doc_urls") or [])[:2]:
                 try:
                     raw = app.fetch_bytes(u, 8_000_000)
@@ -510,6 +515,31 @@ def main(argv=None):
         pool_d.shutdown(wait=False, cancel_futures=True)
     print(f"Durata dell'incarico: provati {len(d_todo)} avvisi, trovata in {trovate} ({int(time.time() - t1)} s)", flush=True)
 
+    # Avvisi che sono un file (PDF/Word) senza scadenza e che il sito ha tolto («404 non trovato»): non si possono più
+    # leggere né aprire, quindi si tolgono dall'elenco. Un solo controllo per file (marcatore |e1), al massimo 80 a giro.
+    FILE_URL = re.compile(r"\.(?:pdf|docx?|odt)(?:\?.*)?$", re.I)
+    dead = 0
+    e_todo = [r for r in by_url.values() if not r[6] and FILE_URL.search(r[1] or "")
+              and (r[1] + "|e1") not in tried and (r[5] or "") >= (date.today() - timedelta(days=KEEP_DAYS)).isoformat()]
+    e_todo.sort(key=lambda r: r[5] or "", reverse=True)
+    for r in e_todo[:80]:
+        try:
+            app.fetch_bytes(r[1], 2000)
+            tried.add(r[1] + "|e1")
+        except Exception as ex:
+            code = getattr(ex, "code", 0)
+            if code in (404, 410):
+                tried.add(r[1] + "|e1")
+                tried.add(r[1] + "|gone")
+            elif code:
+                tried.add(r[1] + "|e1")
+    for r in list(by_url.values()):
+        if (r[1] + "|gone") in tried and not r[6]:
+            by_url.pop(r[1], None)
+            dead += 1
+    if e_todo or dead:
+        print(f"File spariti dal sito (404): tolti {dead} avvisi, controllati {min(len(e_todo), 80)}", flush=True)
+
     limit = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
     grace = (date.today() - timedelta(days=14)).isoformat()
     keep = [r for r in by_url.values() if (r[5] or "9") >= limit or (r[6] or "") >= grace]
@@ -522,7 +552,7 @@ def main(argv=None):
         push_onesignal.notify_new(app, keep, tried)       # notifiche push per i nuovi avvisi (se c'è la chiave)
     except Exception as ex:                               # le notifiche non devono mai bloccare la pubblicazione
         print(f"Notifiche push: non riuscite ({type(ex).__name__}: {str(ex)[:100]})", flush=True)
-    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|push')}))[-40000:]
+    proved = sorted(tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|e1', '|gone', '|push')}))[-40000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
     out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1,
