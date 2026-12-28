@@ -241,6 +241,10 @@ verifica("data di oggi corretta dal mese dell'allegato", app.refine_published(_o
 verifica("data vecchia non toccata", app.refine_published("2026-11-03", "https://x.it/a/", "https://x.it/wp-content/uploads/2026/09/x.pdf"), "2026-11-03")
 verifica("senza indizi resta oggi", app.refine_published(_oggi, "https://x.it/a/", ""), _oggi)
 
+verifica("indice Genova", app.is_index_page("https://servizi.istruzioneliguria.gov.it/provincia.php?p=GE&amp;as=2026%2F2027", "GE Genova 695 interpelli e comunicati a.s. 2026/2027 ›"), True)
+verifica("etichetta Napoli", app.is_index_page("https://www.uat-napoli.it/tag/interpelli-personale-docente/", "Interpelli personale docente"), True)
+verifica("avviso vero", app.is_index_page("https://cl-en.usr.sicilia.it/interpello-per-il-conferimento-di-una-supplenza-am56/", "Interpello per il conferimento di una supplenza AM56"), False)
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
