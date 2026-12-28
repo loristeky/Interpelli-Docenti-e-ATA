@@ -3347,9 +3347,9 @@ def build(page: ft.Page, raw_prefs=None):
             )
 
         settings_button = tool_button(ft.Icons.TUNE_ROUNDED, "Le mie classi e i miei dati")
-        refresh_button = ft.FilledTonalButton(content="Cerca nuovi interpelli", icon=ft.Icons.SYNC_ROUNDED, expand=True,
-                                              style=ft.ButtonStyle(padding=ft.Padding.symmetric(horizontal=16, vertical=14)))
-        refresh_row = ft.Row(controls=[refresh_button])
+        refresh_button = ft.IconButton(icon=ft.Icons.SYNC_ROUNDED, icon_size=22, tooltip="Cerca nuovi interpelli",
+                                       style=ft.ButtonStyle(bgcolor=ft.Colors.SECONDARY_CONTAINER,
+                                                            color=ft.Colors.ON_SECONDARY_CONTAINER))
         reset_button = tool_button(ft.Icons.FILTER_ALT_OFF_ROUNDED, "Azzera i filtri", visible=False)
         sources_button = tool_button(ft.Icons.RSS_FEED_ROUNDED, "Stato delle fonti")
 
@@ -3433,9 +3433,9 @@ def build(page: ft.Page, raw_prefs=None):
             saved_tools.visible = state["profile"] == "SAVED"
 
         pills_row = ft.Row(
-            wrap=True,
+            wrap=False,
+            scroll=ft.ScrollMode.AUTO,
             spacing=8,
-            run_spacing=8,
             controls=[
                 make_pill("", "Tutti", None),
                 make_pill("DOCENTI", "Docenti", None),
@@ -3595,20 +3595,21 @@ def build(page: ft.Page, raw_prefs=None):
 
         def shortcut(icon, label, handler):
             return ft.Container(
-                expand=True, ink=True, border_radius=18, height=78, on_click=handler,
+                expand=True, ink=True, border_radius=16, height=62, on_click=handler,
                 bgcolor=ft.Colors.SURFACE_CONTAINER_LOW, border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
                 content=ft.Column(spacing=4, alignment=ft.MainAxisAlignment.CENTER,
                                   horizontal_alignment=ft.CrossAxisAlignment.CENTER, controls=[
                     ft.Container(bgcolor=ft.Colors.with_opacity(0.13, BRAND_LIGHT), border_radius=12,
-                                 padding=ft.Padding.symmetric(horizontal=10, vertical=4),
-                                 content=ft.Icon(icon, size=24, color=BRAND_LIGHT)),
-                    ft.Text(label, size=11.5, weight=ft.FontWeight.W_700, text_align=ft.TextAlign.CENTER)]))
+                                 padding=ft.Padding.symmetric(horizontal=10, vertical=2),
+                                 content=ft.Icon(icon, size=21, color=BRAND_LIGHT)),
+                    ft.Text(label, size=11, weight=ft.FontWeight.W_700, text_align=ft.TextAlign.CENTER,
+                            max_lines=1, overflow=ft.TextOverflow.ELLIPSIS)]))
 
         shortcuts_row = ft.Row(spacing=10, controls=[
-            shortcut(ft.Icons.TRAVEL_EXPLORE_ROUNDED, "Dove fare\nle GPS", lambda e: open_menu_item(open_gps)),
+            shortcut(ft.Icons.TRAVEL_EXPLORE_ROUNDED, "GPS", lambda e: open_menu_item(open_gps)),
             shortcut(ft.Icons.NOTIFICATIONS_ACTIVE_ROUNDED, "Notifiche", lambda e: open_push()),
-            shortcut(ft.Icons.CALCULATE_ROUNDED, "Calcola\npunteggio", lambda e: open_menu_item(lambda: open_calc(from_home=True))),
-            shortcut(ft.Icons.GRID_VIEW_ROUNDED, "Tutte le\nfunzioni", lambda e: open_menu(e)),
+            shortcut(ft.Icons.CALCULATE_ROUNDED, "Punteggio", lambda e: open_menu_item(lambda: open_calc(from_home=True))),
+            shortcut(ft.Icons.GRID_VIEW_ROUNDED, "Funzioni", lambda e: open_menu(e)),
         ])
 
         stat_texts = {k: ft.Text("–", size=24, weight=ft.FontWeight.W_800, color=c)
@@ -3620,11 +3621,11 @@ def build(page: ft.Page, raw_prefs=None):
         def stat_tile(key, label, handler):
             col = stat_colors[key]
             return ft.Container(
-                expand=True, ink=True, border_radius=18, padding=ft.Padding.symmetric(horizontal=14, vertical=12),
+                expand=True, ink=True, border_radius=16, padding=ft.Padding.symmetric(horizontal=12, vertical=8),
                 on_click=handler, bgcolor=ft.Colors.with_opacity(0.10, col),
                 border=ft.Border.all(1, ft.Colors.with_opacity(0.30, col)),
                 content=ft.Row(spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[
-                    ft.Icon(stat_icons[key], size=26, color=col),
+                    ft.Icon(stat_icons[key], size=22, color=col),
                     ft.Column(spacing=0, tight=True, controls=[
                         stat_texts[key], ft.Text(label, size=11.5, color=ft.Colors.ON_SURFACE_VARIANT)])]))
 
@@ -3689,9 +3690,8 @@ def build(page: ft.Page, raw_prefs=None):
                 controls=[
                     shortcuts_row,
                     stats_row,
-                    refresh_row,
                     ft.Row(spacing=4, vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                           controls=[ft.Container(expand=True, content=pills_row), filters_toggle]),
+                           controls=[ft.Container(expand=True, content=pills_row), refresh_button, filters_toggle]),
                     classes_text,
                     saved_tools,
                     filters_panel,
@@ -3729,8 +3729,8 @@ def build(page: ft.Page, raw_prefs=None):
         )
 
         # ---- Lista risultati -----------------------------------------------
-        results = ft.ListView(expand=True, spacing=10,
-                              padding=ft.Padding.only(left=16, right=16, top=4, bottom=28))
+        results = ft.Column(spacing=10)
+        results_box = ft.Container(padding=ft.Padding.only(left=16, right=16, top=4, bottom=28), content=results)
 
         more_button = ft.Container(
             alignment=ft.Alignment.CENTER,
@@ -3819,7 +3819,6 @@ def build(page: ft.Page, raw_prefs=None):
             mine = matches_classes(title, cdc, prefs["classes"])
 
             chips = [
-                ft.Container(width=10, height=10, border_radius=5, bgcolor=STATUS_COLORS.get(status, "#6B7280")),
                 badge("ATA" if is_ata else "Docenti",
                       ft.Colors.SECONDARY_CONTAINER if is_ata else ft.Colors.PRIMARY_CONTAINER,
                       ft.Colors.ON_SECONDARY_CONTAINER if is_ata else ft.Colors.ON_PRIMARY_CONTAINER,
@@ -3836,45 +3835,44 @@ def build(page: ft.Page, raw_prefs=None):
             if verified:
                 chips.append(badge("Date verificate", ft.Colors.SURFACE_CONTAINER_HIGHEST, GREEN, ft.Icons.VERIFIED_ROUNDED))
 
+            hero = ft.Container(
+                border_radius=14, bgcolor=d_bg, padding=ft.Padding.symmetric(horizontal=12, vertical=9),
+                content=ft.Row(spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[
+                    ft.Icon(d_icon, size=22, color=d_fg),
+                    ft.Column(spacing=0, tight=True, expand=True, controls=[
+                        ft.Text(d_text, size=14, weight=ft.FontWeight.W_800, color=d_fg),
+                        ft.Text(f"Pubblicato il {fmt_date(published)}" if published
+                                else "Tocca per controllare sull'avviso", size=11, color=d_fg, opacity=0.8),
+                    ]),
+                ]),
+            )
             body = [
                 ft.Row(chips, spacing=6, wrap=True, run_spacing=6),
-                ft.Text(title, size=14.5, weight=ft.FontWeight.W_700, max_lines=4,
+                ft.Text(title, size=15, weight=ft.FontWeight.W_700, max_lines=4,
                         overflow=ft.TextOverflow.ELLIPSIS),
+                hero,
                 meta_row(ft.Icons.PLACE_ROUNDED, f"{source} · {region}"),
-                meta_row(ft.Icons.CALENDAR_TODAY_ROUNDED,
-                         f"Pubblicato il {fmt_date(published)}" if published else "Data di pubblicazione non indicata"),
             ]
             if post_type and post_type != "Non specificato":
                 body.append(meta_row(ft.Icons.WORK_OUTLINE_ROUNDED, post_type))
             durata_txt = fmt_duration(DURATE.get(url))
             if durata_txt:
-                body.append(meta_row(ft.Icons.TIMELAPSE_ROUNDED, durata_txt))
-            body.append(
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    controls=[
-                        badge(d_text, d_bg, d_fg, d_icon),
-                        ft.Row(
-                            spacing=2, tight=True,
-                            controls=[
-                                ft.Text("Controlla e apri", size=12, weight=ft.FontWeight.W_700,
-                                        color=ft.Colors.PRIMARY),
-                                ft.Icon(ft.Icons.OPEN_IN_NEW_ROUNDED, size=15, color=ft.Colors.PRIMARY),
-                            ],
-                        ),
-                    ],
-                )
-            )
+                body.append(meta_row(ft.Icons.TIMELAPSE_ROUNDED, durata_txt.replace("Incarico: ", "")))
 
             # Azioni come sul sito: documento originale e candidatura via email
-            actions = [ft.TextButton(content=f"Fonte: {host_of(url)}"[:34], icon=ft.Icons.LINK_ROUNDED, url=url)]
+            def tool_icon(icon, tip, **kw):
+                return ft.IconButton(icon=icon, icon_size=20, icon_color=ft.Colors.OUTLINE, tooltip=tip, width=34, height=34, **kw)
+
+            actions = []
+            actions_head = [tool_icon(ft.Icons.LINK_ROUNDED, f"Fonte: {host_of(url)}", url=url)]
             if doc_url:
-                actions.append(ft.TextButton(content="Documento", icon=ft.Icons.DOWNLOAD_ROUNDED, url=doc_url))
+                actions_head.append(tool_icon(ft.Icons.DOWNLOAD_ROUNDED, "Documento originale", url=doc_url))
+            candidati = None
             if email and status != "expired":
                 mailto = build_mailto(email, title, cdc, prefs["name"] or "Candidato", prefs["phone"])
-                actions.append(ft.TextButton(content="Candidati", icon=ft.Icons.MAIL_OUTLINE_ROUNDED,
-                                             on_click=lambda e, em=email, t=title, c=cdc, mt=mailto: apply_now(em, t, c, mt)))
+                candidati = ft.TextButton(content="Candidati", icon=ft.Icons.MAIL_OUTLINE_ROUNDED,
+                                          style=ft.ButtonStyle(padding=ft.Padding.symmetric(horizontal=8)),
+                                          on_click=lambda e, em=email, t=title, c=cdc, mt=mailto: apply_now(em, t, c, mt))
             def toggle(key, btn, on_icon, off_icon, color):
                 lst = prefs[key]
                 if url in lst:
@@ -3890,7 +3888,7 @@ def build(page: ft.Page, raw_prefs=None):
 
             def mark_button(key, on_icon, off_icon, color, tip):
                 on = url in prefs[key]
-                btn = ft.IconButton(icon=on_icon if on else off_icon, icon_size=22, tooltip=tip,
+                btn = ft.IconButton(icon=on_icon if on else off_icon, icon_size=21, tooltip=tip, width=34, height=34,
                                     icon_color=color if on else ft.Colors.OUTLINE)
                 btn.on_click = lambda e, b=btn: toggle(key, b, on_icon, off_icon, color)
                 return btn
@@ -3901,21 +3899,22 @@ def build(page: ft.Page, raw_prefs=None):
             remind = reminder_url(title, url, deadline)
             if remind:
                 actions.append(ft.IconButton(
-                    icon=ft.Icons.ALARM_ADD_ROUNDED, icon_size=21, icon_color=ft.Colors.OUTLINE,
+                    icon=ft.Icons.ALARM_ADD_ROUNDED, icon_size=20, icon_color=ft.Colors.OUTLINE, width=34, height=34,
                     tooltip="Promemoria sul calendario (il giorno prima alle 18:00)",
                     on_click=lambda e, u=remind: open_url(u)))
             actions += [
                 mark_button("fav", ft.Icons.BOOKMARK_ROUNDED, ft.Icons.BOOKMARK_BORDER_ROUNDED, GOLD, "Salva"),
                 mark_button("applied", ft.Icons.CHECK_CIRCLE_ROUNDED, ft.Icons.CHECK_CIRCLE_OUTLINE_ROUNDED, GREEN,
                             "Candidatura inviata"),
-                ft.IconButton(icon=ft.Icons.SHARE_ROUNDED, icon_size=20, icon_color=ft.Colors.OUTLINE,
+                ft.IconButton(icon=ft.Icons.SHARE_ROUNDED, icon_size=19, icon_color=ft.Colors.OUTLINE, width=34, height=34,
                               tooltip="Condividi su WhatsApp", on_click=share),
             ]
-            body.append(ft.Row(actions, spacing=2, wrap=True, run_spacing=0))
+            actions = ([candidati] if candidati else []) + actions_head + actions
+            body.append(ft.Row(actions, spacing=0, wrap=True, run_spacing=0))
 
             return ft.Container(
                 content=ft.Column(body, spacing=8),
-                padding=ft.Padding.only(left=16, right=14, top=14, bottom=12),
+                padding=ft.Padding.only(left=16, right=14, top=14, bottom=6),
                 border_radius=22,
                 bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
                 border=ft.Border.all(1.5, STATUS_COLORS[status]) if status in ("active", "soon")
@@ -4219,7 +4218,7 @@ def build(page: ft.Page, raw_prefs=None):
                             status_text.value = ""
                     if reset and not live:
                         try:
-                            page.run_task(results.scroll_to, offset=0, duration=0)
+                            page.run_task(home_view.scroll_to, offset=0, duration=0)
                         except Exception:
                             pass
                     update_reset_visibility()
@@ -5369,7 +5368,8 @@ def build(page: ft.Page, raw_prefs=None):
         refresh_button.on_click = refresh
 
         # ---- Composizione pagina -------------------------------------------
-        home_view = ft.Column(expand=True, spacing=0, controls=[header, filters, status_row, results])
+        home_view = ft.Column(expand=True, spacing=0, scroll=ft.ScrollMode.AUTO,
+                              controls=[header, filters, status_row, results_box])
         paint_pills()
         refresh_classes_text()
         # ---- Radar opportunità: interpelli aperti per le tue classi + esito GPS per provincia ----
