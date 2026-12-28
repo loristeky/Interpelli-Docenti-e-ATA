@@ -2039,6 +2039,7 @@
 "https://www.uat-caserta.it/2026/11/27/settimo-bollettino-totale-delle-nomine-generato-dal-sistema-informativo-del-ministero-contenente-i-nominativi-dei-destinatari-di-una-proposta-di-contratto-a-tempo-determinato-per-la-s-2026-2027/",
 "https://www.uat-caserta.it/2026/12/07/ottavo-bollettino-totale-delle-nomine-generato-dal-sistema-informativo-del-ministero-contenente-i-nominativi-dei-destinatari-di-una-proposta-di-contratto-a-tempo-determinato-per-la-s-2026-2027/",
 "https://www.uat-caserta.it/2026/12/17/nono-bollettino-totale-delle-nomine-generato-dal-sistema-informativo-del-ministero-contenente-i-nominativi-dei-destinatari-di-una-proposta-di-contratto-a-tempo-determinato-per-la-s-2026-2027/",
+"https://www.uat-caserta.it/2026/12/28/decimo-bollettino-totale-delle-nomine-generato-dal-sistema-informativo-del-ministero-contenente-i-nominativi-dei-destinatari-di-una-proposta-di-contratto-a-tempo-determinato-per-la-s-2026-2027/",
 "https://www.uat-caserta.it/wp-content/uploads/2026/08/Bollettino_TotaleNomine-20260831.pdf",
 "https://www.uat-caserta.it/wp-content/uploads/2026/08/reportDispComplessivo-20260831.pdf",
 "https://www.uat-caserta.it/wp-content/uploads/2026/09/Bollettino_TotaleNomine-20260921.pdf",
@@ -2063,10 +2064,13 @@
 "https://www.uat-caserta.it/wp-content/uploads/2026/11/reportDispComplessivo-20261109.pdf",
 "https://www.uat-caserta.it/wp-content/uploads/2026/12/Bollettino_TotaleNomine-20261207.pdf",
 "https://www.uat-caserta.it/wp-content/uploads/2026/12/Bollettino_TotaleNomine-20261217.pdf",
+"https://www.uat-caserta.it/wp-content/uploads/2026/12/Bollettino_TotaleNomine-20261228.pdf",
 "https://www.uat-caserta.it/wp-content/uploads/2026/12/ReportDettDispScuola-20261207.pdf",
 "https://www.uat-caserta.it/wp-content/uploads/2026/12/ReportDettDispScuola-20261217.pdf",
+"https://www.uat-caserta.it/wp-content/uploads/2026/12/ReportDettDispScuola-20261228.pdf",
 "https://www.uat-caserta.it/wp-content/uploads/2026/12/m_pi.AOOUSPCE.REGISTRO-UFFICIALEU.0032750.07-12-2026.pdf",
 "https://www.uat-caserta.it/wp-content/uploads/2026/12/m_pi.AOOUSPCE.REGISTRO-UFFICIALEU.0033479.17-12-2026.pdf",
+"https://www.uat-caserta.it/wp-content/uploads/2026/12/m_pi.AOOUSPCE.REGISTRO-UFFICIALEU.0033998.28-12-2026.pdf",
 "https://www.uat-napoli.it/graduatorie-provinciali-di-supplenza-6-bollettino-nomine-a-tempo-determinato-2026-2027-ogni-ordine-e-grado-napoli-e-provincia/",
 "https://www.uat-napoli.it/graduatorie-provinciali-di-supplenza-7-bollettino-nomine-a-tempo-determinato-2026-2027-ogni-ordine-e-grado-napoli-e-provincia/",
 "https://www.uat-napoli.it/graduatorie-provinciali-di-supplenza-primo-bollettino-nomine-a-tempo-determinato-2026-2027-ogni-ordine-e-grado-napoli-e-provincia/",
@@ -2628,7 +2632,7 @@
 "Crotone": 6,
 "Vibo Valentia": 9,
 "Avellino": 5,
-"Caserta": 19,
+"Caserta": 22,
 "Ferrara": 14,
 "Forlì Cesena": 29,
 "Modena": 11,
@@ -2685,14 +2689,6 @@
 "Salerno": 4
 },
 "origine": {
-"Bari_bollettino-2_3.pdf": [
-"https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-ii-revoca-individuazioni.html",
-"https://www.uspbari.it/usp/wp-content/uploads/2026/09/Nota-AOOUSPBA-n.-27836-del-10-09-2026.pdf"
-],
-"Bari_bollettino-3.pdf": [
-"https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-iii.html",
-"https://www.uspbari.it/usp/wp-content/uploads/2026/09/Nota-AOOUSPBA-n.-28622-del-17-09-2026.pdf"
-],
 "Bari_bollettino-3_2.pdf": [
 "https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-iii.html",
 "https://www.uspbari.it/usp/wp-content/uploads/2026/09/Bollettino-Nomine-turno-III_Firmato.pdf"
@@ -5084,6 +5080,14 @@
 "Lucca_bollettino-9.pdf": [
 "https://ustlucca.it/nomine-gps-a-tempo-determinato-turno-9-a-s-2026-27-del-18-12-2026/",
 "https://ustlucca.it/wp-content/uploads/2026/12/Bollettino-definitivo-nomine-GPS-del-18.12.26.pdf"
+],
+"Caserta_bollettino-20.pdf": [
+"https://www.uat-caserta.it/2026/12/28/decimo-bollettino-totale-delle-nomine-generato-dal-sistema-informativo-del-ministero-contenente-i-nominativi-dei-destinatari-di-una-proposta-di-contratto-a-tempo-determinato-per-la-s-2026-2027/",
+"https://www.uat-caserta.it/wp-content/uploads/2026/12/m_pi.AOOUSPCE.REGISTRO-UFFICIALEU.0033998.28-12-2026.pdf"
+],
+"Caserta_bollettino-21.pdf": [
+"https://www.uat-caserta.it/2026/12/28/decimo-bollettino-totale-delle-nomine-generato-dal-sistema-informativo-del-ministero-contenente-i-nominativi-dei-destinatari-di-una-proposta-di-contratto-a-tempo-determinato-per-la-s-2026-2027/",
+"https://www.uat-caserta.it/wp-content/uploads/2026/12/Bollettino_TotaleNomine-20261228.pdf"
 ]
 }
 }
