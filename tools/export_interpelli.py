@@ -397,6 +397,10 @@ def main(argv=None):
         pool3.shutdown(wait=False, cancel_futures=True)
         print(f"Date di pubblicazione lette dalla pagina: {pfix} corrette su {len(pcheck)} controllate", flush=True)
 
+    # Pagine-elenco prese per avvisi (indice di provincia, etichette, categorie): non sono avvisi
+    for u in [u for u, r in by_url.items() if app.is_index_page(u, r[0])]:
+        by_url.pop(u, None)
+
     # Avvisi già scartati perché vecchi (oltre KEEP_DAYS): se un sito li mostra ancora, non sono nuovi e non si rimettono
     for u in [u for u in by_url if (u + "|old") in tried]:
         by_url.pop(u, None)

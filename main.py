@@ -828,6 +828,16 @@ def display_title(title, url=""):
     return title
 
 
+INDEX_PAGE_RE = re.compile(r"istruzioneliguria\.gov\.it/(?:provincia|nazionali)\.php|/tag/[^/]+/?$|/category/[^/]+/?$", re.I)
+INDEX_TITLE_RE = re.compile(r"\b\d+\s+(?:interpelli|pubblicazioni)\b|›\s*$", re.I)
+
+
+def is_index_page(url, title=""):
+    """Pagina-elenco (non un avviso): indice di una provincia, etichetta o categoria del sito."""
+    u = (url or "").replace("&amp;", "&")
+    return bool(INDEX_PAGE_RE.search(u) or INDEX_TITLE_RE.search(title or ""))
+
+
 def refine_published(published, link, doc_url=""):
     """Se la data di pubblicazione è di oggi o di ieri (spesso è solo il giorno in cui l'avviso è stato trovato) e
     l'indirizzo dice una data più vecchia, vale quella dell'indirizzo."""
@@ -2576,6 +2586,8 @@ def parse_source_page(region, source_name, url, known, deep=False):
         seen_links.add(link)
 
         if is_not_interpello(title):          # es. "Bollettino nomine": non è un interpello
+            continue
+        if is_index_page(link, title):        # pagina-elenco del sito, non un avviso
             continue
         rss_pub = parse_date(pub_date)
         info = fetch_page_details(link, rss_pub)
