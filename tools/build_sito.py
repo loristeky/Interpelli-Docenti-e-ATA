@@ -1,6 +1,7 @@
 """Genera il sito statico in docs/ (GitHub Pages): presentazione, guida, informativa privacy, sitemap.
 Uso: python tools/build_sito.py   (rigenera soprattutto la pagina privacy da privacy-policy.md)"""
 import html
+import json
 import os
 import re
 
@@ -47,6 +48,19 @@ ol.steps{padding-left:20px}ol.steps li{margin:0 0 10px}
 """
 
 
+SITE_DATE = "2026-12-29"        # data di ultimo aggiornamento del sito (sitemap): da cambiare quando cambiano i contenuti
+LD = ('<script type="application/ld+json">\n' + json.dumps({
+    "@context": "https://schema.org", "@type": "MobileApplication", "name": "Interpelli Scuola",
+    "alternateName": "Interpelli Docenti e ATA", "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Android, Windows", "inLanguage": "it",
+    "description": "App gratuita per cercare gli interpelli e le supplenze di docenti e personale ATA pubblicati dagli "
+                   "Uffici Scolastici e dalle scuole di tutta Italia, con scadenze, filtri per classe di concorso, "
+                   "stime GPS e calcolo del punteggio.",
+    "url": BASE + "/", "image": BASE + "/logo.png", "downloadUrl": PLAY, "installUrl": PLAY,
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "isAccessibleForFree": True,
+}, ensure_ascii=False) + '\n</script>\n')
+
+
 def page(path, title, desc, body, hero=""):
     canon = f"{BASE}/{path}" if path != "index.html" else f"{BASE}/"
     out = f"""<!doctype html>
@@ -65,7 +79,7 @@ def page(path, title, desc, body, hero=""):
 <meta property="og:image" content="{BASE}/logo.png">
 <meta name="theme-color" content="#2446b8">
 <link rel="stylesheet" href="stile.css">
-</head>
+{LD if path == "index.html" else ""}</head>
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="index.html"><img src="icon.png" alt="" width="34" height="34">Interpelli Scuola</a>
@@ -165,7 +179,7 @@ def extras():
     urls = ["", "guida.html", "privacy.html"]
     with open(os.path.join(DOCS, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                + "".join(f"<url><loc>{BASE}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+                + "".join(f"<url><loc>{BASE}/{u}</loc><lastmod>{SITE_DATE}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     with open(os.path.join(DOCS, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
