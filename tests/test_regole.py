@@ -255,6 +255,8 @@ app.os_request = _orig
 
 _h = '<a href="https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821">timbro_INTERPELLO A027</a> <a href="/2026/12/16/y/?utm=1">altro</a>'
 verifica("allegato ?download=", app.extract_doc_urls(_h, "https://rn.istruzioneer.gov.it/2026/12/16/x/"), ["https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821"])
+_pg = "<html><body><nav>menu</nav><article><h1>Interpello</h1><p>Testo.</p></article><div>Documenti</div><div><b>Pubblicato:</b> 21.09.2026 - <b>Revisione:</b> 21.09.2026</div></body></html>"
+verifica("data «Pubblicato:» fuori dall'articolo", app.analyze_page(_pg, "https://ic5piacenza.edu.it/x/")["published"], "2026-09-21")
 
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:

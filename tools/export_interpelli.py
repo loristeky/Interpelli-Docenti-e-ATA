@@ -25,6 +25,7 @@ from unittest.mock import MagicMock
 ROOT = Path(__file__).resolve().parents[1]
 DURATA_MAX = 200           # avvisi da cui leggere la durata a ogni giro
 DURATA_SECONDS = 420
+FILE_EXT_RE_P = re.compile(r"\.(?:pdf|docx?|odt)(?:\?.*)?$", re.I)
 KEEP_DAYS = 60            # quanto indietro tenere gli avvisi
 MAX_ROWS = 8000
 RECHECK = 150             # avvisi senza scadenza da rileggere per giro
@@ -461,6 +462,48 @@ def main(argv=None):
                     and not app.date_from_url(r[1], r[9] or ""):
                 r[5] = ""
 
+    # Avvisi comparsi da poco senza data nell'indirizzo (siti che non scrivono la data nell'elenco, come le scuole di
+    # Piacenza): la data «Pubblicato: gg.mm.aaaa» si legge dalla pagina, così non risultano pubblicati oggi.
+    # Una prova sola per avviso (marcatore |p3), al massimo 60 a giro.
+    p_from = (date.today() - timedelta(days=2)).isoformat()
+    p_todo = [r for r in by_url.values()
+              if (r[5] or "") >= p_from and (r[1] + "|p3") not in tried and not FILE_EXT_RE_P.search(r[1] or "")
+              and not re.search(r"/\d{4}/\d{2}/\d{2}/", r[1] or "") and not app.date_from_url(r[1], r[9] or "")]
+    p_todo.sort(key=lambda r: r[5] or "", reverse=True)
+    p_todo = p_todo[:60]
+
+    def leggi_data(r):
+        try:
+            info = app.fetch_page_details(r[1], None, follow=False, hint=r[0] or "") or {}
+        except Exception:
+            return None
+        return info
+
+    fixed_p = 0
+    if p_todo:
+        pool_p = ThreadPoolExecutor(max_workers=6)
+        futs_p = {pool_p.submit(leggi_data, r): r for r in p_todo}
+        try:
+            for fut in as_completed(futs_p, timeout=240):
+                r = futs_p[fut]
+                try:
+                    info = fut.result()
+                except Exception:
+                    continue
+                if info is None:
+                    continue
+                tried.add(r[1] + "|p3")
+                pub = info.get("published") or ""
+                if pub and pub < (r[5] or "9999") and pub <= oggi and info.get("published_src") != "elenco dell'ufficio":
+                    r[5] = pub
+                    fixed_p += 1
+                if not r[6] and info.get("deadline"):
+                    r[6] = info["deadline"]
+        except TimeoutError:
+            print("Tempo massimo per le date di pubblicazione: il resto al prossimo giro", flush=True)
+        pool_p.shutdown(wait=False, cancel_futures=True)
+    print(f"Date di pubblicazione dalla pagina: provati {len(p_todo)} avvisi, corrette {fixed_p}", flush=True)
+
     if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
         for r in by_url.values():
             r[4], r[7] = app.reclassify(r[0], r[4], r[7] or "")
@@ -575,7 +618,7 @@ def main(argv=None):
         push_onesignal.notify_new(app, keep, tried)       # notifiche push per i nuovi avvisi (se c'è la chiave)
     except Exception as ex:                               # le notifiche non devono mai bloccare la pubblicazione
         print(f"Notifiche push: non riuscite ({type(ex).__name__}: {str(ex)[:100]})", flush=True)
-    proved = sorted({t for t in tried if t.endswith('|old')} | tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|e1', '|gone', '|push')}))[-40000:]
+    proved = sorted({t for t in tried if t.endswith('|old')} | tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|e1', '|gone', '|p3', '|push')}))[-40000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
     out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1, "date_fix2": 1,
