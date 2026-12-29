@@ -292,7 +292,7 @@ def main(argv=None):
             for sp in spunti(txt):
                 print(f"   pagina: …{sp}…", flush=True)
             if not spunti(txt):
-                print(f"   testo pagina: «{re.sub(chr(10), ' ', txt[:260])}»", flush=True)
+                print(f"   testo pagina: «{re.sub(chr(10), ' ', txt[:900])}»", flush=True)
             if not (info.get("doc_urls") or r[9]):
                 hrefs = [h for h in re.findall(r'href=["\']([^"\']+)["\']', info.get("html") or "", re.I)
                          if re.search(r"upload|allegat|download|signed|\.p7m|\.pdf|\.docx?|attach|file", h, re.I)]
@@ -319,6 +319,12 @@ def main(argv=None):
                               f"allegati {len(sub.get('doc_urls') or [])}", flush=True)
                         for pl in (sub.get("platform_links") or []):
                             print(f"      collegamento a piattaforma: {pl[:140]}", flush=True)
+                            try:
+                                s2 = app.fetch_page_details(pl, r[5] or None, follow=False, hint=r[0] or "") or {}
+                                print(f"         -> scadenza {s2.get('deadline')!r}, testo {len(s2.get('text') or '')} car., "
+                                      f"motivo «{getattr(app, 'AXIOS_WHY', {}).get('last', '')}»", flush=True)
+                            except Exception as ex:
+                                print(f"         -> errore {type(ex).__name__}: {str(ex)[:100]}", flush=True)
                         if not sub.get("platform_links"):
                             hs = [h for h in re.findall(r'href=["\']([^"\']+)["\']', sub.get("html") or "", re.I)
                                   if re.search(r"axios|nuvola|argo|spaggiari|compila|accedi|modulo", h, re.I)]
@@ -481,7 +487,8 @@ def main(argv=None):
     # Una prova sola per avviso (marcatore |p3), al massimo 60 a giro.
     p_from = (date.today() - timedelta(days=2)).isoformat()
     p_todo = [r for r in by_url.values()
-              if (r[5] or "") >= p_from and (r[1] + "|p3") not in tried and not FILE_EXT_RE_P.search(r[1] or "")
+              if ((r[5] or "") >= p_from or (not r[5] and "piacenza.edu.it" in (r[1] or "")))
+              and (r[1] + "|p4") not in tried and not FILE_EXT_RE_P.search(r[1] or "")
               and not re.search(r"/\d{4}/\d{2}/\d{2}/", r[1] or "") and not app.date_from_url(r[1], r[9] or "")]
     p_todo.sort(key=lambda r: r[5] or "", reverse=True)
     p_todo = p_todo[:60]
@@ -494,6 +501,7 @@ def main(argv=None):
         return info
 
     fixed_p = 0
+    p_ok = set()
     if p_todo:
         pool_p = ThreadPoolExecutor(max_workers=6)
         futs_p = {pool_p.submit(leggi_data, r): r for r in p_todo}
@@ -504,12 +512,13 @@ def main(argv=None):
                     info = fut.result()
                 except Exception:
                     continue
-                if info is None:
-                    continue
-                tried.add(r[1] + "|p3")
+                if not info or not (info.get("text") or info.get("published")):
+                    continue                                 # pagina non leggibile adesso: si riprova al prossimo giro
+                tried.add(r[1] + "|p4")
                 pub = info.get("published") or ""
-                if pub and pub < (r[5] or "9999") and pub <= oggi and info.get("published_src") != "elenco dell'ufficio":
+                if pub and (not r[5] or pub < r[5]) and pub <= oggi and info.get("published_src") != "elenco dell'ufficio":
                     r[5] = pub
+                    p_ok.add(r[1])
                     fixed_p += 1
                 if not r[6] and info.get("deadline"):
                     r[6] = info["deadline"]
@@ -521,8 +530,8 @@ def main(argv=None):
     # Scuole di Piacenza: il server non legge la data dalla pagina e l'elenco mostra tutto l'archivio, quindi una data
     # «recente» è solo il giorno in cui l'avviso è stato ritrovato. Senza una data certa nell'indirizzo, resta vuota.
     for r in by_url.values():
-        if "piacenza.edu.it" in (r[1] or "") and (r[5] or "") >= p_from and not app.date_from_url(r[1], r[9] or "") \
-                and not re.search(r"/\d{4}/\d{2}/\d{2}/", r[1] or ""):
+        if "piacenza.edu.it" in (r[1] or "") and (r[5] or "") >= p_from and r[1] not in p_ok \
+                and not app.date_from_url(r[1], r[9] or "") and not re.search(r"/\d{4}/\d{2}/\d{2}/", r[1] or ""):
             r[5] = ""
 
     if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
@@ -639,7 +648,7 @@ def main(argv=None):
         push_onesignal.notify_new(app, keep, tried)       # notifiche push per i nuovi avvisi (se c'è la chiave)
     except Exception as ex:                               # le notifiche non devono mai bloccare la pubblicazione
         print(f"Notifiche push: non riuscite ({type(ex).__name__}: {str(ex)[:100]})", flush=True)
-    proved = sorted({t for t in tried if t.endswith('|old')} | tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|e1', '|gone', '|p3', '|push')}))[-40000:]
+    proved = sorted({t for t in tried if t.endswith('|old')} | tried & (alive | {u + x for u in alive for x in ('|v2', '|v2o', '|v3', '|v3o', '|p1', '|p2', '|a1', '|n1', '|x3', '|d1', '|e1', '|gone', '|p3', '|p4', '|push')}))[-40000:]
     with_deadline = {r[1] for r in keep if r[6]}
     ocr_urls = sorted(((prev_ocr | app.OCR_FOUND) & alive) & with_deadline)       # scadenze lette da immagini: da verificare
     out = {"aggiornato": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "righe": keep, "ocr": ocr_urls, "date_fix": 1, "date_fix2": 1,
