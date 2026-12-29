@@ -256,6 +256,10 @@ app.os_request = _orig
 _h = '<a href="https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821">timbro_INTERPELLO A027</a> <a href="/2026/12/16/y/?utm=1">altro</a>'
 verifica("allegato ?download=", app.extract_doc_urls(_h, "https://rn.istruzioneer.gov.it/2026/12/16/x/"), ["https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821"])
 
+_sv = '<main><h1>Interpelli</h1></main><div><a class="btn" href="https://serviziweb.axioscloud.it/Pages/Interpelli/Interpelli.aspx?C=COIC844009">Compila</a><a href="/altro">x</a></div>'
+verifica("bottone Compila verso Axios", app.analyze_page(_sv, "https://iccernobbio.edu.it/servizio/interpelli/")["platform_links"],
+         ["https://serviziweb.axioscloud.it/Pages/Interpelli/Interpelli.aspx?C=COIC844009"])
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
