@@ -1109,6 +1109,11 @@ def analyze_page(page_html, link, rss_published=None):
         main_html = strip_chrome(page_html)
         text = clean_text(main_html)
     pub, pub_src = find_published(page_html, main_html, text)
+    if not pub:                                  # «Pubblicato: 21.09.2026» fuori dal corpo dell'articolo (piè dell'avviso)
+        m = PUB_TEXT_RE.search(clean_text(strip_chrome(page_html)))
+        iso = parse_date(m.group(1)) if m else None
+        if iso and _not_future(iso):
+            pub, pub_src = iso, "testo della pagina"
     if not pub and rss_published and _not_future(rss_published):
         pub, pub_src = rss_published, "elenco dell'ufficio"
     if not pub:
