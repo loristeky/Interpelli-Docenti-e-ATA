@@ -1,37 +1,29 @@
-# Interpelli Docenti e ATA
+# Interpelli Scuola – Interpelli Docenti e ATA
 
-**Interpelli Docenti e ATA** è l'applicazione mobile definitiva pensata per semplificare la ricerca di supplenze in tutta Italia, eliminando lo stress di dover controllare decine di siti web scolastici ogni singolo giorno.
+**Interpelli Scuola** è l'app gratuita per cercare le supplenze in tutta Italia: raccoglie in un unico elenco gli interpelli e gli avvisi di messa a disposizione pubblicati dagli Uffici Scolastici e dalle scuole, per docenti di ogni ordine e grado, sostegno e personale ATA.
 
-Supplenze scolastiche in tutta Italia, in un solo tocco.
+📲 **[Scarica su Google Play](https://play.google.com/store/apps/details?id=it.interpelliscuola.interpelli_scuola)** · 🌐 [Sito web](https://loristeky.github.io/Interpelli-Docenti-e-ATA/) · 🔒 [Privacy](https://loristeky.github.io/Interpelli-Docenti-e-ATA/privacy.html)
 
-L'app monitora e aggrega quotidianamente gli interpelli di tutti gli Uffici Scolastici d'Italia in un feed unico, chiaro e filtrabile con scadenza, classe di concorso e istituto.
+## Cosa fa
+- **Elenco nazionale degli interpelli**, filtrabile per regione, provincia, classe di concorso, tipo di posto e stato dell'avviso.
+- **Scadenza sempre in evidenza**, con durata dell'incarico e ore settimanali quando l'avviso le indica.
+- **Sezione «Per te»** con i soli interpelli delle tue classi di concorso, e notifiche facoltative quando ne esce uno nuovo.
+- **Dove fare le GPS:** stima indicativa basata sullo storico dei bollettini di nomina.
+- **Calcolo del punteggio** di titoli e servizi.
+- **Promemoria, salvati, candidature** e storico degli interpelli per ufficio.
 
-🚀 Caratteristiche principali
-Feed Nazionale Interpelli: Elenco completo degli interpelli d'Italia, personalizzabile e filtrabile per regione, ordine di scuola, classe di concorso e stato dell'avviso.
+## Privacy
+Nessun account e nessuna pubblicità. Classi, preferenze e documenti restano sul telefono. Le notifiche, se attivate, usano solo un identificativo anonimo del dispositivo e le classi e le province scelte.
 
-Sezione «Per te»: Notifiche e vista dedicata con i soli interpelli pertinenti alle tue classi di concorso.
-
-Algoritmo «Dove fare le GPS»: Stima predittiva basata sullo storico dei bollettini di nomina per identificare le province dove il tuo punteggio offre le maggiori probabilità di convocazione.
-
-Calcolatore Punteggio: Calcolo accurato dei titoli e dei servizi, aggiornato con i criteri dell'abilitazione/percorso 60 CFU.
-
-Analytics e Strumenti Advanced: Radar delle opportunità, archivio storico dei trend per scuola/provincia e salvataggio dei preferiti.
-
-Privacy: nessun account e nessuna pubblicità. Classi e preferenze restano sul telefono. Informativa.
-
-Avvertenza: le stime GPS sono indicative e fanno fede gli Uffici Scolastici. L’app non è collegata al Ministero dell’Istruzione e del Merito.
+## Avvertenza
+App indipendente, non governativa: non è collegata al Ministero dell'Istruzione e del Merito né agli Uffici Scolastici. Le stime GPS e le durate sono indicative. Fa sempre fede l'avviso originale.
 
 Realizzata in Python con Flet.
 
----
+## 📱 Scarica e installa
 
-## 📱 Scarica e Installa (APK)
-
-Puoi scaricare l'ultima versione stabile dell'applicazione direttamente dalla sezione [Releases](../../releases) di questo repository.
-
-1. Vai alla pagina delle **[Releases](../../releases)**.
-2. Scarica il file dell'applicazione (`.apk` o l'archivio `.zip` contenente l'app).
-3. Abilita l'installazione da origini sconosciute sul tuo dispositivo Android (se necessario) e procedi con l'installazione.
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=it.interpelliscuola.interpelli_scuola), oppure l'APK dalla sezione [Releases](../../releases).
+- **Windows:** lo zip del programma si trova nella sezione [Releases](../../releases).
 
 ---
 
