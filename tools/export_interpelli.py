@@ -250,7 +250,7 @@ def main(argv=None):
 
     # Diagnostica: per gli uffici con più avvisi senza scadenza si stampa cosa c'è nella pagina e negli allegati,
     # così si capisce come è scritta la scadenza (si legge nel log del giro, non cambia nessun dato)
-    DIAG_OFFICES = ("Brescia", "Varese", "Modena", "Como", "Viterbo", "Rimini", "Cremona")
+    DIAG_OFFICES = ("Firenze", "Bari", "Rovigo", "Catania", "Pisa", "Piacenza", "Brescia", "Varese", "Rimini")
     KW = re.compile(r"scadenz|entro|termine|presentar|candidatur|disponibilit|manifestar", re.I)
 
     def spunti(txt, n=3, w=110):
