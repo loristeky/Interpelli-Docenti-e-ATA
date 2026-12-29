@@ -1245,6 +1245,7 @@
 "https://www.istruzionechietipescara.it/2026/11/24/bollettino-n-10-nomine-a-tempo-determinato-da-gps-a-s-2026-2027-province-di-chieti-e-pescara/",
 "https://www.istruzionechietipescara.it/2026/11/27/bollettino-n-11-nomine-a-tempo-determinato-da-gps-a-s-2026-2027-province-di-chieti-e-pescara/",
 "https://www.istruzionechietipescara.it/2026/12/16/bollettino-n-12-nomine-a-tempo-determinato-da-gps-a-s-2026-2027-province-di-chieti-e-pescara/",
+"https://www.istruzionechietipescara.it/2026/12/29/bollettino-n-13-nomine-a-tempo-determinato-da-gps-a-s-2026-2027-province-di-chieti-e-pescara/",
 "https://www.istruzionechietipescara.it/category/nomine-a-tempo-determinato/",
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/08/CHIETI-BOLLETTINO-1.pdf",
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/08/PESCARA-BOLLETTINO-1-ALLEGATO-B.pdf",
@@ -1286,9 +1287,13 @@
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/11/m_pi.AOOUSPCH-PE.REGISTRO-UFFICIALEU.0038969.24-11-2026.pdf",
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/11/m_pi.AOOUSPCH-PE.REGISTRO-UFFICIALEU.0039573.27-11-2026.pdf",
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/ALLEGATO-A-CHIETI-Bollettino-Turno-N.-12.pdf",
+"https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/ALLEGATO-A-CHIETI-Bollettino-Turno-n.-13.pdf",
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/CHIETI-ReportDettDispScuola-TURNO-N.12.pdf",
+"https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/CHIETI-ReportDettDispScuola-TURNO-N.13.pdf",
+"https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/PESCARA-ReportDettDispScuola-13-TURNO.pdf",
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/PESCARA-ReportDettDispScuola-TURNO-N.12.pdf",
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/m_pi.AOOUSPCH-PE.REGISTRO-UFFICIALEU.0041547.16-12-2026.pdf",
+"https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/m_pi.AOOUSPCH-PE.REGISTRO-UFFICIALEU.0042582.29-12-2026.pdf",
 "https://www.istruzionegenova.gov.it/pagine/i-turno-gps---as-2026-2027",
 "https://www.istruzionegenova.gov.it/pagine/ii-turno-gps---as-2026-2027",
 "https://www.istruzionegenova.gov.it/pagine/iii-turno-gps---as-2026-2027",
@@ -2624,7 +2629,7 @@
 "Perugia": 18,
 "Vicenza": 1,
 "L'Aquila": 8,
-"Chieti e Pescara": 12,
+"Chieti e Pescara": 13,
 "Matera": 10,
 "Potenza": 5,
 "Catanzaro": 13,
@@ -2689,14 +2694,6 @@
 "Salerno": 4
 },
 "origine": {
-"Bari_bollettino-3_2.pdf": [
-"https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-iii.html",
-"https://www.uspbari.it/usp/wp-content/uploads/2026/09/Bollettino-Nomine-turno-III_Firmato.pdf"
-],
-"Bari_bollettino-5.pdf": [
-"https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-v.html",
-"https://www.uspbari.it/usp/wp-content/uploads/2026/10/m_pi.AOOUSPBA.REGISTRO-UFFICIALEU.0030260.01-10-2026.pdf"
-],
 "Bari_bollettino-5_2.pdf": [
 "https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-v.html",
 "https://www.uspbari.it/usp/wp-content/uploads/2026/10/Bollettino-Turno-V_Firmato.pdf"
@@ -5088,6 +5085,14 @@
 "Caserta_bollettino-21.pdf": [
 "https://www.uat-caserta.it/2026/12/28/decimo-bollettino-totale-delle-nomine-generato-dal-sistema-informativo-del-ministero-contenente-i-nominativi-dei-destinatari-di-una-proposta-di-contratto-a-tempo-determinato-per-la-s-2026-2027/",
 "https://www.uat-caserta.it/wp-content/uploads/2026/12/Bollettino_TotaleNomine-20261228.pdf"
+],
+"Chieti_e_Pescara_bollettino-13.pdf": [
+"https://www.istruzionechietipescara.it/2026/12/29/bollettino-n-13-nomine-a-tempo-determinato-da-gps-a-s-2026-2027-province-di-chieti-e-pescara/",
+"https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/m_pi.AOOUSPCH-PE.REGISTRO-UFFICIALEU.0042582.29-12-2026.pdf"
+],
+"Chieti_e_Pescara_bollettino-13_2.pdf": [
+"https://www.istruzionechietipescara.it/2026/12/29/bollettino-n-13-nomine-a-tempo-determinato-da-gps-a-s-2026-2027-province-di-chieti-e-pescara/",
+"https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/ALLEGATO-A-CHIETI-Bollettino-Turno-n.-13.pdf"
 ]
 }
 }
