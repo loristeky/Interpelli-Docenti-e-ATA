@@ -310,6 +310,13 @@ def main(argv=None):
                         st = sub.get("text") or ""
                         print(f"      pagina web: {len(st)} car., scadenza letta {sub.get('deadline')!r}, "
                               f"allegati {len(sub.get('doc_urls') or [])}", flush=True)
+                        for pl in (sub.get("platform_links") or []):
+                            print(f"      collegamento a piattaforma: {pl[:140]}", flush=True)
+                        if not sub.get("platform_links"):
+                            hs = [h for h in re.findall(r'href=["\']([^"\']+)["\']', sub.get("html") or "", re.I)
+                                  if re.search(r"axios|nuvola|argo|spaggiari|compila|accedi|modulo", h, re.I)]
+                            for h in list(dict.fromkeys(hs))[:4]:
+                                print(f"      collegamento (non riconosciuto): {h[:140]}", flush=True)
                         t = st
                     except Exception as ex:
                         print(f"      pagina web non letta: {type(ex).__name__}", flush=True)

@@ -1101,6 +1101,18 @@ def _page_title(main_html, page_html):
     return clean_text(m.group(1)) if m else ""
 
 
+def platform_links(page_html, base_url):
+    """Collegamenti, in qualsiasi punto della pagina, alle piattaforme di cui si sa leggere la scadenza (Axios, Nuvola,
+    albo Argo): sono il bottone «Compila»/«Accedi» delle pagine di servizio delle scuole."""
+    out = []
+    for href, _label in A_TAG_RE.findall(page_html or ""):
+        u = urljoin(base_url, html.unescape(href))
+        if (AXIOS_RE.search(u) or NUVOLA_RE.search(u) or NUVOLA_LIST_RE.search(u) or ARGO_ATTO_RE.search(u)) \
+                and u not in out and u.split("#")[0].rstrip("/") != base_url.split("#")[0].rstrip("/"):
+            out.append(u)
+    return out[:3]
+
+
 def analyze_page(page_html, link, rss_published=None):
     """Legge una pagina-avviso e ne estrae i dati. Tutte le date partono dal testo dell'avviso."""
     main_html = main_region(page_html)
@@ -1147,6 +1159,7 @@ def analyze_page(page_html, link, rss_published=None):
         "doc_urls": extract_doc_urls(main_html, link) or extract_doc_urls(page_html, link),
         "img_urls": extract_image_urls(main_html, link),
         "link_urls": extract_followup_links(main_html, link, title=_page_title(main_html, page_html)),
+        "platform_links": platform_links(page_html, link),
         "email": extract_email(text),
         "html": main_html[:20000],
         "page_title": title_from_html(page_html),
@@ -1340,6 +1353,14 @@ def enrich_from_doc(info):
                 sub = fetch_page_details(u, info.get("published") or None, follow=False, hint=info.get("text", ""))
                 if not sub:
                     continue
+                if not sub.get("deadline"):              # pagina di servizio della scuola: il bottone «Compila» porta ad Axios/Nuvola/Argo
+                    for pl in (sub.get("platform_links") or [])[:2]:
+                        sub2 = fetch_page_details(pl, info.get("published") or None, follow=False,
+                                                  hint=(info.get("text", "") + " " + sub.get("text", ""))[:600])
+                        if sub2 and sub2.get("deadline"):
+                            sub["deadline"] = sub2["deadline"]
+                            sub["deadline_src"] = (sub2.get("deadline_src") or "piattaforma")
+                            break
                 if not info.get("doc_url"):
                     info["doc_url"] = sub.get("doc_url") or u
                 if not info.get("email") and sub.get("email"):

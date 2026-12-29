@@ -258,6 +258,10 @@ verifica("allegato ?download=", app.extract_doc_urls(_h, "https://rn.istruzionee
 _pg = "<html><body><nav>menu</nav><article><h1>Interpello</h1><p>Testo.</p></article><div>Documenti</div><div><b>Pubblicato:</b> 21.09.2026 - <b>Revisione:</b> 21.09.2026</div></body></html>"
 verifica("data «Pubblicato:» fuori dall'articolo", app.analyze_page(_pg, "https://ic5piacenza.edu.it/x/")["published"], "2026-09-21")
 
+_sv = '<main><h1>Interpelli</h1></main><div><a class="btn" href="https://serviziweb.axioscloud.it/Pages/Interpelli/Interpelli.aspx?C=COIC844009">Compila</a><a href="/altro">x</a></div>'
+verifica("bottone Compila verso Axios", app.analyze_page(_sv, "https://iccernobbio.edu.it/servizio/interpelli/")["platform_links"],
+         ["https://serviziweb.axioscloud.it/Pages/Interpelli/Interpelli.aspx?C=COIC844009"])
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
