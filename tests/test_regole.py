@@ -253,6 +253,9 @@ app.os_set_tags("abc", {"c_y": "1"})
 verifica("invio diretto dei tag", _chiamate[-1][0] == "PATCH" and _chiamate[-1][2] == {"properties": {"tags": {"c_y": "1"}}}, True)
 app.os_request = _orig
 
+_h = '<a href="https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821">timbro_INTERPELLO A027</a> <a href="/2026/12/16/y/?utm=1">altro</a>'
+verifica("allegato ?download=", app.extract_doc_urls(_h, "https://rn.istruzioneer.gov.it/2026/12/16/x/"), ["https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821"])
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
