@@ -251,10 +251,10 @@ def main(argv=None):
 
     # Diagnostica: per gli uffici con più avvisi senza scadenza si stampa cosa c'è nella pagina e negli allegati,
     # così si capisce come è scritta la scadenza (si legge nel log del giro, non cambia nessun dato)
-    DIAG_OFFICES = ("Firenze", "Bari", "Rovigo", "Catania", "Pisa", "Piacenza", "Brescia", "Varese", "Rimini")
+    DIAG_OFFICES = ("Firenze", "Como", "Cremona", "Piacenza", "Pisa", "Modena")
     KW = re.compile(r"scadenz|entro|termine|presentar|candidatur|disponibilit|manifestar", re.I)
 
-    def spunti(txt, n=3, w=110):
+    def spunti(txt, n=3, w=260):
         out = []
         for m in KW.finditer(txt or ""):
             a = max(0, m.start() - 40)
@@ -280,6 +280,13 @@ def main(argv=None):
                 print(f"DIAG {r[3]} | {r[1]} | errore {type(ex).__name__}", flush=True)
                 continue
             txt = info.get("text") or ""
+            if "Piacenza" in (r[3] or "") and not txt:
+                try:
+                    raw_pg = app.fetch_url(r[1])
+                    print(f"   pagina grezza: {len(raw_pg)} car., anti-robot {app.is_bot_wall(raw_pg)}, "
+                          f"wp-json {'api.w.org' in raw_pg}, inizio «{re.sub(chr(10), ' ', re.sub(r'<script.*?</script>', '', raw_pg, flags=re.S)[:300])}»", flush=True)
+                except Exception as ex:
+                    print(f"   pagina grezza: errore {type(ex).__name__}: {str(ex)[:100]}", flush=True)
             print(f"DIAG {r[3]} | {r[1]} | titolo «{(r[0] or '')[:70]}» | pagina {len(txt)} car., "
                   f"allegati {len(info.get('doc_urls') or [])}, doc_url {(r[9] or '')[:80]!r}", flush=True)
             for sp in spunti(txt):
@@ -457,8 +464,8 @@ def main(argv=None):
                 r[5] = url_date
             elif dl and dl < oggi:
                 r[5] = giorno_prima(dl) or oggi
-            elif r[1] not in known:
-                r[5] = oggi
+            elif r[1] not in known and "piacenza.edu.it" not in (r[1] or ""):
+                r[5] = oggi                              # (le scuole di Piacenza mostrano tutto l'archivio: senza data certa restano senza)
 
     # Riparazione una tantum: avvisi delle scuole di Piacenza (i siti non scrivono la data) segnati «oggi» o «ieri»
     # solo perché ritrovati: data sconosciuta (in fondo all'elenco), non «oggi».
@@ -510,6 +517,13 @@ def main(argv=None):
             print("Tempo massimo per le date di pubblicazione: il resto al prossimo giro", flush=True)
         pool_p.shutdown(wait=False, cancel_futures=True)
     print(f"Date di pubblicazione dalla pagina: provati {len(p_todo)} avvisi, corrette {fixed_p}", flush=True)
+
+    # Scuole di Piacenza: il server non legge la data dalla pagina e l'elenco mostra tutto l'archivio, quindi una data
+    # «recente» è solo il giorno in cui l'avviso è stato ritrovato. Senza una data certa nell'indirizzo, resta vuota.
+    for r in by_url.values():
+        if "piacenza.edu.it" in (r[1] or "") and (r[5] or "") >= p_from and not app.date_from_url(r[1], r[9] or "") \
+                and not re.search(r"/\d{4}/\d{2}/\d{2}/", r[1] or ""):
+            r[5] = ""
 
     if hasattr(app, "reclassify"):                       # regole nuove su classi e destinatario anche per gli avvisi già salvati
         for r in by_url.values():
