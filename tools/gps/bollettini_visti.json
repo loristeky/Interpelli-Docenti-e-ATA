@@ -475,6 +475,7 @@
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/11/Posti-restituiti-allesito-del-XIX-turno-16.11.2026.pdf",
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/12/Bollettino-XXIII-turno-GPS-10.12.2026.pdf",
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/12/Bollettino-XXIV-turno-GPS-18.12.2026.pdf",
+"https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/12/Bollettino-XXV-turno-GPS-2.pdf",
 "https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/12/Posti-restituiti-allesito-del-XXIII-turno-di-nomina-GPS.pdf",
 "https://pc.istruzioneer.gov.it/2026/08/31/nomine-a-tempo-determinato-a-s-2026-2027-esito-primo-turno/",
 "https://pc.istruzioneer.gov.it/2026/09/11/nomine-a-tempo-determinato-a-s-2026-2027-esito-secondo-turno/",
@@ -2616,7 +2617,7 @@
 "Teramo": 9,
 "Viterbo": 11,
 "Roma": 11,
-"Padova": 28,
+"Padova": 29,
 "Lucca": 9,
 "Napoli": 7,
 "Latina": 8,
@@ -2694,10 +2695,6 @@
 "Salerno": 4
 },
 "origine": {
-"Bari_bollettino-5_2.pdf": [
-"https://www.uspbari.it/usp/individuazione-destinatari-della-proposta-di-stipula-del-contratto-a-tempo-determinato-da-gps-della-t-di-bari-per-la-s-20262027-turno-v.html",
-"https://www.uspbari.it/usp/wp-content/uploads/2026/10/Bollettino-Turno-V_Firmato.pdf"
-],
 "Bergamo_bollettino-3.pdf": [
 "https://www.mim.gov.it/web/bergamo/-/nomine-a-tempo-determinato-da-gae-e-gps-a-s-2026-27-bollettino-n-3",
 "https://www.mim.gov.it/documents/9081047/10244551/m_pi.AOOUSPBG.REGISTRO+DECRETI%28R%29.0000629.31-08-2026.pdf/f2361582-a11d-0ef9-2cef-5530249b8897?version=1.0&t=1788196628103"
@@ -5093,6 +5090,10 @@
 "Chieti_e_Pescara_bollettino-13_2.pdf": [
 "https://www.istruzionechietipescara.it/2026/12/29/bollettino-n-13-nomine-a-tempo-determinato-da-gps-a-s-2026-2027-province-di-chieti-e-pescara/",
 "https://www.istruzionechietipescara.it/wp-content/uploads/2026/12/ALLEGATO-A-CHIETI-Bollettino-Turno-n.-13.pdf"
+],
+"Padova_bollettino-29.pdf": [
+"https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/12/Bollettino-XXV-turno-GPS-2.pdf",
+"https://padova.istruzioneveneto.gov.it/wp-content/uploads/2026/12/Bollettino-XXV-turno-GPS-2.pdf"
 ]
 }
 }
