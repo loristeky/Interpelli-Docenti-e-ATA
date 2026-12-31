@@ -1,6 +1,6 @@
-# Interpelli Scuola – Interpelli Docenti e ATA
+# Interpelli Scuola Docenti ATA
 
-**Interpelli Scuola** è l'app gratuita per cercare le supplenze in tutta Italia: raccoglie in un unico elenco gli interpelli e gli avvisi di messa a disposizione pubblicati dagli Uffici Scolastici e dalle scuole, per docenti di ogni ordine e grado, sostegno e personale ATA.
+**Interpelli Scuola Docenti ATA** è l'app gratuita per cercare le supplenze in tutta Italia: raccoglie in un unico elenco gli interpelli e gli avvisi di messa a disposizione pubblicati dagli Uffici Scolastici e dalle scuole, per docenti di ogni ordine e grado, sostegno e personale ATA.
 
 📲 **[Scarica su Google Play](https://play.google.com/store/apps/details?id=it.interpelliscuola.interpelli_scuola)** · 🌐 [Sito web](https://loristeky.github.io/Interpelli-Docenti-e-ATA/) · 🔒 [Privacy](https://loristeky.github.io/Interpelli-Docenti-e-ATA/privacy.html)
 

@@ -1,4 +1,4 @@
-# Informativa sulla privacy – Interpelli Scuola
+# Informativa sulla privacy – Interpelli Scuola Docenti ATA
 
 Ultimo aggiornamento: 23 dicembre 2026
 
