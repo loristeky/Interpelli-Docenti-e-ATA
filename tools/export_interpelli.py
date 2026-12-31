@@ -268,6 +268,22 @@ def main(argv=None):
     if os.environ.get("INTERPELLI_DIAG", "1") == "1":
         recent_lim = (date.today() - timedelta(days=20)).isoformat()
         picked = []
+        try:                                      # Argo Mad-Interpello: dove prende i dati la pagina (solo file pubblici della pagina)
+            base = "https://madinterpello.portaleargo.it/"
+            raw = app.fetch_url(base + "index.html")
+            idx = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
+            srcs = re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', idx, re.I)
+            print(f"DIAG Argo Mad-Interpello: index {len(idx)} car., script {srcs[:6]}", flush=True)
+            for sj in srcs[:3]:
+                if sj.startswith("//") or ("://" in sj and "portaleargo.it" not in sj):
+                    continue
+                jr = app.fetch_url(sj if "://" in sj else base + sj.lstrip("/"))
+                js = jr.decode("utf-8", "replace") if isinstance(jr, bytes) else str(jr)
+                api = sorted(set(re.findall(r"https://[\w.-]*portaleargo\.it[\w./-]*", js)))[:12]
+                rest = sorted(set(re.findall(r'["\'](/?(?:api|rest|public)[\w./-]*interpell[\w./-]*)["\']', js, re.I)))[:12]
+                print(f"DIAG   {sj[:60]}: {len(js)} car., indirizzi {api}, percorsi {rest}", flush=True)
+        except Exception as ex:
+            print(f"DIAG Argo Mad-Interpello: errore {type(ex).__name__}: {str(ex)[:100]}", flush=True)
         for off in DIAG_OFFICES:
             cand = [r for r in by_url.values() if not r[6] and off in (r[3] or "") and (r[5] or "") >= recent_lim]
             cand.sort(key=lambda r: r[5] or "", reverse=True)
