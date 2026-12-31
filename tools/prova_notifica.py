@@ -54,18 +54,23 @@ def prova_mirata(key, classe, ufficio):
     app = util.module_from_spec(spec)
     spec.loader.exec_module(app)
     riga = ["Interpello di prova", "https://www.mim.gov.it/", "", ufficio, "DOCENTI", "", None, classe, "", "", ""]
+    players = push_onesignal.list_players(key, APP_ID)
+    if players is None:
+        print("Elenco telefoni non leggibile (chiave o rete).")
+        return 1
+    ids = push_onesignal.recipients(app, riga, players)
+    print(f"Telefoni registrati con preferenze: {len(players)}; destinatari per {classe} / {ufficio}: {len(ids)}")
     esiti = 0
-    for p in push_onesignal.build_payloads(app, riga, APP_ID):
-        p["headings"] = p["contents"] = {"en": "PROVA mirata", "it": "PROVA mirata"}
+    for p in push_onesignal.build_payloads(app, riga, APP_ID, ids):
+        p["headings"] = {"en": "PROVA mirata", "it": "PROVA mirata"}
         p["contents"] = {"en": f"Avviso finto per {classe} - {ufficio}", "it": f"Avviso finto per {classe} - {ufficio}"}
         p["collapse_id"] = "prova-mirata"
-        filtri = ", ".join(f["key"] for f in p["filters"])
         try:
             r = push_onesignal.post(p, key)
-            print(f"Filtri [{filtri}] -> {json.dumps(r)[:200]}")
+            print(f"Invio a {len(p['include_subscription_ids'])} telefoni -> {json.dumps(r)[:200]}")
             esiti += 1 if r.get("id") else 0
         except urllib.error.HTTPError as ex:
-            print(f"Filtri [{filtri}] -> HTTP {ex.code} {ex.read().decode('utf-8', 'replace')[:200]}")
+            print(f"Invio -> HTTP {ex.code} {ex.read().decode('utf-8', 'replace')[:200]}")
     print("Invii accettati con destinatari:", esiti)
     return 0 if esiti else 1
 

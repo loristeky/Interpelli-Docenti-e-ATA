@@ -156,17 +156,26 @@ verifica("titolo dalla pagina", app.title_from_html("<h1>Interpello su posto com
 
 # notifiche push: tag dell'app e invii del server
 verifica("tag: classi e province", app.push_tags(["A028", "adee"], ["Reggio Emilia"]),
-         {"c_a028": "1", "c_adee": "1", "p_reggioemilia": "1"})
+         {"c_tutte": "|a028|adee|", "p_tutte": "|reggioemilia|"})
 verifica("tag: senza scelte si riceve tutto", app.push_tags([], []), {"c_tutte": "1", "p_tutte": "1"})
 verifica("provincia dall'ufficio", app.push_province("USP Piacenza"), "Piacenza")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import push_onesignal as _push
 _riga = ["Interpello sostegno primaria", "https://x.it/a", "Emilia-Romagna", "USP Piacenza", "DOCENTI", "2026-12-22",
          "2026-12-30 09:00", "ADEE", "", "", ""]
-_pl = _push.build_payloads(app, _riga, "APP")
-verifica("invii: 2 classi x 2 province", len(_pl), 4)
-verifica("invii: filtri classe e provincia", [f["key"] for f in _pl[0]["filters"]], ["c_adee", "p_piacenza"])
+_gioc = [("n1", {"adee"}, {"piacenza"}), ("n2", {"tutte"}, {"tutte"}), ("n3", {"a028"}, {"piacenza"}),
+         ("n4", {"adee"}, {"roma"}), ("n5", {"adee", "a028"}, {"tutte"})]
+verifica("destinatari: classe e provincia", _push.recipients(app, _riga, _gioc), ["n1", "n2", "n5"])
+verifica("tag nuovi letti", _push.phone_prefs({"c_tutte": "|a028|adee|", "p_tutte": "|piacenza|"}), ({"a028", "adee"}, {"piacenza"}))
+verifica("tag «1» = tutte", _push.phone_prefs({"c_tutte": "1", "p_tutte": "1"}), ({"tutte"}, {"tutte"}))
+verifica("tag vecchi (1.1.3)", _push.phone_prefs({"c_adee": "1", "p_piacenza": "1"}), ({"adee"}, {"piacenza"}))
+verifica("tag vuoti", _push.phone_prefs({}), (set(), set()))
+_pl = _push.build_payloads(app, _riga, "APP", ["n1", "n2"])
+verifica("invii: un solo invio", len(_pl), 1)
+verifica("invii: destinatari", _pl[0]["include_subscription_ids"], ["n1", "n2"])
+verifica("invii: oltre 1000 si divide", len(_push.build_payloads(app, _riga, "APP", [str(i) for i in range(2500)])), 3)
 verifica("invii: testo con scadenza", "Scadenza: 30/12 ore 09:00" in _pl[0]["contents"]["it"], True)
+_push.PLAYERS_FOR_TEST = _gioc
 _visti = {"https://x.it/a"}
 os.environ["PUSH_DRY_RUN"] = "1"
 verifica("primo giro: niente invii, solo segni", _push.notify_new(app, [_riga], _visti), 0)
@@ -175,6 +184,7 @@ _nuova = list(_riga); _nuova[1] = "https://x.it/b"; _nuova[5] = date.today().iso
 verifica("giro successivo: un invio per l'avviso nuovo", _push.notify_new(app, [_riga, _nuova], _visti), 1)
 verifica("avviso nuovo segnato", "https://x.it/b|push" in _visti, True)
 del os.environ["PUSH_DRY_RUN"]
+_push.PLAYERS_FOR_TEST = None
 
 
 # Nuvola: link dell'elenco della scuola (senza codice dell'avviso) -> si sceglie l'avviso dal titolo
@@ -249,8 +259,6 @@ _chiamate = []
 _orig = app.os_request
 app.os_request = lambda m, u, b=None, timeout=15: (_chiamate.append((m, u, b)) or (200, {"properties": {"tags": {"c_x": "1"}}}))
 verifica("tag sul server letti", app.os_get_tags("abc"), {"c_x": "1"})
-app.os_set_tags("abc", {"c_y": "1"})
-verifica("invio diretto dei tag", _chiamate[-1][0] == "PATCH" and _chiamate[-1][2] == {"properties": {"tags": {"c_y": "1"}}}, True)
 app.os_request = _orig
 
 _h = '<a href="https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821">timbro_INTERPELLO A027</a> <a href="/2026/12/16/y/?utm=1">altro</a>'

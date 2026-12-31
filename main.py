@@ -867,10 +867,6 @@ def os_get_tags(onesignal_id):
     return None
 
 
-def os_set_tags(onesignal_id, tags):
-    return os_request("PATCH", os_user_url(onesignal_id), {"properties": {"tags": tags}})[0]
-
-
 def refine_published(published, link, doc_url=""):
     """Se la data di pubblicazione è di oggi o di ieri (spesso è solo il giorno in cui l'avviso è stato trovato) e
     l'indirizzo dice una data più vecchia, vale quella dell'indirizzo."""
@@ -2819,22 +2815,24 @@ def push_province(source):
     return re.sub(r"^\s*(?:USP|UST|AT|Ambito territoriale)\s+", "", str(source or ""), flags=re.I).strip()
 
 
+PUSH_TAG_LIMIT = 100          # lunghezza massima del valore di un tag (resta ampiamente sotto i limiti di OneSignal)
+
+
+def _push_list(values):
+    """['a028', 'adee'] -> '|a028|adee|' (senza superare PUSH_TAG_LIMIT); vuoto -> '1' = «tutte»."""
+    out = "|"
+    for v in values:
+        k = push_slug(v)
+        if k and f"|{k}|" not in out and len(out) + len(k) + 1 <= PUSH_TAG_LIMIT:
+            out += k + "|"
+    return out if len(out) > 1 else "1"
+
+
 def push_tags(classes, provinces):
-    """Tag da dare al telefono. Senza classi o senza province si ricevono tutte (c_tutte / p_tutte)."""
-    tags = {}
-    for c in classes or []:
-        k = push_slug(c)
-        if k:
-            tags["c_" + k] = "1"
-    for pv in provinces or []:
-        k = push_slug(pv)
-        if k:
-            tags["p_" + k] = "1"
-    if not any(k.startswith("c_") for k in tags):
-        tags["c_tutte"] = "1"
-    if not any(k.startswith("p_") for k in tags):
-        tags["p_tutte"] = "1"
-    return tags
+    """Tag da dare al telefono: solo DUE (il piano gratuito di OneSignal ne ammette 6 in tutto), con l'elenco dentro.
+    I nomi sono quelli storici (c_tutte = classi, p_tutte = province) per non occupare altri posti: il valore «1»
+    vuol dire «tutte», «|a028|adee|» l'elenco scelto. Il server legge i telefoni e decide a chi mandare ogni avviso."""
+    return {"c_tutte": _push_list(classes or []), "p_tutte": _push_list(provinces or [])}
 
 
 def matches_classes(title, cdc, classes):
@@ -6398,14 +6396,14 @@ def build(page: ft.Page, raw_prefs=None):
                     try:                                   # controllo sul SERVER di OneSignal (non solo sul telefono)
                         sid = await svc.user.get_onesignal_id(timeout=10)
                         if sid:
-                            srv = await asyncio.to_thread(os_get_tags, sid)
-                            if srv is None or any(k not in srv for k in tags):
-                                st = await asyncio.to_thread(os_set_tags, sid, tags)     # invio diretto dei tag
-                                await asyncio.sleep(2)
+                            srv = None
+                            for _ in range(4):               # l'SDK manda i tag a gruppi, dopo qualche secondo: si aspetta
                                 srv = await asyncio.to_thread(os_get_tags, sid)
-                                prefs["push_check"] += f" · invio diretto {st}"
+                                if srv is not None and all(srv.get(k) == v for k, v in tags.items()):
+                                    break
+                                await asyncio.sleep(4)
                             if srv is not None:
-                                prefs["push_check"] += f" · sul server {sum(1 for k in tags if k in srv)}/{len(tags)}"
+                                prefs["push_check"] += f" · sul server {sum(1 for k, v in tags.items() if srv.get(k) == v)}/{len(tags)}"
                             else:
                                 prefs["push_check"] += " · server non verificabile"
                         else:
