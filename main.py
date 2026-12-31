@@ -6398,12 +6398,20 @@ def build(page: ft.Page, raw_prefs=None):
                     try:                                   # controllo sul SERVER di OneSignal (non solo sul telefono)
                         sid = await svc.user.get_onesignal_id(timeout=10)
                         if sid:
-                            srv = await asyncio.to_thread(os_get_tags, sid)
-                            if srv is None or any(k not in srv for k in tags):
-                                st = await asyncio.to_thread(os_set_tags, sid, tags)     # invio diretto dei tag
-                                await asyncio.sleep(2)
+                            srv = None
+                            for _ in range(4):               # l'SDK manda i tag a gruppi, dopo qualche secondo: si aspetta
                                 srv = await asyncio.to_thread(os_get_tags, sid)
+                                if srv is not None and all(k in srv for k in tags):
+                                    break
+                                await asyncio.sleep(4)
+                            if srv is None or any(k not in srv for k in tags):
+                                st = await asyncio.to_thread(os_set_tags, sid, tags)     # ultimo tentativo: invio diretto
                                 prefs["push_check"] += f" · invio diretto {st}"
+                                for _ in range(3):
+                                    await asyncio.sleep(4)
+                                    srv = await asyncio.to_thread(os_get_tags, sid)
+                                    if srv is not None and all(k in srv for k in tags):
+                                        break
                             if srv is not None:
                                 prefs["push_check"] += f" · sul server {sum(1 for k in tags if k in srv)}/{len(tags)}"
                             else:
