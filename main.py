@@ -3290,7 +3290,7 @@ def build_mailto(email, title, cdc, name, phone):
 # ----------------------------------------------------------------------------
 def build(page: ft.Page, raw_prefs=None):
     try:
-        page.title = "Interpelli Scuola"
+        page.title = "Interpelli Scuola Docenti ATA"
         page.theme_mode = ft.ThemeMode.SYSTEM
         page.theme = ft.Theme(color_scheme_seed=BRAND_LIGHT, use_material3=True)
         page.dark_theme = ft.Theme(color_scheme_seed=BRAND_LIGHT, use_material3=True)

@@ -48,10 +48,10 @@ ol.steps{padding-left:20px}ol.steps li{margin:0 0 10px}
 """
 
 
-SITE_DATE = "2026-12-29"        # data di ultimo aggiornamento del sito (sitemap): da cambiare quando cambiano i contenuti
+SITE_DATE = "2026-12-31"        # data di ultimo aggiornamento del sito (sitemap): da cambiare quando cambiano i contenuti
 LD = ('<script type="application/ld+json">\n' + json.dumps({
-    "@context": "https://schema.org", "@type": "MobileApplication", "name": "Interpelli Scuola",
-    "alternateName": "Interpelli Docenti e ATA", "applicationCategory": "EducationalApplication",
+    "@context": "https://schema.org", "@type": "MobileApplication", "name": "Interpelli Scuola Docenti ATA",
+    "alternateName": ["Interpelli Scuola", "Interpelli Docenti e ATA"], "applicationCategory": "EducationalApplication",
     "operatingSystem": "Android, Windows", "inLanguage": "it",
     "description": "App gratuita per cercare gli interpelli e le supplenze di docenti e personale ATA pubblicati dagli "
                    "Uffici Scolastici e dalle scuole di tutta Italia, con scadenze, filtri per classe di concorso, "
@@ -82,7 +82,7 @@ def page(path, title, desc, body, hero=""):
 {LD if path == "index.html" else ""}</head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="index.html"><img src="icon.png" alt="" width="34" height="34">Interpelli Scuola</a>
+<a class="brand" href="index.html"><img src="icon.png" alt="" width="34" height="34">Interpelli Scuola Docenti ATA</a>
 <nav><a href="guida.html">Guida</a><a href="privacy.html">Privacy</a><a href="{PLAY}">Google Play</a></nav>
 </div></header>
 {hero}
@@ -107,7 +107,7 @@ def index():
 </div></div>"""
     body = """
 <section>
-<h2>Cosa fa Interpelli Scuola</h2>
+<h2>Cosa fa Interpelli Scuola Docenti ATA</h2>
 <div class="grid">
 <div class="card"><h3>Un solo elenco</h3><p>Raccoglie gli interpelli pubblicati dagli Uffici Scolastici e dalle scuole di tutta Italia e li aggiorna più volte al giorno.</p></div>
 <div class="card"><h3>Filtro «Per me»</h3><p>Scegli le tue classi di concorso e vedi solo gli avvisi che ti interessano, per regione e provincia.</p></div>
@@ -125,7 +125,7 @@ def index():
 <p><strong>App indipendente.</strong> Interpelli Scuola non è un servizio ufficiale: legge pagine pubbliche e rimanda sempre all'avviso originale. Prima di candidarti controlla la scadenza sulla fonte.</p>
 </section>
 """
-    page("index.html", "Interpelli Scuola – interpelli per supplenze docenti e ATA",
+    page("index.html", "Interpelli Scuola Docenti ATA – interpelli e supplenze",
          "App gratuita per cercare gli interpelli delle supplenze di docenti e ATA in tutta Italia, con scadenze, filtri per classe di concorso e GPS.",
          body, hero)
 
@@ -156,15 +156,15 @@ def guida():
 <p>Apri una <a href="{ISSUES}">segnalazione su GitHub</a> indicando l'avviso e, se puoi, il link alla fonte. Per richieste sui dati personali usa il contatto indicato nell'<a href="privacy.html">informativa sulla privacy</a>.</p>
 </section>
 """
-    page("guida.html", "Guida – Interpelli Scuola",
-         "Come usare Interpelli Scuola: scegliere le classi di concorso, filtrare gli interpelli, controllare le scadenze, candidarsi e usare le GPS.", body)
+    page("guida.html", "Guida – Interpelli Scuola Docenti ATA",
+         "Come usare Interpelli Scuola Docenti ATA: scegliere le classi di concorso, filtrare gli interpelli, controllare le scadenze, candidarsi e usare le GPS.", body)
 
 
 def privacy():
     src = open(os.path.join(ROOT, "privacy-policy.md"), encoding="utf-8").read()
     body = markdown.markdown(src, extensions=["tables"])
     body = re.sub(r"https://github\.com/[^\s\"<]*privacy-policy\.md", f"{BASE}/privacy.html", body)
-    page("privacy.html", "Informativa sulla privacy – Interpelli Scuola",
+    page("privacy.html", "Informativa sulla privacy – Interpelli Scuola Docenti ATA",
          "Informativa sulla privacy di Interpelli Scuola: nessun account, nessuna pubblicità, i tuoi dati restano sul tuo telefono.",
          f'<section class="doc">{body}</section>')
 
