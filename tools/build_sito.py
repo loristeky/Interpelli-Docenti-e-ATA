@@ -1,5 +1,6 @@
 """Genera il sito statico in docs/ (GitHub Pages): presentazione, guida, informativa privacy, sitemap.
 Uso: python tools/build_sito.py   (rigenera soprattutto la pagina privacy da privacy-policy.md)"""
+import ast
 import html
 import json
 import os
@@ -122,10 +123,15 @@ def index():
 <h2>Per chi è</h2>
 <p>Per chi cerca supplenze nella scuola: docenti di ogni ordine e grado, personale di sostegno e personale ATA (collaboratori scolastici, assistenti amministrativi e tecnici). Se cerchi un <strong>interpello per supplenza</strong> o ti chiedi <strong>dove conviene fare le GPS</strong>, l'app ti mostra gli avvisi aperti e le province dove si sono chiamati più candidati.</p>
 </section>
+<section>
+<h2>Interpelli per regione</h2>
+<p>__REGIONI__</p>
+</section>
 <section class="note">
 <p><strong>App indipendente.</strong> Interpelli Scuola non è un servizio ufficiale: legge pagine pubbliche e rimanda sempre all'avviso originale. Prima di candidarti controlla la scadenza sulla fonte.</p>
 </section>
 """
+    body = body.replace("__REGIONI__", " · ".join(f'<a href="{slug_regione(r)}">{html.escape(r)}</a>' for r in fonti_regioni()))
     page("index.html", "Interpelli Scuola Docenti ATA – interpelli e supplenze",
          "App gratuita per cercare gli interpelli delle supplenze di docenti e ATA in tutta Italia, con scadenze, filtri per classe di concorso e GPS.",
          body, hero)
@@ -170,6 +176,58 @@ def privacy():
          f'<section class="doc">{body}</section>')
 
 
+def fonti_regioni():
+    """Regioni e uffici letti da SOURCES in main.py (senza eseguirlo): {regione: [(ufficio, indirizzo)]}."""
+    tree = ast.parse(open(os.path.join(ROOT, "main.py"), encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "SOURCES" for t in node.targets):
+            out = {}
+            for k, v in zip(node.value.keys, node.value.values):
+                righe = []
+                for t in v.elts:
+                    nome, url = t.elts[0].value, t.elts[1].value
+                    righe.append((nome, re.sub(r"/feed/?$", "/", url)))
+                out[k.value] = righe
+            return out
+    return {}
+
+
+def slug_regione(nome):
+    return "interpelli-" + re.sub(r"[^a-z0-9]+", "-", nome.lower()).strip("-") + ".html"
+
+
+def regioni():
+    fonti = fonti_regioni()
+    for reg, uffici in fonti.items():
+        vicini = [r for r in fonti if r != reg]
+        elenco = "".join(f'<li><a href="{html.escape(u)}" rel="noopener">{html.escape(n)}</a></li>' for n, u in uffici)
+        altre = " · ".join(f'<a href="{slug_regione(r)}">{html.escape(r)}</a>' for r in vicini)
+        body = f"""
+<section class="doc">
+<h1>Interpelli e supplenze in {html.escape(reg)}</h1>
+<p>In {html.escape(reg)} gli interpelli per le supplenze di docenti e personale ATA sono pubblicati dagli Uffici scolastici provinciali e dalle singole scuole, ognuno sul proprio sito. Interpelli Scuola Docenti ATA li raccoglie in un unico elenco, con la scadenza e la classe di concorso di ogni avviso.</p>
+<h2>Dove sono pubblicati</h2>
+<p>L'app controlla queste pagine ufficiali ({len(uffici)} {"fonte" if len(uffici) == 1 else "fonti"} per la regione):</p>
+<ul>{elenco}</ul>
+<p class="mut">Oltre agli uffici provinciali, l'app legge anche gli avvisi delle scuole e delle piattaforme che li ospitano, quando sono collegati da queste pagine e dal portale del Ministero.</p>
+<h2>Come trovare gli interpelli per {html.escape(reg)}</h2>
+<ol class="steps">
+<li>Scarica l'app da <a href="{PLAY}">Google Play</a>.</li>
+<li>Nel menù ☰ → «Le mie classi» scegli le tue classi di concorso.</li>
+<li>Apri «Filtri» e seleziona la regione «{html.escape(reg)}» e, se vuoi, la provincia.</li>
+<li>Attiva le notifiche per ricevere un avviso quando esce un nuovo interpello per le tue classi.</li>
+</ol>
+<p class="note">Prima di candidarti controlla sempre la scadenza e le istruzioni sull'avviso originale: l'app è indipendente e non governativa.</p>
+<h2>Altre regioni</h2>
+<p>{altre}</p>
+</section>
+"""
+        page(slug_regione(reg), f"Interpelli e supplenze {reg} – docenti e ATA",
+             f"Interpelli per supplenze di docenti e ATA in {reg}: dove sono pubblicati dagli Uffici scolastici e come cercarli per classe di concorso con l'app Interpelli Scuola.",
+             body)
+    return list(fonti)
+
+
 def extras():
     with open(os.path.join(DOCS, "stile.css"), "w", encoding="utf-8") as f:
         f.write(CSS)
@@ -177,7 +235,7 @@ def extras():
     im.resize((192, 192)).save(os.path.join(DOCS, "icon.png"), optimize=True)
     lg = Image.open(os.path.join(ROOT, "assets", "logo.png")).convert("RGBA")
     lg.resize((512, 512)).save(os.path.join(DOCS, "logo.png"), optimize=True)
-    urls = ["", "guida.html", "privacy.html"]
+    urls = ["", "guida.html", "privacy.html"] + [slug_regione(r) for r in fonti_regioni()]
     with open(os.path.join(DOCS, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + "".join(f"<url><loc>{BASE}/{u}</loc><lastmod>{SITE_DATE}</lastmod></url>\n" for u in urls) + "</urlset>\n")
@@ -192,4 +250,6 @@ if __name__ == "__main__":
     index()
     guida()
     privacy()
+    n = len(regioni())
+    print(f'{n} pagine regionali')
     print("Sito generato in docs/")
