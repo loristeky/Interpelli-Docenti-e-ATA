@@ -704,15 +704,16 @@ CDC_PHRASES = [
     (re.compile(r"educazione\s+motoria|\bed\.?\s*motoria|insegnante\s+di\s+motoria", re.I), "EEEM"),
 ]
 _GAP = r"[^,;.:()\n]{0,45}"
+_GAPC = r"[^;.:()\n]{0,45}"       # come _GAP ma ammette la virgola: «1 posto sostegno, scuola primaria»
 CDC_LEVEL_PHRASES = [      # (sostegno?, regex di ordine libero) -> classe: usate solo se nel testo non c'è nessun codice
     (re.compile(r"montessori" + _GAP + r"infanzia|infanzia" + _GAP + r"montessori", re.I), "AAHN"),
     (re.compile(r"montessori" + _GAP + r"primari\w*|primari\w*" + _GAP + r"montessori", re.I), "EEHN"),
-    (re.compile(r"sostegno" + _GAP + r"(?:infanzia|dell.infanzia)|(?:infanzia|dell.infanzia)" + _GAP + r"sostegno", re.I), "ADAA"),
-    (re.compile(r"sostegno" + _GAP + r"primari\w*|primari\w*" + _GAP + r"sostegno", re.I), "ADEE"),
-    (re.compile(r"sostegno" + _GAP + r"(?:secondari\w*|sec\.?)" + _GAP + r"(?:II|2|secondo)\s*(?:°|\^)?\s*grado|"
-                r"sostegno" + _GAP + r"(?:II|2|secondo)\s*(?:°|\^)?\s*grado", re.I), "ADSS"),
-    (re.compile(r"sostegno" + _GAP + r"(?:secondari\w*|sec\.?)" + _GAP + r"(?:I|1|primo)\s*(?:°|\^)?\s*grado|"
-                r"sostegno" + _GAP + r"(?:I|1|primo)\s*(?:°|\^)?\s*grado", re.I), "ADMM"),
+    (re.compile(r"sostegno" + _GAPC + r"(?:infanzia|dell.infanzia)|(?:infanzia|dell.infanzia)" + _GAPC + r"sostegno", re.I), "ADAA"),
+    (re.compile(r"sostegno" + _GAPC + r"primari\w*|primari\w*" + _GAPC + r"sostegno", re.I), "ADEE"),
+    (re.compile(r"sostegno" + _GAPC + r"(?:secondari\w*|sec\.?)" + _GAPC + r"(?:II|2|secondo)\s*(?:°|\^)?\s*grado|"
+                r"sostegno" + _GAPC + r"(?:II|2|secondo)\s*(?:°|\^)?\s*grado", re.I), "ADSS"),
+    (re.compile(r"sostegno" + _GAPC + r"(?:secondari\w*|sec\.?)" + _GAPC + r"(?:I|1|primo)\s*(?:°|\^)?\s*grado|"
+                r"sostegno" + _GAPC + r"(?:I|1|primo)\s*(?:°|\^)?\s*grado", re.I), "ADMM"),
     (re.compile(r"(?:posto\s+comune|comune)" + _GAP + r"(?:scuola\s+)?(?:dell.)?infanzia|infanzia" + _GAP + r"(?:posto\s+)?comune", re.I), "AAAA"),
     (re.compile(r"(?:posto\s+comune|comune)" + _GAP + r"(?:scuola\s+)?primari\w*|primari\w*" + _GAP + r"(?:posto\s+)?comune", re.I), "EEEE"),
 ]
@@ -1109,6 +1110,21 @@ def platform_links(page_html, base_url):
     return out[:3]
 
 
+LEAD_RE = re.compile(r"Si\s+pubblic\w+\s+l.interpell\w+\s+(?:dell.\s*|della\s+|del\s+|di\s+)?(\S.{4,160}?)(?:\.\s|\s*$)", re.I)
+
+
+def find_lead(page_html, text):
+    """Sottotitolo delle pagine mim.gov.it: «Si pubblica l'interpello dell'IC di Nave, 1 posto sostegno, scuola primaria,
+    12 h» -> «IC di Nave, 1 posto sostegno, scuola primaria, 12 h» (scuola, posto, ordine e ore)."""
+    metas = " ".join(html.unescape(x) for x in re.findall(
+        r'<meta\b[^>]*(?:name|property)=["\'](?:description|og:description)["\'][^>]*content=["\']([^"\']*)', page_html or "", re.I))
+    for src in (text or "", metas):
+        m = LEAD_RE.search(re.sub(r"\s+", " ", src))
+        if m:
+            return re.split(r"\s+(?:Link|Categori\w*|Allegat\w*|Scarica|Documento)\b", m.group(1))[0].strip(" ,;")
+    return ""
+
+
 def analyze_page(page_html, link, rss_published=None):
     """Legge una pagina-avviso e ne estrae i dati. Tutte le date partono dal testo dell'avviso."""
     main_html = main_region(page_html)
@@ -1159,6 +1175,7 @@ def analyze_page(page_html, link, rss_published=None):
         "email": extract_email(text),
         "html": main_html[:20000],
         "page_title": title_from_html(page_html),
+        "lead": find_lead(page_html, text[:1500]),
     }
 
 
@@ -2652,6 +2669,8 @@ def parse_source_page(region, source_name, url, known, deep=False):
                     "deadline": None, "doc_url": "", "email": ""}
         if GENERIC_TITLE_RE.match(title) and info.get("text"):
             title = title_from_text(info["text"]) or title
+        if info.get("lead") and info["lead"].lower() not in title.lower():
+            title = f"{title} – {info['lead']}"[:230]       # scuola, posto, ordine e ore dal sottotitolo della pagina
         target = detect_target(title, info["text"])
         cdc = detect_cdc(title, info["text"])
         post_type = info["post_type"]
