@@ -264,6 +264,8 @@ app.os_request = _orig
 # pagine mim.gov.it: sottotitolo «Si pubblica l'interpello dell'IC di Nave, 1 posto sostegno, scuola primaria, 12 h»
 _mim = "<html><body><main><h1>Avviso di interpello per conferimento di una supplenza fuori graduatoria</h1><p><i>Si pubblica l\u2019interpello dell\u2019IC di Nave, 1 posto sostegno, scuola primaria, 12 h</i></p><p>Link al sito dell\u2019IC di Nave</p></main></body></html>"
 verifica("sottotitolo mim.gov.it", app.analyze_page(_mim, "https://www.mim.gov.it/x")["lead"], "IC di Nave, 1 posto sostegno, scuola primaria, 12 h")
+_mim2 = "<html><body><div class='t'><h1>Avviso di interpello</h1><p>Si pubblica l\u2019interpello dell\u2019IC di Nave, 1 posto sostegno, scuola primaria, 12 h</p></div><div class='corpo'><p>Link al sito dell\u2019IC di Nave</p><p>Categorie: Interpelli</p></div></body></html>"
+verifica("sottotitolo fuori dal corpo", app.find_lead(_mim2, "Link al sito dell\u2019IC di Nave Categorie: Interpelli"), "IC di Nave, 1 posto sostegno, scuola primaria, 12 h")
 verifica("classe dal sottotitolo con virgole", app.detect_cdc("Avviso – IC di Nave, 1 posto sostegno, scuola primaria, 12 h", ""), "ADEE")
 
 _h = '<a href="https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821">timbro_INTERPELLO A027</a> <a href="/2026/12/16/y/?utm=1">altro</a>'
