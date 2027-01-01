@@ -159,6 +159,11 @@ def main(argv=None):
         if not r[6] and "mim.gov.it" in (r[1] or "") and (r[1] + "|n1" not in tried or r[1] + "|x3" not in tried):
             tried.discard(r[1] + suffix)
             tried.discard(r[1])
+    # Pagine del Ministero con titolo generico: si rilegge una volta il sottotitolo («IC di Nave, 1 posto sostegno, ... 12 h»)
+    for r in by_url.values():
+        if "mim.gov.it" in (r[1] or "") and not r[6] and r[1] + "|l1" not in tried:
+            tried.discard(r[1] + suffix)
+            tried.discard(r[1])
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]
     todo.sort(key=lambda r: 0 if "portaleargo.it/albopretorio" in (r[1] or "") else 1)
     todo = todo[:RECHECK]
@@ -225,6 +230,14 @@ def main(argv=None):
             tried.add(r[1])
             tried.add(r[1] + suffix)
             if "mim.gov.it" in (r[1] or ""):
+                tried.add(r[1] + "|l1")
+                lead = (again or {}).get("lead") or ""
+                if lead and lead.lower() not in (r[0] or "").lower():
+                    r[0] = f"{r[0]} – {lead}"[:230]
+                    if not r[7]:
+                        r[7] = app.detect_cdc(r[0], "")
+                    if r[8] in ("", "Non specificato", "Posto Ordinario / Altro") and "sostegno" in lead.lower():
+                        r[8] = "Posto di Sostegno"
                 tried.add(r[1] + "|n1")
                 tried.add(r[1] + "|x3")
                 if info.get("deadline") and "nuvola" in (info.get("deadline_src") or "").lower() and diag_argo < 6:
