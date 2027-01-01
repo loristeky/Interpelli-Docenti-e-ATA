@@ -3232,20 +3232,20 @@ def gps_points_access(voto, lode=False):
     return pts
 
 
-# Abilitazione dei percorsi da 30/60 CFU (DPCM 4 agosto 2023), prima fascia: 24 punti di base (non per gli ITP della
-# tabella B) più i punti del voto della prova finale (in decimi).
+# Abilitazione dei percorsi da 30/60 CFU (DPCM 4 agosto 2023), prima fascia: 24 punti di base più i punti del voto della
+# prova finale (in decimi). Dalle GPS 2026/28 vale anche per gli ITP: la loro abilitazione è equiparata a quella dei teorici.
 GPS_ABIL_VOTI = [(10.0, 12), (9.5, 11), (9.0, 9), (8.5, 8), (8.0, 7), (7.5, 6), (7.0, 5)]
 GPS_ABIL_BASE = 24
 
 
-def gps_points_abil(voto, itp=False):
+def gps_points_abil(voto, itp=False):      # «itp» resta per compatibilità con i dati salvati: non cambia più il punteggio
     """Punti dell'abilitazione 60 CFU: voto in decimi (7-10, a mezzi punti) -> base 24 + punti del voto."""
     if voto is None:
         return 0.0
     pts = dict(GPS_ABIL_VOTI).get(round(float(voto) * 2) / 2)
     if pts is None:
         return 0.0
-    return float(pts + (0 if itp else GPS_ABIL_BASE))
+    return float(pts + GPS_ABIL_BASE)
 
 
 def gps_points_service(days, specific=True):
@@ -5064,9 +5064,8 @@ def build(page: ft.Page, raw_prefs=None):
                               options=[ft.DropdownOption(key="", text="Scegli il voto")] + [
                                   ft.DropdownOption(key=f"{v:g}", text=f"{v:g}/10 → {GPS_ABIL_BASE + p} punti")
                                   for v, p in GPS_ABIL_VOTI])
-        c_itp = ft.Switch(label="Classe ITP della tabella B (senza i 24 punti di base)", value=False)
         c_abil_note = ft.Text("L'abilitazione è titolo di accesso: vale 24 punti di base più fino a 12 in base al voto "
-                              "(10/10 = 36, 9/10 = 33, 8/10 = 31, 7/10 = 29). Il voto di laurea qui non conta.",
+                              "(10/10 = 36, 9/10 = 33, 8/10 = 31, 7/10 = 29), anche per gli ITP. Il voto di laurea qui non conta.",
                               size=12, color=ft.Colors.ON_SURFACE_VARIANT)
         c_extra = {k: ft.Switch(label=f"{label} ({pts} punti)", value=False) for k, label, pts in GPS_TITOLI_EXTRA}
         c_master = ft.Dropdown(label="Master (1 punto ciascuno, max 3)", value="0", border_radius=14,
@@ -5096,7 +5095,7 @@ def build(page: ft.Page, raw_prefs=None):
                 voto = None
             if c_tipo.value == "abil":
                 try:
-                    acc = gps_points_abil(float((c_vabil.value or "").replace(",", ".")), c_itp.value)
+                    acc = gps_points_abil(float((c_vabil.value or "").replace(",", ".")))
                 except ValueError:
                     acc = 0.0
             else:
@@ -5113,7 +5112,7 @@ def build(page: ft.Page, raw_prefs=None):
         def save_calc():
             prefs["calc"] = {
                 "voto": c_voto.value or "", "lode": bool(c_lode.value),
-                "tipo": c_tipo.value or "lau", "vabil": c_vabil.value or "", "itp": bool(c_itp.value),
+                "tipo": c_tipo.value or "lau", "vabil": c_vabil.value or "",
                 "extra": [k for k, sw in c_extra.items() if sw.value],
                 "master": c_master.value or "0", "lingua": c_lingua.value or "",
                 "dig": bool(c_dig.value), "digedu": bool(c_digedu.value),
@@ -5129,7 +5128,6 @@ def build(page: ft.Page, raw_prefs=None):
                     c_tipo.value = c["tipo"]
                 if c.get("vabil", "") in [""] + [f"{v:g}" for v, _p in GPS_ABIL_VOTI]:
                     c_vabil.value = c.get("vabil", "")
-                c_itp.value = bool(c.get("itp"))
                 for k, sw in c_extra.items():
                     sw.value = k in (c.get("extra") or [])
                 if str(c.get("master", "0")) in ("0", "1", "2", "3"):
@@ -5145,7 +5143,7 @@ def build(page: ft.Page, raw_prefs=None):
         def paint_calc(e=None):
             ab = c_tipo.value == "abil"
             c_voto.visible = c_lode.visible = not ab
-            c_vabil.visible = c_itp.visible = c_abil_note.visible = ab
+            c_vabil.visible = c_abil_note.visible = ab
             total, parts = calc_total()
             c_total.value = fmt_score(total)
             c_detail.value = "  ·  ".join(f"{n}: {fmt_score(v)}" for n, v in parts)
@@ -5178,7 +5176,7 @@ def build(page: ft.Page, raw_prefs=None):
             c_serv_days.value = ""
             paint_calc()
 
-        for ctl in [c_voto, c_lode, c_dig, c_digedu, c_itp, *c_extra.values()]:
+        for ctl in [c_voto, c_lode, c_dig, c_digedu, *c_extra.values()]:
             ctl.on_change = paint_calc
         for ctl in (c_master, c_lingua, c_tipo, c_vabil):
             ctl.on_select = paint_calc
@@ -5230,7 +5228,7 @@ def build(page: ft.Page, raw_prefs=None):
         calc_body = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO, controls=[
             ft.Container(padding=ft.Padding.only(left=16, right=16, top=16, bottom=28), content=ft.Column(
                 spacing=14, controls=[
-                    calc_section("1. Titolo di accesso", [c_tipo, c_voto, c_lode, c_vabil, c_itp, c_abil_note]),
+                    calc_section("1. Titolo di accesso", [c_tipo, c_voto, c_lode, c_vabil, c_abil_note]),
                     calc_section("2. Titoli aggiuntivi", [*c_extra.values(), c_master, c_lingua, c_dig, c_digedu]),
                     calc_section("3. Servizio prestato", [
                         ft.Text("Un inserimento per ogni anno scolastico (massimo 12 punti l'anno). Il servizio "

@@ -277,6 +277,10 @@ _sv = '<main><h1>Interpelli</h1></main><div><a class="btn" href="https://servizi
 verifica("bottone Compila verso Axios", app.analyze_page(_sv, "https://iccernobbio.edu.it/servizio/interpelli/")["platform_links"],
          ["https://serviziweb.axioscloud.it/Pages/Interpelli/Interpelli.aspx?C=COIC844009"])
 
+# GPS 2026/28: l'abilitazione degli ITP vale come quella dei teorici (24 punti di base)
+verifica("abilitazione 10/10", app.gps_points_abil(10), 36.0)
+verifica("abilitazione ITP uguale", app.gps_points_abil(10, True), 36.0)
+
 print(f"{totale - len(falliti)}/{totale} prove superate")
 for f in falliti:
     print("FALLITA:", f)
