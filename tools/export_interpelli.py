@@ -161,7 +161,7 @@ def main(argv=None):
             tried.discard(r[1])
     # Pagine del Ministero con titolo generico: si rilegge una volta il sottotitolo («IC di Nave, 1 posto sostegno, ... 12 h»)
     for r in by_url.values():
-        if "mim.gov.it" in (r[1] or "") and not r[6] and r[1] + "|l1" not in tried:
+        if "mim.gov.it" in (r[1] or "") and not r[6] and r[1] + "|l2" not in tried:
             tried.discard(r[1] + suffix)
             tried.discard(r[1])
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]
@@ -172,6 +172,7 @@ def main(argv=None):
     diag_axios = [0]
     diag_nuvola = [0]
     diag_pc = [0]
+    diag_lead = [0]
 
     def ricontrolla(r):
         """Cerca la scadenza (e la mail) di un avviso: allegato salvato, poi riapre la pagina (allegati, immagini, link)."""
@@ -230,8 +231,22 @@ def main(argv=None):
             tried.add(r[1])
             tried.add(r[1] + suffix)
             if "mim.gov.it" in (r[1] or ""):
-                tried.add(r[1] + "|l1")
+                tried.add(r[1] + "|l2")
                 lead = (again or {}).get("lead") or ""
+                if not lead and "brescia" in (r[1] or "") and diag_lead[0] < 2:       # diagnostica: dov'è il sottotitolo nella pagina vera
+                    diag_lead[0] += 1
+                    try:
+                        raw = app.fetch_url(r[1])
+                        hh = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
+                        k = re.search(r"pubblica\w*\s+l.interpell", hh, re.I)
+                        h1 = re.search(r"<h1\b", hh, re.I)
+                        print(f"DIAG sottotitolo: pagina {len(hh)} car., h1 in {h1.start() if h1 else None}, "
+                              f"«Si pubblica» in {k.start() if k else None}: {hh[max(0, k.start() - 250):k.start() + 250]!r}" if k else
+                              f"DIAG sottotitolo: pagina {len(hh)} car., h1 in {h1.start() if h1 else None}, frase non presente; "
+                              f"dopo h1: {re.sub(chr(10) + '+', ' ', hh[h1.start():h1.start() + 700])!r}" if h1 else
+                              f"DIAG sottotitolo: pagina {len(hh)} car., niente h1", flush=True)
+                    except Exception as ex:
+                        print(f"DIAG sottotitolo: errore {type(ex).__name__}", flush=True)
                 if lead and lead.lower() not in (r[0] or "").lower():
                     r[0] = f"{r[0]} – {lead}"[:230]
                     if not r[7]:
