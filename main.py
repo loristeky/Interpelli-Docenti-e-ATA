@@ -1116,8 +1116,13 @@ LEAD_RE = re.compile(r"Si\s+pubblic\w+\s+l.interpell\w+\s+(?:dell.\s*|della\s+|d
 def find_lead(page_html, text):
     """Sottotitolo delle pagine mim.gov.it: «Si pubblica l'interpello dell'IC di Nave, 1 posto sostegno, scuola primaria,
     12 h» -> «IC di Nave, 1 posto sostegno, scuola primaria, 12 h» (scuola, posto, ordine e ore)."""
-    metas = " ".join(html.unescape(x) for x in re.findall(
-        r'<meta\b[^>]*(?:name|property)=["\'](?:description|og:description)["\'][^>]*content=["\']([^"\']*)', page_html or "", re.I))
+    metas = []
+    for tag in re.findall(r"<meta\b[^>]*>", page_html or "", re.I):             # «content» può stare prima o dopo «name»
+        if re.search(r'(?:name|property)=["\'](?:og:)?description["\']', tag, re.I):
+            m = re.search(r'content=(["\'])(.*?)\1', tag, re.I | re.S)
+            if m:
+                metas.append(html.unescape(m.group(2)))
+    metas = " ".join(metas)
     h1 = re.search(r"<h1\b.*?</h1>(.{0,1500})", page_html or "", re.I | re.S)        # subito sotto il titolo, anche fuori dal corpo
     for src in (text or "", clean_text(h1.group(0)) if h1 else "", metas):
         m = LEAD_RE.search(re.sub(r"\s+", " ", src))

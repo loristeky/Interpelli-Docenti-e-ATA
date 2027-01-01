@@ -161,7 +161,7 @@ def main(argv=None):
             tried.discard(r[1])
     # Pagine del Ministero con titolo generico: si rilegge una volta il sottotitolo («IC di Nave, 1 posto sostegno, ... 12 h»)
     for r in by_url.values():
-        if "mim.gov.it" in (r[1] or "") and not r[6] and r[1] + "|l2" not in tried:
+        if "mim.gov.it" in (r[1] or "") and not r[6] and r[1] + "|l3" not in tried:
             tried.discard(r[1] + suffix)
             tried.discard(r[1])
     todo = [r for r in by_url.values() if not r[6] and r[3] not in app.NO_RECHECK_SOURCES and r[1] + suffix not in tried]
@@ -231,7 +231,7 @@ def main(argv=None):
             tried.add(r[1])
             tried.add(r[1] + suffix)
             if "mim.gov.it" in (r[1] or ""):
-                tried.add(r[1] + "|l2")
+                tried.add(r[1] + "|l3")
                 lead = (again or {}).get("lead") or ""
                 if not lead and "brescia" in (r[1] or "") and diag_lead[0] < 2:       # diagnostica: dov'è il sottotitolo nella pagina vera
                     diag_lead[0] += 1
