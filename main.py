@@ -979,7 +979,7 @@ def detect_target(title, body=""):
 
 # Allegati: «.pdf» anche seguito da codice (Liferay: .../file.pdf/uuid?version=1.0&t=...) o link nella cartella /documents/
 # e i link «pagina/?download=123» (WordPress Download Manager, usato per gli allegati di Rimini e altri uffici)
-DOC_RE = re.compile(r'href=["\']([^"\']*(?:\.(?:pdf|docx?|odt)(?:[/?#&][^"\']*)?|/documents/[^"\']+|[?&](?:download|wpdmdl)=[^"\']+))["\']', re.I)
+DOC_RE = re.compile(r'href=["\']([^"\']*(?:\.(?:pdf|docx?|odt)(?:[/?#&][^"\']*)?|/documents/[^"\']+|[?&](?:download|wpdmdl)=[^"\']+|https?://web\.spaggiari\.eu/(?!sdg2/Interpelli)[^"\']+))["\']', re.I)
 DOC_READABLE_RE = re.compile(r"\.(?:pdf|docx|odt)(?:[/?#&]|$)", re.I)
 DOC_IMAGE_RE = re.compile(r"\.(?:jpe?g|png|gif|svg|webp|zip|xlsx?)(?:[/?#&]|$)", re.I)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")

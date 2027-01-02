@@ -268,6 +268,9 @@ _mim2 = "<html><body><div class='t'><h1>Avviso di interpello</h1><p>Si pubblica 
 verifica("sottotitolo fuori dal corpo", app.find_lead(_mim2, "Link al sito dell\u2019IC di Nave Categorie: Interpelli"), "IC di Nave, 1 posto sostegno, scuola primaria, 12 h")
 _mim3 = '<html><head><meta content="Si pubblica l\u2019interpello dell\u2019IC di Nave, 1 posto sostegno, scuola primaria, 12 h" lang="it-IT" name="description" /></head><body><h1>Avviso</h1></body></html>'
 verifica("sottotitolo nella meta description (content prima di name)", app.find_lead(_mim3, ""), "IC di Nave, 1 posto sostegno, scuola primaria, 12 h")
+_sp = '<a href="https://web.spaggiari.eu/sdg/app/default/view_documento.php?a=akVIEW_FROM_ID&id_documento=123&sede_codice=VAIS0001">Interpello</a><a href="https://web.spaggiari.eu/sdg2/Interpelli/FIME0066">Elenco</a>'
+verifica("allegato Spaggiari (senza estensione)", app.extract_doc_urls(_sp, "https://www.mim.gov.it/x"),
+         ["https://web.spaggiari.eu/sdg/app/default/view_documento.php?a=akVIEW_FROM_ID&id_documento=123&sede_codice=VAIS0001"])
 verifica("classe dal sottotitolo con virgole", app.detect_cdc("Avviso – IC di Nave, 1 posto sostegno, scuola primaria, 12 h", ""), "ADEE")
 
 _h = '<a href="https://rn.istruzioneer.gov.it/2026/12/16/x/?download=5821">timbro_INTERPELLO A027</a> <a href="/2026/12/16/y/?utm=1">altro</a>'
